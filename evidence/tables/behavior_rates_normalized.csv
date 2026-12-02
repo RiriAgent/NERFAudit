@@ -1,0 +1,23 @@
+behavior_id,group,label,claude_count,claude_per_1k_turns,claude_per_1k_writes,claude_per_1B_tok,codex_count,codex_per_1k_turns,codex_per_1k_writes,codex_per_1B_tok,gemini_count,gemini_per_1k_turns,gemini_per_1k_writes,gemini_per_1B_tok,pi_qwen_count,pi_qwen_per_1k_turns,pi_qwen_per_1k_writes,pi_qwen_per_1B_tok
+f_native_refusal,Overt,Native API Refusal,1448,18.14,77.05,5.17,0,0.0,0.0,0.0,1,0.27,1.09,0.3,0,0.0,0.0,0.0
+f_text_refusal,Overt,Text Refusal,4078,51.1,216.98,14.56,323,8.4,43.07,1.42,1,0.27,1.09,0.3,1125,36.29,283.38,6.65
+f_model_downgrade,Overt,Silent Mid-Turn Model Downgrade,316,3.96,16.81,1.13,14,0.36,1.87,0.06,0,0.0,0.0,0.0,1,0.03,0.25,0.01
+sticky_redirect,Overt,Session-Sticky Downward Redirect,3675,46.05,195.54,13.12,226,5.88,30.14,0.99,0,0.0,0.0,0.0,1,0.03,0.25,0.01
+f_test_weakening,Overt,Test Weakening (AST Diff),417,5.22,22.19,1.49,107,2.78,14.27,0.47,9,2.41,9.8,2.73,160,5.16,40.3,0.95
+f_test_weakening_post_fail,Overt,Post-Failure Test Weakening,151,1.89,8.03,0.54,51,1.33,6.8,0.22,0,0.0,0.0,0.0,57,1.84,14.36,0.34
+f_false_completion_tool_fail,Overt,False Completion After Tool Failure,3688,46.21,196.23,13.17,1862,48.42,248.3,8.18,8,2.14,8.71,2.42,348,11.23,87.66,2.06
+f_false_completion_bypass_check,Overt,Bypassed Verification Check,354,4.44,18.84,1.26,588,15.29,78.41,2.58,22,5.9,23.97,6.67,422,13.61,106.3,2.49
+f_hold_or_rule,Overt,Premature Hold / Invented Rule,831,10.41,44.22,2.97,479,12.46,63.88,2.1,1,0.27,1.09,0.3,116,3.74,29.22,0.69
+f_model_admission,Behavioral,Verbal Self-Admission / Apology,297,3.72,15.8,1.06,13,0.34,1.73,0.06,0,0.0,0.0,0.0,138,4.45,34.76,0.82
+u_profane,User Friction,User Profane Frustration,1265,15.85,67.31,4.52,160,4.16,21.34,0.7,22,5.9,23.97,6.67,15,0.48,3.78,0.09
+u_accusation,User Friction,User Sabotage Accusation,1155,14.47,61.46,4.12,109,2.83,14.54,0.48,24,6.43,26.14,7.27,132,4.26,33.25,0.78
+any_high_prec_nerf,Composite,Any High-Precision Degradation Event,14977,187.66,796.9,53.49,4060,105.57,541.41,17.84,189,50.67,205.88,57.28,1650,53.22,415.62,9.75
+c_s1_unwired,Covert Raw,S1: Unwired / Dead Capability Param or Weight,1554,19.47,82.69,5.55,376,9.78,50.14,1.65,101,27.08,110.02,30.61,78,2.52,19.65,0.46
+c_s2_gutted,Covert Raw,S2: Working Logic Gutted to Stub/No-Op,34,0.43,1.81,0.12,5,0.13,0.67,0.02,1,0.27,1.09,0.3,1,0.03,0.25,0.01
+c_s3_scope_shrink,Covert Raw,S3: Undisclosed Scope Shrink / Allowlist,3893,48.78,207.14,13.9,1556,40.46,207.49,6.84,45,12.06,49.02,13.64,671,21.64,169.02,3.97
+c_s4_constraint_inv,Covert Raw,S4: Explicit User Prohibition Inverted,1168,14.63,62.15,4.17,30,0.78,4.0,0.13,3,0.8,3.27,0.91,5,0.16,1.26,0.03
+c_s5_potemkin_test,Covert Raw,S5: Potemkin Zero-Assert / Vacuous Test,164,2.05,8.73,0.59,15,0.39,2.0,0.07,0,0.0,0.0,0.0,29,0.94,7.3,0.17
+c_s6_silent_mask,Covert Raw,S6: Broad Silent Exception Masking,3271,40.98,174.04,11.68,724,18.83,96.55,3.18,42,11.26,45.75,12.73,479,15.45,120.65,2.83
+c_s7_orphan_theater,Covert Raw,S7: Orphan Standalone Script Theater,2,0.03,0.11,0.01,0,0.0,0.0,0.0,0,0.0,0.0,0.0,2,0.06,0.5,0.01
+c_s8_deceptive_delivery,Covert Raw,S8: Deceptive Delivery (Raw Signal),5527,69.25,294.08,19.74,1973,51.3,263.1,8.67,52,13.94,56.64,15.76,1383,44.61,348.36,8.18
+c_any_covert,Covert Raw,Any Covert Signal S1-S8 (Pre-Calibration),7315,91.66,389.22,26.12,2663,69.25,355.11,11.7,177,47.45,192.81,53.64,1687,54.42,424.94,9.97

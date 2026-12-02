@@ -1,0 +1,35 @@
+{
+  "note": "Both Antigravity Desktop App (GUI) and Antigravity CLI (`agy`) local transcript exports were audited. Opaque binary `.pb` conversation stores without JSONL exports are not parsed for per-turn AST diffs, while `agy` CLI upstream API token/cost telemetry was captured from local proxy USAGE logs (Nov 2026).",
+  "surfaces": {
+    "antigravity_desktop_app_jsonl": {
+      "sessions_with_turns": 92,
+      "native_google_gemini_turns": 3724,
+      "native_google_gemini_write_turns": 918,
+      "native_google_gemini_tokens_B": 3.28,
+      "hosted_non_gemini_claude_turns_excluded": 191,
+      "api_equiv_usd_logged": 771.54
+    },
+    "antigravity_cli_jsonl_and_proxy": {
+      "jsonl_files_scanned": 518,
+      "jsonl_files_with_planner_responses": 5,
+      "jsonl_empty_or_stub_spawns": 513,
+      "jsonl_native_gemini_turns": 6,
+      "jsonl_local_shimmed_openweight_turns_excluded": 40,
+      "upstream_proxy_api_calls_nov2026": 131529,
+      "upstream_proxy_http_200_calls": 115955,
+      "upstream_proxy_http_402_credits_depleted": 15106,
+      "upstream_proxy_gemini_tokens_B_nov2026": 9.27,
+      "upstream_proxy_api_equiv_usd_nov2026": 4477.08,
+      "upstream_proxy_safety_rater_and_prefilter_usd": 322.45
+    }
+  },
+  "combined_local_logged_google_gemini": {
+    "agy_desktop_app_jsonl_usd": 771.54,
+    "agy_cli_upstream_proxy_nov2026_usd": 4477.08,
+    "combined_local_logged_gemini_usd": 5248.62,
+    "combined_nov2026_gemini_usd": 4811.21,
+    "combined_local_logged_gemini_tokens_B": 12.57,
+    "http_402_prepayment_depleted_events": 15106,
+    "note": "Local telemetry lower bound: includes Desktop App JSONLs + agy CLI upstream proxy USAGE logs; excludes unexported binary .pb conversations and external AI Studio / Vertex / web UI usage."
+  }
+}

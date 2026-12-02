@@ -1,0 +1,142 @@
+{
+  "pricing_methodology": {
+    "claude_code": "API-equivalent list-price rates (5m cache-write tier, 10% cache-read tier).",
+    "codex": "API-equivalent list-price estimate (10% cached input tier) PLUS direct raw credits.balance ledger across all local rollouts.",
+    "google_gemini": "Combined local telemetry floor: Antigravity Desktop App JSONLs ($771.54, 3.30B tok) PLUS Antigravity CLI upstream proxy USAGE logs ($4,477.08, 9.27B tok in Nov 2026; local open-weight routed calls priced at $0.00).",
+    "local_openweights_pi": "Self-hosted open-weights inference (Qwen3.8 Flash-Next via Pi across 31,001 turns / 169.16B tokens): $0.00 vendor API rent (local GPU hardware & electricity only).",
+    "billing_boundary_note": "All API-equivalent totals represent a local-telemetry lower bound. External Stripe invoices, vendor web/console billing, and unexported binary conversations can add additional cash spend beyond local logs."
+  },
+  "api_equivalent_spend_usd": {
+    "claude_code": {
+      "turns": 79810,
+      "tok_total": 280004431351,
+      "tok_in": 38784917,
+      "tok_cw": 6791566223,
+      "tok_cr": 272405517688,
+      "tok_out": 768562523,
+      "usd": 186760.71,
+      "usd_hp_nerf": 79664.61,
+      "usd_ref_or_downg": 6632.94,
+      "usd_sticky_redirect": 2691.1,
+      "usd_covert": 48521.76,
+      "usd_deceptive": 34645.51
+    },
+    "codex": {
+      "turns": 38457,
+      "tok_total": 115337876678,
+      "tok_uncached_in": 2801101576,
+      "tok_cr": 112137548671,
+      "tok_out": 405317886,
+      "usd": 34609.33,
+      "usd_hp_nerf": 19332.27,
+      "usd_covert": 14960.45,
+      "usd_deceptive": 10380.5
+    },
+    "google_gemini_desktop_jsonl": {
+      "turns": 3963,
+      "tok_total": 3474499362,
+      "usd": 771.54,
+      "usd_hp_nerf": 135.33,
+      "usd_covert": 145.1,
+      "usd_deceptive": 71.56
+    },
+    "google_gemini_cli_proxy_nov2026": {
+      "api_calls": 131529,
+      "http_200_calls": 115955,
+      "http_402_prepayment_depleted_calls": 15106,
+      "tok_total": 9267000000,
+      "tok_prompt": 9196000000,
+      "tok_cached": 7449000000,
+      "tok_out_and_thoughts": 71100000,
+      "usd": 4477.08,
+      "usd_agent_calls": 4154.63,
+      "usd_safety_rater_and_prefilter": 322.45
+    },
+    "google_gemini_combined_local_usd": 5248.62,
+    "google_gemini_nov2026_local_usd": 4811.21,
+    "local_openweights_pi": {
+      "turns": 31001,
+      "write_turns": 3970,
+      "tokens_billions": 169.165,
+      "usd_api": 0.0
+    },
+    "grand_total_local_logged_usd": 226618.66,
+    "total_hp_nerf_usd": 99132.21
+  },
+  "calibrated_covert_wasted_usd": {
+    "verify_claude_total_usd": 186760.71,
+    "verify_codex_total_usd": 34599.98,
+    "claude_raw_covert_usd": 48521.76,
+    "claude_raw_deceptive_usd": 34645.51,
+    "claude_blind_calibrated_covert_usd": 16982.62,
+    "codex_raw_covert_usd": 14960.45,
+    "codex_raw_deceptive_usd": 10380.5,
+    "codex_blind_calibrated_covert_usd": 2543.28,
+    "gemini_raw_covert_usd": 145.1,
+    "gemini_raw_deceptive_usd": 71.56,
+    "gemini_blind_calibrated_covert_usd": 14.51,
+    "total_raw_covert_usd": 63627.31,
+    "total_raw_deceptive_usd": 45097.57,
+    "total_blind_calibrated_covert_usd": 19540.4
+  },
+  "verified_codex_paid_overage_credits": {
+    "total_rate_limit_snapshots": 90601,
+    "numeric_balance_snapshots": 87438,
+    "window_utc": [
+      "2026-05-03",
+      "2026-11-30"
+    ],
+    "peak_balance_credits": 62495.41,
+    "account_separated_drawdown_credits": 379871.6,
+    "account_separated_topups_credits": 317341.91,
+    "est_overage_usd_at_0p04_per_credit": 15194.86,
+    "drawdown_credits_by_month": {
+      "2026-05": 11173.18,
+      "2026-06": 1045.36,
+      "2026-08": 8135.57,
+      "2026-09": 104012.03,
+      "2026-10": 251416.89,
+      "2026-11": 4088.58
+    },
+    "est_overage_usd_by_month_at_0p04": {
+      "2026-05": 446.93,
+      "2026-06": 41.81,
+      "2026-08": 325.42,
+      "2026-09": 4160.48,
+      "2026-10": 10056.68,
+      "2026-11": 163.54
+    }
+  },
+  "monthly_api_equiv_usd": {
+    "claude_code": {
+      "2025-12": 11536.32,
+      "2026-01": 6556.63,
+      "2026-02": 3467.58,
+      "2026-03": 6013.11,
+      "2026-04": 6428.28,
+      "2026-05": 24674.22,
+      "2026-06": 21418.96,
+      "2026-07": 5689.03,
+      "2026-08": 38500.45,
+      "2026-09": 33697.77,
+      "2026-10": 22318.16,
+      "2026-11": 6460.19
+    },
+    "codex": {
+      "2025-12": 157.77,
+      "2026-01": 483.6,
+      "2026-02": 999.81,
+      "2026-04": 271.95,
+      "2026-05": 6011.93,
+      "2026-06": 1349.3,
+      "2026-08": 3451.32,
+      "2026-09": 5373.45,
+      "2026-10": 6571.34,
+      "2026-11": 9938.84
+    },
+    "google_gemini_combined": {
+      "2026-11": 4811.21,
+      "2026-12": 437.41
+    }
+  }
+}

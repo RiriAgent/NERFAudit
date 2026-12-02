@@ -1,0 +1,40 @@
+name: NERFBench CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Checkout repository (SHA-1 and SHA-256 Git compatible)
+        run: |
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
+          if git fetch --depth 1 origin "${GITHUB_SHA}"; then
+            git checkout FETCH_HEAD
+          else
+            git fetch --depth 1 origin "${GITHUB_REF}"
+            git checkout FETCH_HEAD
+          fi
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install NERFBench with dev dependencies
+        run: pip install -e ".[dev]"
+      - name: Run unmocked unit & end-to-end tests
+        run: pytest -v tests/test_detectors.py
+      - name: Run 60-second synthetic quickstart demo
+        run: python3 examples/quickstart_demo.py
+      - name: Self-audit repository HEAD for covert defects (must be 0 alerts)
+        run: |
+          nerf-bench scan-head --repo . | tee /tmp/head_check.json
+          grep -q '"alert_files": 0' /tmp/head_check.json
+      - name: Fail-closed zero-leak privacy gate
+        run: nerf-bench privacy-check --dir .

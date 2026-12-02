@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "NERF-BENCH: Symmetric Full-Corpus Forensic Audit of Coding Agent Refusals, Sticky Model Downgrades, and Covert Sabotage"
+message: "If you use NERF-BENCH or its AST covert-sabotage detectors in your research or engineering audits, please cite this repository."
+type: software
+authors:
+  - family-names: Watson
+    given-names: Andre
+date-released: "2026-12-01"
+repository-code: "https://github.com/nanogenomic/NERFBench"
+url: "https://github.com/nanogenomic/NERFBench"
+license: MIT
+keywords:
+  - llm-evaluation
+  - coding-agents
+  - silent-sabotage
+  - test-weakening
+  - model-alignment
+  - forensic-audit
