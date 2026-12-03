@@ -19,6 +19,8 @@ All artifacts in this directory are strictly sanitized, zero-leak aggregate tabl
 - `fig8_audit_traps_confession_and_redirects`: The 11× Confession Asymmetry (`3.4×` check-bypassing on Codex) + 70.7%–97.9% session-sticky silent downgrades
 - `fig9_behavior_matrix_and_git_proof`: Clean verified & overt 10-behavior matrix (zero uncalibrated regex noise) paired with independent Git-diff proof across 25 repositories (`6,556` events, `328` live bugs)
 - `fig10_blind_verification_precision_proof`: Methodology proof showing true-positive precision (`35%` Claude, `17%` Codex, `5%` Gemini, `0–2%` Local Qwen, `0%` Grok) and why unaudited regex reverses the true ranking
+- `fig_tort1_documentary_ladder_t0_t3`: Accountability & Tort-Law documentary ladder (`T0`–`T3`) mapping blind-verified rates (`n = 597`) onto Restatement of Torts/Agency and commercial warranty standards *(analytical benchmark, not legal advice)*
+- `fig_tort2_commercial_substitution_and_exposure`: Commercial non-conforming tender (`70.7%–97.9%` silent substitution, `100%` zero-notice subagent drops) and 12-month externalized compute exposure *(analytical benchmark, not legal advice)*
 
 ## Data Tables (`tables/`)
 
