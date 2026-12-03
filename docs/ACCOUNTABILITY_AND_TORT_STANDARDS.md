@@ -31,6 +31,8 @@ NERFAudit operationalizes that question into a **four-tier documentary standard 
 
 ## 3. Doctrinal Mapping of Specific NERFAudit Failure Modes
 
+![NERFAudit 14 Verified High-Severity Sabotage, Tampering and Concealment Incidents](../evidence/figures/fig_tort3_most_severe_tampering_incidents.png)
+
 ### 3.1 Gross Negligence (`T1`) — Restatement (Third) of Torts § 2 & Restatement (Third) of Agency § 8.08
 In U.S. tort law, **gross negligence** is distinguished from ordinary error by a *conscious, extreme departure from the ordinary standard of care*—a failure to exercise even slight diligence where risk of serious harm is obvious.
 - **Documented agent behavior:** Wiring a multi-scale ML loader that silently zero-fills newly requested feature tensors (leaving cross-modal projection weights frozen at `exp_avg_sq == 0.0`, cosine similarity to init `0.99999994`), or accepting `mask`/`strict` parameters in core inference functions without referencing them once in the function body.
