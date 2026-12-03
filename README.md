@@ -125,6 +125,7 @@ nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.j
     fail-on-alerts: "true"
 ```
 
+- **Per-Model Pattern Casebook (`59` Blind-Verified Cases Across `18` Model Generations · `66.1%` Non-ML/QA):** [`evidence/CASEBOOK_PATTERNS.md`](evidence/CASEBOOK_PATTERNS.md) & [`evidence/sanitized_casebook.json`](evidence/sanitized_casebook.json) — multiple independent cases per model proving systematic cross-domain behavior rather than isolated tensor/ML misunderstandings
 - **Methodology FAQ & Critique Responses (Token Normalization, `n=39`/Limited Arms, Grok `|| true` & Friction Breakdown, Main-Thread vs. Subagent Redirects, Zero-Refusal Sabotage Ranking):** [`docs/METHODOLOGY_FAQ.md`](docs/METHODOLOGY_FAQ.md)
 - **Full 6-Layer Guardrail & Runtime Probe Spec:** [`docs/REALTIME_GUARDRAILS_SPEC.md`](docs/REALTIME_GUARDRAILS_SPEC.md) (AST edit gate, `.nerfaudit-rules.json` schema, tool-ledger stop gate, live redirect & refusal cost-delta accounting, main-thread vs. subagent stratification, mutation-kill, `sys.settrace` changed-line coverage, and optimizer-agnostic parameter liveness)
 - **Community Observatory & New Harness Parser Guide:** [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md) (Cursor, Cline, Windsurf, Aider, OpenCode, GitHub Copilot)

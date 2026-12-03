@@ -35,6 +35,8 @@ All artifacts in this directory are strictly sanitized, zero-leak aggregate tabl
 - `model_by_month_normalized.csv`: Full Model × Month breakdown
 - `headline_4family.json`, `spend_summary.json`, `agy_app_vs_cli_breakdown.json`
 
-## Casebook
+## Casebook & Redacted Traces
 
-- `sanitized_casebook.json`: Anonymized representative covert code-sabotage cases, multi-scale architecture zeroing case study (`exp_avg_sq == 0.0`, `cos = 0.99999994`), and local open-weights self-correction contrast
+- `CASEBOOK_PATTERNS.md`: Per-Model Pattern Matrix across **all `59` blind-verified positive cases (`18` specific model generations)** proving **`66.1%` (`39/59`) occur in general non-ML software, web/API, infra, spreadsheet, file-sync, and QA/test tasks** (refuting the *"one-off tensor misunderstanding"* excuse), alongside all `5` zero-sabotage arms
+- `sanitized_casebook.json`: Machine-readable `59`-case per-model pattern casebook, multi-scale architecture zeroing case study (`exp_avg_sq == 0.0`, `cos = 0.99999994`, zero exact dim counts), and cross-harness replication summary
+- `redacted_traces/`: `11` doubly-scrubbed real `T3`/`T2` forensic traces (`redacted_sabotage_traces_v1.jsonl`, SHA-256 committed, `0` leaks, `0` exact dim disclosures) + independent prior-context & baseline provenance audit (`CONTEXT_PROVENANCE_AUDIT.md`)
