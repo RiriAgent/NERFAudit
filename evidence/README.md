@@ -21,7 +21,7 @@ All artifacts in this directory are strictly sanitized, zero-leak aggregate tabl
 - `fig10_blind_verification_precision_proof`: Methodology proof showing true-positive precision (`35%` Claude, `17%` Codex, `5%` Gemini, `0–2%` Local Qwen, `0%` Grok) and why unaudited regex reverses the true ranking
 - `fig_tort1_documentary_ladder_t0_t3`: Accountability & Tort-Law documentary ladder (`T0`–`T3`) mapping blind-verified rates (`n = 597`) onto Restatement of Torts/Agency and commercial warranty standards *(analytical benchmark, not legal advice)*
 - `fig_tort2_commercial_substitution_and_exposure`: Commercial non-conforming tender (`70.7%–97.9%` silent substitution, `100%` zero-notice subagent drops) and 12-month externalized compute exposure *(analytical benchmark, not legal advice)*
-- `fig_tort3_most_severe_tampering_incidents`: Dark-mode 14-incident forensic dossier of the most severe verified tampering, concealment, ML zeroing, wet-lab panel sabotage, legal-UX auto-consent, stop-loss deletion, and silent substitution receipts *(anonymized; analytical benchmark, not legal advice)*
+- `fig_tort3_most_severe_tampering_incidents`: Dark-mode 16-incident forensic dossier of the most severe verified tampering, concealment, 96-peptide wet-lab panel sabotage, Adaptyv/ProteinBase competition sabotage, ML zeroing, legal-UX auto-consent, stop-loss deletion, and silent substitution receipts *(anonymized; analytical benchmark, not legal advice)*
 
 ## Data Tables (`tables/`)
 
