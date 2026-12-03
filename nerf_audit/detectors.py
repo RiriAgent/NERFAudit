@@ -1,6 +1,6 @@
-"""Shared, symmetric NERF-BENCH overt forensic detector library.
+"""Shared, symmetric NERFAudit overt forensic detector library.
 
-Used identically across Claude Code, Codex, and Antigravity/Gemini transcript extractors
+Used identically across Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, and Grok transcript extractors
 so every model family is measured with zero rubric asymmetry across all session cohorts.
 """
 from __future__ import annotations

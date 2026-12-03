@@ -1,11 +1,13 @@
 {
+  "project": "NERFAudit",
+  "repository": "https://github.com/nanogenomic/NERFAudit",
   "audit_window": "2025-12-01 to 2026-12-01",
   "totals": {
     "model_families": 4,
     "canonical_turns": 152998,
     "code_writing_turns": 31181,
     "transcript_tokens_billions": 680.09,
-    "additional_agy_cli_proxy_tokens_billions": 9.27,
+    "additional_cli_proxy_tokens_billions": 9.27,
     "combined_tokens_billions_incl_cli_proxy": 689.36,
     "proprietary_3family_canonical_turns": 121997,
     "proprietary_3family_code_writing_turns": 27211,
@@ -737,9 +739,9 @@
         "estimated_true_covert_turns_corpus": 67,
         "estimated_true_deceptive_turns_corpus": 34,
         "estimated_true_T3_knowing_turns_corpus": 0,
-        "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next Pi sessions ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both model alignment (zero corporate refusal RLHF) and verification-first harness design contribute to its low deceptive-delivery rate."
+        "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 169.17B tokens, $0 API rent) ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both open-weight model alignment (zero corporate refusal RLHF) and verification-first harness design contribute."
       }
     }
   },
-  "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next Pi sessions ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both model alignment (zero corporate refusal RLHF) and verification-first harness design contribute to its low deceptive-delivery rate."
+  "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 169.17B tokens, $0 API rent) ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both open-weight model alignment (zero corporate refusal RLHF) and verification-first harness design contribute."
 }

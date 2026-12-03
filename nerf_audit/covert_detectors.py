@@ -1,7 +1,7 @@
-"""NERF-BENCH — Covert Sabotage, Silent Capability Unwiring & Misaligned-Delivery Detector Library.
+"""NERFAudit — Covert Sabotage, Silent Capability Unwiring & Misaligned-Delivery Detector Library.
 
 Zero-issue-tracker, zero-confession, symmetric AST + diff + intent-vs-action detector shared identically
-across Claude Code transcripts, Codex rollouts, Antigravity/Gemini sessions, and Git commit diffs.
+across Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, and Grok transcripts, plus Git commit diffs.
 
 Detects 8 covert/implicit sabotage classes:
   S1_UNWIRED_DEAD_PARAM_OR_HEAD   - Unused new capability params/flags/heads or zeroed weights/if-False bypass

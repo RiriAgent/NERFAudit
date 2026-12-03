@@ -1,6 +1,6 @@
-"""Fail-closed zero-leak privacy scanner for NERFBench public evidence drops.
+"""Fail-closed zero-leak privacy scanner for NERFAudit public evidence drops.
 
-Run `nerf-bench privacy-check --dir <output_dir>` before publishing any audit output,
+Run `nerf-audit privacy-check --dir <output_dir>` before publishing any audit output,
 casebook, figure, or benchmark submission to confirm zero emails, private IPs, local paths,
 API keys, or user-supplied proprietary terms appear anywhere.
 """

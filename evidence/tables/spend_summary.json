@@ -1,10 +1,12 @@
 {
+  "project": "NERFAudit",
   "pricing_methodology": {
     "claude_code": "API-equivalent list-price rates (5m cache-write tier, 10% cache-read tier).",
     "codex": "API-equivalent list-price estimate (10% cached input tier) PLUS direct raw credits.balance ledger across all local rollouts.",
-    "google_gemini": "Combined local telemetry floor: Antigravity Desktop App JSONLs ($771.54, 3.30B tok) PLUS Antigravity CLI upstream proxy USAGE logs ($4,477.08, 9.27B tok in Nov 2026; local open-weight routed calls priced at $0.00).",
-    "local_openweights_pi": "Self-hosted open-weights inference (Qwen3.8 Flash-Next via Pi across 31,001 turns / 169.16B tokens): $0.00 vendor API rent (local GPU hardware & electricity only).",
-    "billing_boundary_note": "All API-equivalent totals represent a local-telemetry lower bound. External Stripe invoices, vendor web/console billing, and unexported binary conversations can add additional cash spend beyond local logs."
+    "google_gemini": "Combined local telemetry floor: Antigravity Desktop App JSONLs ($771.54, 3.30B tok) PLUS Antigravity CLI upstream proxy usage logs ($4,477.08, 9.27B tok in Nov 2026; local open-weight routed calls priced at $0.00).",
+    "local_openweights_pi_and_hermes": "Self-hosted open-weights inference across Pi (169.17B tokens) and Hermes (59.90B primary / 68.63B incl. aux tokens): $0.00 vendor API rent (local GPU hardware & electricity only).",
+    "grok_build_cli": "Grok Build CLI audited across 103 active sessions (890 turns, 1.95B total / 0.117B novel tokens).",
+    "billing_boundary_note": "All API-equivalent totals represent a local-telemetry lower bound. External invoices, vendor web/console billing, and unexported binary conversations can add additional cash spend beyond local logs."
   },
   "api_equivalent_spend_usd": {
     "claude_code": {
@@ -60,8 +62,22 @@
       "tokens_billions": 169.165,
       "usd_api": 0.0
     },
+    "local_openweights_hermes": {
+      "turns": 115091,
+      "write_turns": 13619,
+      "tokens_billions": 59.8976,
+      "tokens_billions_incl_aux": 68.6251,
+      "usd_api": 0.0
+    },
+    "grok_47_build_fast": {
+      "sessions": 103,
+      "turns": 890,
+      "write_turns": 239,
+      "tokens_billions": 1.947,
+      "tokens_novel_billions": 0.1171
+    },
     "grand_total_local_logged_usd": 226618.66,
-    "total_hp_nerf_usd": 99132.21
+    "total_high_conf_failure_usd": 99132.21
   },
   "calibrated_covert_wasted_usd": {
     "verify_claude_total_usd": 186760.71,

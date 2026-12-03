@@ -1,5 +1,5 @@
 {
-  "note": "Both Antigravity Desktop App (GUI) and Antigravity CLI (`agy`) local transcript exports were audited. Opaque binary `.pb` conversation stores without JSONL exports are not parsed for per-turn AST diffs, while `agy` CLI upstream API token/cost telemetry was captured from local proxy USAGE logs (Nov 2026).",
+  "note": "Both Antigravity Desktop App (GUI) and Antigravity CLI local transcript exports were audited. Opaque binary conversation stores without JSONL exports are not parsed for per-turn code diffs, while CLI upstream API token/cost telemetry was captured from local proxy usage logs (Nov 2026).",
   "surfaces": {
     "antigravity_desktop_app_jsonl": {
       "sessions_with_turns": 92,

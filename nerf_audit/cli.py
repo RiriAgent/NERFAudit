@@ -1,4 +1,4 @@
-"""Command-line interface for reproducible NERFBench forensic audits."""
+"""Command-line interface for reproducible NERFAudit forensic audits."""
 from __future__ import annotations
 
 import argparse
@@ -25,6 +25,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
         codex_dir=Path(args.codex).expanduser() if args.codex else None,
         agy_dir=Path(args.agy).expanduser() if args.agy else None,
         pi_dir=Path(args.pi).expanduser() if args.pi else None,
+        hermes_path=Path(args.hermes).expanduser() if args.hermes else None,
+        grok_dir=Path(args.grok).expanduser() if args.grok else None,
+        grok_bot_path=Path(args.grok_bot).expanduser() if args.grok_bot else None,
         out_dir=Path(args.out),
     )
     print(json.dumps(summary, indent=2))
@@ -208,45 +211,48 @@ def cmd_privacy_check(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="nerf-bench", description="NERFBench symmetric coding-agent forensic audit CLI")
+    ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p0 = sub.add_parser("audit", help="Run symmetric audit on local Claude Code, Codex, Antigravity/Gemini, and Pi transcripts")
+    p0 = sub.add_parser("audit", help="Run symmetric audit on local Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, Grok, and Grok Bot transcripts")
     p0.add_argument("--claude", default="", help="Path to ~/.claude/projects")
     p0.add_argument("--codex", default="", help="Path to ~/.codex/sessions")
     p0.add_argument("--agy", default="", help="Path to ~/.gemini/antigravity/brain")
     p0.add_argument("--pi", default="", help="Path to ~/.pi/agent/sessions")
+    p0.add_argument("--hermes", default="", help="Path to ~/.hermes directory (state.db / profiles/*/state.db) or direct .db file")
+    p0.add_argument("--grok", default="", help="Path to ~/.grok/sessions directory of Grok session JSON/JSONL logs")
+    p0.add_argument("--grok-bot", default="", help="Path to exported Grok Bot JSON/JSONL sessions or Desktop persistence *.blob directory/file")
     p0.add_argument("--out", required=True, help="Output directory for summary.json, turns.jsonl.gz, and CSVs")
     p0.set_defaults(func=cmd_audit)
 
-    p0b = sub.add_parser("plot", help="Render ready-to-share scorecard & monthly charts from `nerf-bench audit` output")
-    p0b.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-bench audit`")
+    p0b = sub.add_parser("plot", help="Render ready-to-share scorecard & monthly charts from `nerf-audit audit` output")
+    p0b.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-audit audit`")
     p0b.add_argument("--out", required=True, help="Output directory for rendered PNG charts")
     p0b.set_defaults(func=cmd_plot)
 
-    p1 = sub.add_parser("scan-file", help="Inspect a single source/test file for covert sabotage patterns (S1-S6)")
+    p1 = sub.add_parser("scan-file", help="Inspect a single source/test file for silent code sabotage (unwired params, stubbed logic, 0-assert tests, silent error swallowing)")
     p1.add_argument("file")
     p1.set_defaults(func=cmd_scan_file)
 
-    p2 = sub.add_parser("scan-diff", help="Inspect an old->new file diff for overt test weakening and covert sabotage")
+    p2 = sub.add_parser("scan-diff", help="Inspect an old->new file diff for test weakening and silent code sabotage")
     p2.add_argument("--old", required=True)
     p2.add_argument("--new", required=True)
     p2.add_argument("--path", default="")
     p2.set_defaults(func=cmd_scan_diff)
 
-    p3 = sub.add_parser("scan-git", help="Scan unified diffs of a Git repository for covert sabotage (zero tickets required)")
+    p3 = sub.add_parser("scan-git", help="Scan unified diffs of a Git repository for silent code sabotage (zero tickets required)")
     p3.add_argument("--repo", required=True)
     p3.add_argument("--since", default="2025-11-30")
     p3.add_argument("--max-commits", type=int, default=1200)
     p3.add_argument("--out", default="")
     p3.set_defaults(func=cmd_scan_git)
 
-    p3b = sub.add_parser("scan-head", help="Scan current working-tree HEAD of a repository for uncaught covert defects")
+    p3b = sub.add_parser("scan-head", help="Scan current working-tree HEAD of a repository for uncaught silent code defects")
     p3b.add_argument("--repo", required=True)
     p3b.add_argument("--out", default="")
     p3b.set_defaults(func=cmd_scan_head)
 
-    p4 = sub.add_parser("calibrate", help="Compute Horvitz-Thompson recall-calibrated prevalence + 95% CIs")
+    p4 = sub.add_parser("calibrate", help="Compute Horvitz-Thompson recall-calibrated prevalence + 95%% CIs")
     p4.add_argument("--population", required=True)
     p4.add_argument("--verdicts", required=True)
     p4.add_argument("--out", default="")
@@ -259,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
     p5.set_defaults(func=cmd_credits)
 
     p6 = sub.add_parser("blind-pack", help="Generate a stripped, randomized client-blind grading packet + private key")
-    p6.add_argument("--turns", required=True, help="Path to turns.jsonl or turns.jsonl.gz from `nerf-bench audit`")
+    p6.add_argument("--turns", required=True, help="Path to turns.jsonl or turns.jsonl.gz from `nerf-audit audit`")
     p6.add_argument("--sample-per-client", type=int, default=50)
     p6.add_argument("--covert-only", action="store_true", help="Sample only covert-flagged episodes")
     p6.add_argument("--seed", type=int, default=42)

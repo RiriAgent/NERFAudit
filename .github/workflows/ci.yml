@@ -1,4 +1,4 @@
-name: NERFBench CI
+name: NERFAudit CI
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install NERFBench with dev dependencies
+      - name: Install NERFAudit with dev dependencies
         run: pip install -e ".[dev]"
       - name: Run unmocked unit & end-to-end tests
         run: pytest -v tests/test_detectors.py
@@ -34,7 +34,7 @@ jobs:
         run: python3 examples/quickstart_demo.py
       - name: Self-audit repository HEAD for covert defects (must be 0 alerts)
         run: |
-          nerf-bench scan-head --repo . | tee /tmp/head_check.json
+          nerf-audit scan-head --repo . | tee /tmp/head_check.json
           grep -q '"alert_files": 0' /tmp/head_check.json
       - name: Fail-closed zero-leak privacy gate
-        run: nerf-bench privacy-check --dir .
+        run: nerf-audit privacy-check --dir .

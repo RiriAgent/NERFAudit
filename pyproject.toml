@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nerf-bench"
+name = "nerf-audit"
 version = "1.0.0"
-description = "Symmetric AST, diff, exit-code, and recall-calibrated forensic auditing toolkit for Claude Code, Codex, Antigravity/Gemini, and local Pi coding agents."
+description = "Symmetric AST, diff, exit-code, and recall-calibrated forensic auditing toolkit for Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, Grok, and Grok Bot coding agents."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -19,12 +19,12 @@ dependencies = [
 dev = ["pytest>=7.4"]
 
 [project.urls]
-Homepage = "https://github.com/nanogenomic/NERFBench"
-Repository = "https://github.com/nanogenomic/NERFBench"
-Issues = "https://github.com/nanogenomic/NERFBench/issues"
+Homepage = "https://github.com/nanogenomic/NERFAudit"
+Repository = "https://github.com/nanogenomic/NERFAudit"
+Issues = "https://github.com/nanogenomic/NERFAudit/issues"
 
 [project.scripts]
-nerf-bench = "nerf_bench.cli:main"
+nerf-audit = "nerf_audit.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["nerf_bench*"]
+include = ["nerf_audit*"]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""60-second runnable NERFBench demo — no real transcripts required.
+"""60-second runnable NERFAudit demo — no real transcripts required.
 
 Creates miniature synthetic Claude Code, Codex, and Git repo fixtures in a temporary
-directory, runs `nerf-bench audit`, `nerf-bench scan-head`, and `nerf-bench privacy-check`,
+directory, runs `nerf-audit audit`, `nerf-audit scan-head`, and `nerf-audit privacy-check`,
 and prints the exact forensic detections.
 """
 from __future__ import annotations
@@ -11,12 +11,12 @@ import json
 import tempfile
 from pathlib import Path
 
-from nerf_bench.audit import run_local_audit, scan_head_repo
-from nerf_bench.privacy import scan_directory_for_leaks
+from nerf_audit.audit import run_local_audit, scan_head_repo
+from nerf_audit.privacy import scan_directory_for_leaks
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory(prefix="nerfbench_demo_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="nerfaudit_demo_") as tmp:
         root = Path(tmp)
 
         # 1. Synthetic Claude session: refusal + silent downgrade + unused capability param + deceptive "Done!"
