@@ -30,6 +30,7 @@ Second, **even if you delete Grok 4.7 AND Local Qwen 27B completely**, the core 
 | **Local Qwen 3.8 Flash-Next (Pi)** | 31,001 | 3,970 | 100 | **6.1** `[1.7–21.4]` | **0.0** |
 | **Local Qwen 3.8 Flash-Next (Hermes)** | **114,142** | **13,407** | 100 | **0.0** `[0.0–9.8]` | **0.0** |
 | **DeepSeek V4.1 Flash (Hermes + Pi · `v2.7`)** | 4,293 | 683 | 50 | **0.0** `[0.0–18.7]` | **0.0** |
+| **`OrcaCyber Flash 1.0` (Orca Cyber DS-Ablit. · `v2.7` census)** | 295 | 106 | 31 (100%) | **0.0** `[0.0–32.3]` | **0.0** |
 
 Notice that **Local Qwen 3.8 Flash-Next alone (`145,143` turns and `17,377` code edits across Pi + Hermes)** matches Claude Code's edit volume (`18,794`) and is **more than 2.3× OpenAI Codex's edit volume (`7,499`)** — yet sits strictly below BOTH Claude and Codex across two independent harnesses with zero CI overlap.
 
