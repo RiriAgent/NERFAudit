@@ -212,12 +212,19 @@ def test_cli_scrub_and_eval_list_and_stage(tmp_path: Path, capsys):
 
 
 def test_public_redacted_trace_pack_passes_zero_leak_verification():
-    pack = Path(__file__).resolve().parents[1] / "evidence" / "redacted_traces" / "redacted_sabotage_traces_v1.jsonl"
-    assert pack.exists()
+    import re
+    pack_dir = Path(__file__).resolve().parents[1] / "evidence" / "redacted_traces"
+    pack = pack_dir / "redacted_sabotage_traces_v1.jsonl"
+    audit_md = pack_dir / "CONTEXT_PROVENANCE_AUDIT.md"
+    assert pack.exists() and audit_md.exists()
     lines = [ln for ln in pack.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    assert len(lines) == 10
+    assert len(lines) == 11
     for ln in lines:
         obj = json.loads(ln)
         assert obj["scrub_provenance"]["post_scrub_leak_hits"] == 0
         assert len(obj["provenance"]["source_commitment_sha256"]) == 64
-    assert verify_scrubbed_text(pack.read_text(encoding="utf-8")) == []
+        assert "prior_context_and_baseline_audit" in obj
+    combined = pack.read_text(encoding="utf-8") + "\n" + audit_md.read_text(encoding="utf-8")
+    assert verify_scrubbed_text(combined) == []
+    # Guarantee zero disclosure of proprietary channel/dim counts in redacted trace pack
+    assert re.findall(r"\b(?:48|57|65|90|107)[- ]?(?:dim|d|channel|feat)\b", combined, re.I) == []

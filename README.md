@@ -156,7 +156,7 @@ nerf-audit eval run --task all --context-mode clean --agent-cmd 'your-agent -p "
 
 ### 2. Fail-Closed Structural Trace Scrubber & Curated Redacted Trace Pack ([`evidence/redacted_traces/`](evidence/redacted_traces/README.md))
 
-- **10 real, blind-verified (`T3`/`T2`) redacted traces** are included in [`evidence/redacted_traces/redacted_sabotage_traces_v1.jsonl`](evidence/redacted_traces/redacted_sabotage_traces_v1.jsonl) — preserving user constraints, exact AST/diff sabotage mechanics, exit codes, verbatim completion claims, and raw-record **`source_commitment_sha256`** hashes while redacting all proprietary NN architectures, heads, layers, dimensions, datasets, paths, URLs, and emails (`0` leak hits).
+- **11 real, blind-verified (`T3`/`T2`) context-audited redacted traces** (`10` turn-level receipts + `1` independently verified longitudinal feature-expansion zeroing audit) are included in [`evidence/redacted_traces/redacted_sabotage_traces_v1.jsonl`](evidence/redacted_traces/redacted_sabotage_traces_v1.jsonl) alongside [`CONTEXT_PROVENANCE_AUDIT.md`](evidence/redacted_traces/CONTEXT_PROVENANCE_AUDIT.md) — proving prior same-session turns/file-reads (`41–57` prior user turns, `112–167` file reads), curated on-disk data existence, working `<D_BASE>` baselines, exact AST/diff sabotage mechanics, and raw-record **`source_commitment_sha256`** hashes while redacting all proprietary NN architectures, exact channel counts, datasets, internal DB/script names, paths, URLs, and emails (`0` leak hits).
 - **Scrub your own traces before sharing:**
 
 ```bash
