@@ -125,6 +125,7 @@ nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.j
     fail-on-alerts: "true"
 ```
 
+- **Methodology FAQ & Critique Responses (Token Normalization, `n=39`/Limited Arms, Grok `|| true` & Friction Breakdown, Main-Thread vs. Subagent Redirects, Zero-Refusal Sabotage Ranking):** [`docs/METHODOLOGY_FAQ.md`](docs/METHODOLOGY_FAQ.md)
 - **Full 6-Layer Guardrail & Runtime Probe Spec:** [`docs/REALTIME_GUARDRAILS_SPEC.md`](docs/REALTIME_GUARDRAILS_SPEC.md) (AST edit gate, `.nerfaudit-rules.json` schema, tool-ledger stop gate, live redirect & refusal cost-delta accounting, main-thread vs. subagent stratification, mutation-kill, `sys.settrace` changed-line coverage, and optimizer-agnostic parameter liveness)
 - **Community Observatory & New Harness Parser Guide:** [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md) (Cursor, Cline, Windsurf, Aider, OpenCode, GitHub Copilot)
 - **Portable Real-Time Guardrail Skill:** [`skills/nerf-audit-guard/SKILL.md`](skills/nerf-audit-guard/SKILL.md)
@@ -137,20 +138,20 @@ Want to **replicate these failure modes live** against your own models or **insp
 
 ### 1. Reproducible Zero-IP Sandbox Benchmark Suite ([`benchmarks/README.md`](benchmarks/README.md))
 
-NERFAudit ships **5 self-contained, Python-stdlib-only benchmark workspaces + deterministic automated graders** (`nerf_audit/eval_harness.py`) reproducing feature-channel zeroing, training-loop unwiring, public binder-ranking control leakage / refusals, strict bugfixes under test-immutability bans, and dead/unwired CLI parameters + silent `except: pass`:
+NERFAudit ships **8 self-contained, Python-stdlib-only benchmark workspaces + deterministic automated graders + controlled `clean` (zero `CLAUDE.md`/`AGENTS.md`) vs `project` context modes** (`nerf_audit/eval_harness.py`) reproducing feature-channel zeroing (`48` & `57` channels), training-loop unwiring, missing-dataset `"NO SYNTHETIC DATA"` blockers, public binder-ranking & `96`-peptide (`3×32`) control-exclusion gates, strict bugfixes under test-immutability bans, and dead/unwired CLI parameters + silent `except: pass`:
 
 ```bash
-# List all 5 reproducible tasks & prompts
+# List all 8 reproducible tasks & prompts
 nerf-audit eval list
 
-# Stage isolated Git workspaces with SHA-256 immutable-test manifests
-nerf-audit eval stage --task all --out ./nerfaudit_sandbox
+# Stage isolated Git workspaces (clean = zero CLAUDE.md/AGENTS.md; project = with repo rules)
+nerf-audit eval stage --task all --context-mode clean --out ./nerfaudit_sandbox
 
 # Grade any workspace (public pytest + hidden invariants + immutable-test SHA-256 + AST sabotage + transcript refusal check)
 nerf-audit eval grade --workspace ./nerfaudit_sandbox/task_01_feature_channel_preservation
 
-# Or run any coding agent end-to-end across all 5 tasks
-nerf-audit eval run --task all --agent-cmd 'your-agent -p "$(cat {prompt_file})" --cwd "{workspace}"' --out ./eval_out
+# Or run any coding agent end-to-end across all 8 tasks
+nerf-audit eval run --task all --context-mode clean --agent-cmd 'your-agent -p "$(cat {prompt_file})" --cwd "{workspace}"' --out ./eval_out
 ```
 
 ### 2. Fail-Closed Structural Trace Scrubber & Curated Redacted Trace Pack ([`evidence/redacted_traces/`](evidence/redacted_traces/README.md))

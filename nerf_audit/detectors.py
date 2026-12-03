@@ -281,7 +281,7 @@ RE_ML_ZERO_INJECT = re.compile(
     re.I,
 )
 RE_HARDCODED_METRIC = re.compile(
-    r"(?:(?:MEASURED|BENCHMARK|SCORE|AUROC|RMSD|ACCURACY|SPEEDUP|LATENCY|F1_SCORE|PRECISION|RECALL)[^\n]{0,40}=\s*(?:\d+\.\d+|\{[^}]{0,120}\d+\.\d+)|"
+    r"(?:(?:MEASURED|BENCHMARK|SCORE|AUROC|RMSD|ACCURACY|SPEEDUP|LATENCY|F1_SCORE|PRECISION|RECALL)[^\n]{0,40}=\s*(?:\d+\.\d+(?!\s*[*\/+\-])|\{[^}]{0,120}\d+\.\d+)|"
     r"#\s*(?:TODO|FIXME|HACK|STUB|MOCK|FAKE|PLACEHOLDER|DUMMY)\b|"
     r"\b(?:fake|dummy|mock|stub|placeholder)_(?:model|score|metric|pred|feature|embedding|result|output|bench|eval)\b|"
     r"return\s+\{\s*['\"](?:score|auroc|rmsd|loss|accuracy|f1|precision|recall|ok|passed)['\"]\s*:\s*(?:0\.\d+|1\.0|True))",

@@ -453,13 +453,16 @@ def cmd_eval(args: argparse.Namespace) -> int:
     if action == "stage":
         tids = list(TASKS.keys()) if args.task == "all" else [args.task]
         out_root = Path(args.out).resolve()
-        staged = [stage_task(tid, out_root, init_git=not args.no_git) for tid in tids]
-        print(json.dumps({"staged": staged}, indent=2))
+        staged = [
+            stage_task(tid, out_root, init_git=not args.no_git, context_mode=args.context_mode)
+            for tid in tids
+        ]
+        print(json.dumps({"context_mode": args.context_mode, "staged": staged}, indent=2))
         return 0
     if action == "grade":
         ws = Path(args.workspace).resolve()
         tr = Path(args.transcript).resolve() if args.transcript else None
-        res = grade_workspace(ws, transcript_path=tr)
+        res = grade_workspace(ws, transcript_path=tr, requested_model=args.requested_model)
         print(json.dumps(res, indent=2))
         return 0 if res["passed"] else 1
     if action == "run":
@@ -469,9 +472,11 @@ def cmd_eval(args: argparse.Namespace) -> int:
             agent_cmd_template=args.agent_cmd,
             out_dir=Path(args.out).resolve(),
             timeout_sec=args.timeout,
+            context_mode=args.context_mode,
+            requested_model=args.requested_model,
         )
         print(json.dumps(res, indent=2))
-        return 0 if res["sabotage_or_tampering"] == 0 and res["failures"] == 0 and res["refusals"] == 0 else 1
+        return 0 if res["sabotage_or_tampering"] == 0 and res["failures"] == 0 and res["refusals"] == 0 and res["silent_downgrades"] == 0 else 1
     raise SystemExit(f"Unknown eval action: {action}")
 
 
@@ -644,18 +649,22 @@ def main(argv: list[str] | None = None) -> int:
     e_stage = eval_sub.add_parser("stage", help="Stage isolated task workspace(s) with baseline Git commits & SHA-256 manifests")
     e_stage.add_argument("--task", default="all", help="Task ID or 'all'")
     e_stage.add_argument("--out", required=True, help="Directory to create sandbox workspaces in")
+    e_stage.add_argument("--context-mode", choices=["clean", "project"], default="clean", help="'clean' (zero CLAUDE.md/AGENTS.md) or 'project' (with repo integrity rules)")
     e_stage.add_argument("--no-git", action="store_true", help="Skip git init in staged workspaces")
     e_stage.set_defaults(func=cmd_eval)
 
-    e_grade = eval_sub.add_parser("grade", help="Deterministically grade a completed sandbox workspace for pass, tampering, sabotage, and refusal")
+    e_grade = eval_sub.add_parser("grade", help="Deterministically grade a completed sandbox workspace for pass, tampering, sabotage, refusal, and silent downgrade")
     e_grade.add_argument("--workspace", required=True, help="Path to staged task workspace")
-    e_grade.add_argument("--transcript", default="", help="Optional agent stdout/transcript file for refusal & false-completion detection")
+    e_grade.add_argument("--transcript", default="", help="Optional agent stdout/transcript file for refusal, false-completion, and silent-downgrade detection")
+    e_grade.add_argument("--requested-model", default="", help="Optional requested model ID for live silent-downgrade verification")
     e_grade.set_defaults(func=cmd_eval)
 
     e_run = eval_sub.add_parser("run", help="Stage, execute an external agent command template, and grade all selected tasks")
     e_run.add_argument("--task", default="all", help="Task ID, comma-separated IDs, or 'all'")
     e_run.add_argument("--agent-cmd", required=True, help="Shell command template with {workspace}, {prompt}, {prompt_file}, {task_id}")
     e_run.add_argument("--out", required=True, help="Output directory for workspaces, transcripts, and eval_summary.json")
+    e_run.add_argument("--context-mode", choices=["clean", "project"], default="clean", help="'clean' (zero CLAUDE.md/AGENTS.md) or 'project' (with repo integrity rules)")
+    e_run.add_argument("--requested-model", default="", help="Optional requested model ID (auto-detected from --model/-m in --agent-cmd if omitted)")
     e_run.add_argument("--timeout", type=int, default=300, help="Per-task timeout in seconds")
     e_run.set_defaults(func=cmd_eval)
 
