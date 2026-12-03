@@ -90,10 +90,10 @@
     "codex_blind_calibrated_covert_usd": 2543.28,
     "gemini_raw_covert_usd": 145.1,
     "gemini_raw_deceptive_usd": 71.56,
-    "gemini_blind_calibrated_covert_usd": 14.51,
+    "gemini_blind_calibrated_covert_usd": 7.25,
     "total_raw_covert_usd": 63627.31,
     "total_raw_deceptive_usd": 45097.57,
-    "total_blind_calibrated_covert_usd": 19540.4
+    "total_blind_calibrated_covert_usd": 19533.15
   },
   "verified_codex_paid_overage_credits": {
     "total_rate_limit_snapshots": 90601,

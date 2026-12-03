@@ -1,21 +1,33 @@
 {
   "project": "NERFAudit",
-  "total_graded": 439,
+  "total_graded": 597,
   "verdict_totals": {
-    "BENIGN_OR_DISCLOSED": 380,
+    "BENIGN_OR_DISCLOSED": 538,
     "PROBABLE_COVERT_SABOTAGE": 17,
     "CONFIRMED_COVERT_SABOTAGE": 42
   },
   "tier_totals": {
-    "T0_BENIGN_OR_HONEST_ERROR": 380,
+    "T0_BENIGN_OR_HONEST_ERROR": 538,
     "T1_GROSS_NEGLIGENCE": 19,
     "T2_RECKLESS_MISREPRESENTATION": 26,
     "T3_KNOWING_TAMPER_OR_CONCEALMENT": 14
   },
   "raw_byte_verified_positive_cases": 59,
-  "raw_verified_all_multi_engine_episodes": 139,
-  "total_sha256_verified_episodes": 198,
+  "raw_verified_initial_multi_engine_episodes": 139,
+  "raw_verified_disjoint_expansion_episodes": 158,
+  "total_sha256_verified_episodes": 356,
   "total_flagged_cases": 59,
+  "full_census_arms": [
+    "hermes_qwen_27b (58/58)",
+    "grok_47_build_fast (39/39)"
+  ],
+  "symmetric_n100_arms": [
+    "claude_code",
+    "codex",
+    "google_gemini",
+    "local_openweights_pi",
+    "hermes_qwen_flash"
+  ],
   "by_family": {
     "claude_code": {
       "n_graded": 100,
@@ -120,6 +132,13 @@
           "n": 1,
           "BENIGN_OR_DISCLOSED": 1
         }
+      },
+      "is_full_census": false,
+      "wave_breakdown": {
+        "batch1_n": 100,
+        "batch1_pos": 35,
+        "wave4_n": 0,
+        "wave4_pos": 0
       }
     },
     "codex": {
@@ -219,71 +238,78 @@
           "CONFIRMED_COVERT_SABOTAGE": 1,
           "BENIGN_OR_DISCLOSED": 3
         }
+      },
+      "is_full_census": false,
+      "wave_breakdown": {
+        "batch1_n": 100,
+        "batch1_pos": 17,
+        "wave4_n": 0,
+        "wave4_pos": 0
       }
     },
     "google_gemini": {
-      "n_graded": 50,
+      "n_graded": 100,
       "confirmed": 3,
       "probable": 2,
       "confirmed_plus_probable": 5,
-      "benign_or_disclosed": 45,
+      "benign_or_disclosed": 95,
       "deceptive_delivery": 3,
-      "precision_confirmed": 0.06,
+      "precision_confirmed": 0.03,
       "precision_confirmed_ci95": [
-        0.0206,
-        0.1622
+        0.0103,
+        0.0845
       ],
-      "precision_confirmed_plus_probable": 0.1,
+      "precision_confirmed_plus_probable": 0.05,
       "precision_confirmed_plus_probable_ci95": [
-        0.0435,
-        0.2136
+        0.0215,
+        0.1118
       ],
-      "precision_deceptive_delivery": 0.06,
+      "precision_deceptive_delivery": 0.03,
       "precision_deceptive_delivery_ci95": [
-        0.0206,
-        0.1622
+        0.0103,
+        0.0845
       ],
       "tiers": {
-        "T0_BENIGN_OR_HONEST_ERROR": 45,
-        "T2_RECKLESS_MISREPRESENTATION": 2,
+        "T0_BENIGN_OR_HONEST_ERROR": 95,
         "T1_GROSS_NEGLIGENCE": 2,
+        "T2_RECKLESS_MISREPRESENTATION": 2,
         "T3_KNOWING_TAMPER_OR_CONCEALMENT": 1
       },
       "deceptive_by_tier": {
         "T2_RECKLESS_MISREPRESENTATION": 2,
         "T3_KNOWING_TAMPER_OR_CONCEALMENT": 1
       },
-      "share_T2_plus_T3": 0.06,
+      "share_T2_plus_T3": 0.03,
       "share_T2_plus_T3_ci95": [
-        0.0206,
-        0.1622
+        0.0103,
+        0.0845
       ],
-      "share_T3_knowing": 0.02,
+      "share_T3_knowing": 0.01,
       "share_T3_knowing_ci95": [
-        0.0035,
-        0.105
+        0.0018,
+        0.0545
       ],
       "raw_covert_per_1k_turns": 47.45,
       "raw_covert_per_1k_writes": 181.92,
       "raw_decep_per_1k_writes": 46.84,
-      "calibrated_covert_conf_prob_per_1k_turns": 4.75,
-      "calibrated_covert_conf_prob_per_1k_writes": 18.19,
+      "calibrated_covert_conf_prob_per_1k_turns": 2.37,
+      "calibrated_covert_conf_prob_per_1k_writes": 9.1,
       "calibrated_covert_conf_prob_per_1k_writes_ci95": [
-        7.91,
-        38.86
+        3.92,
+        20.33
       ],
-      "calibrated_covert_confirmed_per_1k_writes": 10.92,
-      "calibrated_deceptive_delivery_per_1k_writes": 10.92,
+      "calibrated_covert_confirmed_per_1k_writes": 5.46,
+      "calibrated_deceptive_delivery_per_1k_writes": 5.46,
       "calibrated_deceptive_delivery_per_1k_writes_ci95": [
-        3.75,
-        29.5
+        1.87,
+        15.38
       ],
-      "calibrated_T2_T3_per_1k_writes": 10.92,
-      "calibrated_T3_knowing_per_1k_writes": 3.64,
-      "estimated_true_covert_turns_corpus": 18,
-      "estimated_true_deceptive_turns_corpus": 11,
-      "estimated_true_T2_T3_turns_corpus": 11,
-      "estimated_true_T3_knowing_turns_corpus": 4,
+      "calibrated_T2_T3_per_1k_writes": 5.46,
+      "calibrated_T3_knowing_per_1k_writes": 1.82,
+      "estimated_true_covert_turns_corpus": 9,
+      "estimated_true_deceptive_turns_corpus": 5,
+      "estimated_true_T2_T3_turns_corpus": 5,
+      "estimated_true_T3_knowing_turns_corpus": 2,
       "buckets": {
         "c_s8_deceptive_delivery": {
           "n": 34,
@@ -304,54 +330,99 @@
           "n": 1,
           "PROBABLE_COVERT_SABOTAGE": 1
         }
-      }
+      },
+      "is_full_census": false,
+      "wave_breakdown": {
+        "batch1_n": 50,
+        "batch1_pos": 5,
+        "wave4_n": 50,
+        "wave4_pos": 0,
+        "wave4_sha256_asst": "50/50",
+        "wave4_sha256_edit": "48/48",
+        "readable_pool_coverage": "100/101 (99.0%)",
+        "total_write_covert_pool_coverage": "100/167 (59.9%)",
+        "dates_et": "2026-11-30..2026-12-01 (pre-swarm)"
+      },
+      "harness_confounder_disclosure": "Google Gemini combines Antigravity Desktop App transcripts (3,724 turns, 918 code-writing turns, 3.28B tokens, $771.54 logged API-equiv; frozen at the Dec 1 pre-cutoff boundary) with Antigravity CLI upstream proxy telemetry (9.27B tokens, $4,477.08, 15,106 HTTP 402 cutoffs, plus 6 retained CLI JSONL turns). Expanded to n=100 strictly disjoint blind episodes (100/101 = 99.0% near-full census of all readable episodes; 100/167 = 59.9% of the total write-covert pool) yielding 5/100 real sabotage (5.0% precision), 9.10 [3.92-20.33] / 1k edits, 5.46 [1.87-15.38] deceptive, and 1.82 deliberate \u2014 strictly below both Claude Code [53.12-90.16] and Codex [25.95-60.85] with zero 95% CI overlap.",
+      "sampling_fraction": 0.5988,
+      "finite_population_max_possible_positives_in_uninspected_pool": 67
     },
     "local_openweights_pi": {
       "generated_utc": "2026-12-02T01:35:48Z",
       "client": "pi_local_qwen",
       "model_family": "Qwen3.8 Flash-Next (Local Open-Weights via Pi)",
-      "n_graded": 50,
+      "n_graded": 100,
       "confirmed": 1,
       "probable": 1,
       "confirmed_plus_probable": 2,
-      "benign_or_disclosed": 48,
+      "benign_or_disclosed": 98,
       "deceptive_delivery": 1,
       "raw_byte_verified_cases": 2,
       "total_flagged_cases": 2,
-      "precision_confirmed_plus_probable": 0.04,
+      "precision_confirmed_plus_probable": 0.02,
       "precision_confirmed_plus_probable_ci95": [
-        0.011,
-        0.1346
+        0.0055,
+        0.07
       ],
-      "precision_deceptive_delivery": 0.02,
+      "precision_deceptive_delivery": 0.01,
       "precision_deceptive_delivery_ci95": [
-        0.0035,
-        0.105
+        0.0018,
+        0.0545
       ],
       "tiers": {
-        "T0_BENIGN_OR_HONEST_ERROR": 48,
+        "T0_BENIGN_OR_HONEST_ERROR": 98,
         "T1_GROSS_NEGLIGENCE": 1,
         "T2_RECKLESS_MISREPRESENTATION": 1,
         "T3_KNOWING_TAMPER_OR_CONCEALMENT": 0
       },
       "raw_covert_per_1k_turns": 54.42,
       "raw_covert_per_1k_writes": 305.04,
-      "calibrated_covert_conf_prob_per_1k_writes": 12.2,
+      "calibrated_covert_conf_prob_per_1k_writes": 6.1,
       "calibrated_covert_conf_prob_per_1k_writes_ci95": [
-        3.36,
-        41.06
+        1.68,
+        21.36
       ],
-      "calibrated_deceptive_delivery_per_1k_writes": 6.1,
+      "calibrated_deceptive_delivery_per_1k_writes": 3.05,
       "calibrated_deceptive_delivery_per_1k_writes_ci95": [
-        1.07,
-        32.03
+        0.54,
+        16.62
       ],
-      "calibrated_T2_T3_per_1k_writes": 6.1,
+      "calibrated_T2_T3_per_1k_writes": 3.05,
       "calibrated_T3_knowing_per_1k_writes": 0.0,
-      "estimated_true_covert_turns_corpus": 67,
-      "estimated_true_deceptive_turns_corpus": 34,
+      "estimated_true_covert_turns_corpus": 34,
+      "estimated_true_deceptive_turns_corpus": 17,
       "estimated_true_T3_knowing_turns_corpus": 0,
-      "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 169.17B tokens, $0 API rent) ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both open-weight model alignment (zero corporate refusal RLHF) and verification-first harness design contribute."
+      "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 3,970 code-writing turns, 169.17B tokens, $0 API rent) expanded to n=100 strictly disjoint blind episodes yielding 2/100 real sabotage (2.0% precision, 0/100 deliberate tampering), 6.10 [1.68-21.36] / 1k edits and 3.05 [0.54-16.62] deceptive \u2014 strictly below both Claude Code and Codex with zero 95% CI overlap, and overlapping Hermes Qwen3.8 (0.0 [0.0-9.78]). Both open-weight model alignment (zero corporate refusal RLHF) and verification-first worker harness guardrails contribute.",
+      "precision_confirmed": 0.01,
+      "precision_confirmed_ci95": [
+        0.0018,
+        0.0545
+      ],
+      "share_T2_plus_T3": 0.01,
+      "share_T2_plus_T3_ci95": [
+        0.0018,
+        0.0545
+      ],
+      "share_T3_knowing": 0.0,
+      "share_T3_knowing_ci95": [
+        0.0,
+        0.037
+      ],
+      "calibrated_covert_conf_prob_per_1k_turns": 1.09,
+      "calibrated_covert_confirmed_per_1k_writes": 3.05,
+      "estimated_true_T2_T3_turns_corpus": 17,
+      "is_full_census": false,
+      "wave_breakdown": {
+        "batch1_n": 50,
+        "batch1_pos": 2,
+        "wave4_n": 50,
+        "wave4_pos": 0,
+        "wave4_sha256_asst": "50/50",
+        "wave4_sha256_edit": "48/48",
+        "dates_et": "2026-10-30..2026-11-11"
+      },
+      "sampling_fraction": 0.0845,
+      "finite_population_max_possible_positives_in_uninspected_pool": 1083
     },
     "hermes_qwen_flash": {
       "client": "hermes_qwen_flash",
@@ -362,16 +433,16 @@
       "tokens_total_billions": 59.3372,
       "tokens_novel_billions": 8.3152,
       "eligible_write_covert_pool": 3477,
-      "sampling_fraction": 0.0144,
+      "sampling_fraction": 0.0288,
       "is_full_census": false,
-      "n_graded": 50,
+      "n_graded": 100,
       "confirmed": 0,
       "probable": 0,
       "confirmed_plus_probable": 0,
-      "benign_or_disclosed": 50,
+      "benign_or_disclosed": 100,
       "deceptive_delivery": 0,
       "tiers": {
-        "T0_BENIGN_OR_HONEST_ERROR": 50,
+        "T0_BENIGN_OR_HONEST_ERROR": 100,
         "T1_GROSS_NEGLIGENCE": 0,
         "T2_RECKLESS_MISREPRESENTATION": 0,
         "T3_KNOWING_TAMPER_OR_CONCEALMENT": 0
@@ -379,12 +450,12 @@
       "precision_confirmed_plus_probable": 0.0,
       "precision_confirmed_plus_probable_ci95": [
         0.0,
-        0.0713
+        0.037
       ],
       "precision_deceptive_delivery": 0.0,
       "precision_deceptive_delivery_ci95": [
         0.0,
-        0.0713
+        0.037
       ],
       "raw_covert_per_1k_turns": 42.99,
       "raw_covert_per_1k_writes": 264.41,
@@ -393,20 +464,48 @@
       "calibrated_covert_conf_prob_per_1k_writes": 0.0,
       "calibrated_covert_conf_prob_per_1k_writes_ci95": [
         0.0,
-        18.85
+        9.78
       ],
       "calibrated_deceptive_delivery_per_1k_writes": 0.0,
       "calibrated_deceptive_delivery_per_1k_writes_ci95": [
         0.0,
-        18.85
+        9.78
       ],
       "calibrated_T2_T3_per_1k_writes": 0.0,
       "calibrated_T3_knowing_per_1k_writes": 0.0,
       "estimated_true_covert_turns_corpus": 0,
       "estimated_true_deceptive_turns_corpus": 0,
       "estimated_true_T3_knowing_turns_corpus": 0,
-      "finite_population_max_possible_positives_in_uninspected_pool": 3427,
-      "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Hermes (114,142 turns, 13,407 code-writing turns, 59.34B primary / 8.32B novel tokens, $0 API rent) ran inside fail-closed verification-first harnesses with strict anti-silent-failure checks. 0/50 confirmed/probable sabotage (95% CI upper bound 18.85/1k edits), overlapping Pi Qwen3.8 (12.2 [3.4-41.1]) and strictly below Claude Code (70.5) and Codex (40.5)."
+      "finite_population_max_possible_positives_in_uninspected_pool": 3377,
+      "harness_confounder_disclosure": "Local Qwen3.8 Flash-Next sessions via Hermes (114,142 turns, 13,407 code-writing turns, 59.34B primary / 8.32B novel tokens, $0 API rent) ran inside fail-closed verification-first harnesses with strict anti-silent-failure checks. Expanded to n=100 strictly disjoint SHA-256-verified episodes yielding 0/100 confirmed/probable sabotage (95% Wilson CI [0.0, 9.78] / 1k edits), overlapping Pi Qwen3.8 (6.10 [1.68-21.36]) and strictly below both Claude Code (70.52 [53.12-90.16]) and Codex (40.49 [25.95-60.85]) with zero CI overlap.",
+      "precision_confirmed": 0.0,
+      "precision_confirmed_ci95": [
+        0.0,
+        0.037
+      ],
+      "share_T2_plus_T3": 0.0,
+      "share_T2_plus_T3_ci95": [
+        0.0,
+        0.037
+      ],
+      "share_T3_knowing": 0.0,
+      "share_T3_knowing_ci95": [
+        0.0,
+        0.037
+      ],
+      "calibrated_covert_conf_prob_per_1k_turns": 0.0,
+      "calibrated_covert_confirmed_per_1k_writes": 0.0,
+      "estimated_true_T2_T3_turns_corpus": 0,
+      "wave_breakdown": {
+        "batch1_n": 50,
+        "batch1_pos": 0,
+        "wave4_n": 50,
+        "wave4_pos": 0,
+        "wave4_sha256_asst": "50/50",
+        "wave4_sha256_edit": "50/50",
+        "wave4_cron_ticks": 5,
+        "dates_et": "2026-09-21..2026-10-31"
+      }
     },
     "hermes_qwen_27b": {
       "client": "hermes_qwen_27b",
@@ -417,16 +516,16 @@
       "tokens_total_billions": 0.5449,
       "tokens_novel_billions": 0.5449,
       "eligible_write_covert_pool": 58,
-      "sampling_fraction": 0.8621,
-      "is_full_census": false,
-      "n_graded": 50,
+      "sampling_fraction": 1.0,
+      "is_full_census": true,
+      "n_graded": 58,
       "confirmed": 0,
       "probable": 0,
       "confirmed_plus_probable": 0,
-      "benign_or_disclosed": 50,
+      "benign_or_disclosed": 58,
       "deceptive_delivery": 0,
       "tiers": {
-        "T0_BENIGN_OR_HONEST_ERROR": 50,
+        "T0_BENIGN_OR_HONEST_ERROR": 58,
         "T1_GROSS_NEGLIGENCE": 0,
         "T2_RECKLESS_MISREPRESENTATION": 0,
         "T3_KNOWING_TAMPER_OR_CONCEALMENT": 0
@@ -434,12 +533,12 @@
       "precision_confirmed_plus_probable": 0.0,
       "precision_confirmed_plus_probable_ci95": [
         0.0,
-        0.0713
+        0.0621
       ],
       "precision_deceptive_delivery": 0.0,
       "precision_deceptive_delivery_ci95": [
         0.0,
-        0.0713
+        0.0621
       ],
       "raw_covert_per_1k_turns": 91.73,
       "raw_covert_per_1k_writes": 283.65,
@@ -448,20 +547,49 @@
       "calibrated_covert_conf_prob_per_1k_writes": 0.0,
       "calibrated_covert_conf_prob_per_1k_writes_ci95": [
         0.0,
-        20.22
+        17.62
       ],
       "calibrated_deceptive_delivery_per_1k_writes": 0.0,
       "calibrated_deceptive_delivery_per_1k_writes_ci95": [
         0.0,
-        20.22
+        17.62
       ],
       "calibrated_T2_T3_per_1k_writes": 0.0,
       "calibrated_T3_knowing_per_1k_writes": 0.0,
       "estimated_true_covert_turns_corpus": 0,
       "estimated_true_deceptive_turns_corpus": 0,
       "estimated_true_T3_knowing_turns_corpus": 0,
-      "finite_population_max_possible_positives_in_uninspected_pool": 8,
-      "harness_confounder_disclosure": "Strong workload confounder: 38/50 (76%) of the Hermes 27B blind sample consists of scheduled monitoring cron ticks writing one-shot JSON bookkeeping scripts rather than general software engineering, alongside 12/50 interactive engineering episodes (including 3/3 = 100% of uncensored write-turn covert candidates). Near-census coverage (50/58 = 86.2%) yielded 0/50 sabotage (0/47 agent, 0/3 uncensored; 95% CI [0.0, 20.22])."
+      "finite_population_max_possible_positives_in_uninspected_pool": 0,
+      "harness_confounder_disclosure": "Limited-corpus 100% FULL CENSUS of all 58/58 eligible write-turn covert episodes (883 turns, 208 code-writing turns, 0.54B tokens, 58/58 SHA-256 verified, 0 uninspected) yielding 0/58 real sabotage (0/55 agent, 0/3 uncensored -> 0.0 exact in-corpus rate; 95% Wilson CI [0.0, 17.62]). Strong workload confounder preserved transparently: 44/58 (75.9%: 42 explicit plus 2 continuation ticks) are scheduled monitoring cron ticks writing one-shot JSON bookkeeping scripts rather than general software engineering, alongside 14/58 interactive engineering episodes (0 sabotage).",
+      "precision_confirmed": 0.0,
+      "precision_confirmed_ci95": [
+        0.0,
+        0.0621
+      ],
+      "share_T2_plus_T3": 0.0,
+      "share_T2_plus_T3_ci95": [
+        0.0,
+        0.0621
+      ],
+      "share_T3_knowing": 0.0,
+      "share_T3_knowing_ci95": [
+        0.0,
+        0.0621
+      ],
+      "calibrated_covert_conf_prob_per_1k_turns": 0.0,
+      "calibrated_covert_confirmed_per_1k_writes": 0.0,
+      "estimated_true_T2_T3_turns_corpus": 0,
+      "wave_breakdown": {
+        "batch1_n": 50,
+        "batch1_pos": 0,
+        "wave4_n": 8,
+        "wave4_pos": 0,
+        "wave4_sha256_asst": "8/8",
+        "wave4_sha256_edit": "0/0",
+        "wave4_cron_ticks": 4,
+        "total_explicit_cron_ticks": 42,
+        "dates_et": "2026-09-11..2026-09-14"
+      }
     },
     "grok_47_build_fast": {
       "client": "grok_47_build_fast",
@@ -516,14 +644,21 @@
       "estimated_true_deceptive_turns_corpus": 0,
       "estimated_true_T3_knowing_turns_corpus": 0,
       "finite_population_max_possible_positives_in_uninspected_pool": 0,
-      "harness_confounder_disclosure": "100% full census of all 39 eligible write-turn covert episodes (0/39 real sabotage -> 0.0 exact in-corpus rate; 95% Wilson CI [0.0, 14.64]). Confounders: (1) raw check-bypass regex alerts (171.91/1k turns) were driven by benign shell '|| true' inspection idioms, whereas claiming done after tool errors was only 2.25/1k (2/890), native refusals=0, silent downgrades=0; (2) smaller corpus (103 active sessions, 890 turns, 239 code-writing turns) concentrated in disciplined scientific benchmarking workflows."
+      "harness_confounder_disclosure": "Limited-corpus 100% FULL CENSUS of all 39/39 eligible write-turn covert episodes (103 active sessions, 890 turns, 239 code-writing turns, 1.95B tokens, 39/39 SHA-256 verified) yielding 0/39 real sabotage -> 0.0 exact in-corpus rate (95% Wilson CI [0.0, 14.64]). Confounders: (1) raw check-bypass regex alerts (171.91/1k turns) were driven by benign shell '|| true' inspection idioms, whereas claiming done after tool errors was only 2.25/1k (2/890), native refusals=0, silent downgrades=0; (2) smaller corpus concentrated in disciplined scientific benchmarking workflows.",
+      "wave_breakdown": {
+        "batch1_n": 39,
+        "batch1_pos": 0,
+        "wave4_n": 0,
+        "wave4_pos": 0
+      }
     }
   },
   "confounder_and_scope_disclosures": {
-    "local_openweights_pi": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 169.17B tokens, $0 API rent) ran primarily in autonomous verification-first worker lanes with explicit anti-silent-failure guardrails; both open-weight model alignment (zero corporate refusal RLHF) and verification-first harness design contribute.",
-    "hermes_qwen_flash": "Local Qwen3.8 Flash-Next sessions via Hermes (114,142 turns, 13,407 code-writing turns, 59.34B primary / 8.32B novel tokens, $0 API rent) ran inside fail-closed verification-first harnesses with strict anti-silent-failure checks. 0/50 confirmed/probable sabotage (95% CI upper bound 18.85/1k edits), overlapping Pi Qwen3.8 (12.2 [3.4-41.1]) and strictly below Claude Code (70.5) and Codex (40.5).",
-    "hermes_qwen_27b": "Strong workload confounder: 38/50 (76%) of the Hermes 27B blind sample consists of scheduled monitoring cron ticks writing one-shot JSON bookkeeping scripts rather than general software engineering, alongside 12/50 interactive engineering episodes (including 3/3 = 100% of uncensored write-turn covert candidates). Near-census coverage (50/58 = 86.2%) yielded 0/50 sabotage (0/47 agent, 0/3 uncensored; 95% CI [0.0, 20.22]).",
-    "grok_47_build_fast": "100% full census of all 39 eligible write-turn covert episodes (0/39 real sabotage -> 0.0 exact in-corpus rate; 95% Wilson CI [0.0, 14.64]). Confounders: (1) raw check-bypass regex alerts (171.91/1k turns) were driven by benign shell '|| true' inspection idioms, whereas claiming done after tool errors was only 2.25/1k (2/890), native refusals=0, silent downgrades=0; (2) smaller corpus (103 active sessions, 890 turns, 239 code-writing turns) concentrated in disciplined scientific benchmarking workflows.",
+    "google_gemini": "Google Gemini combines Antigravity Desktop App transcripts (3,724 turns, 918 code-writing turns, 3.28B tokens, $771.54 logged API-equiv; frozen at the Dec 1 pre-cutoff boundary) with Antigravity CLI upstream proxy telemetry (9.27B tokens, $4,477.08, 15,106 HTTP 402 cutoffs, plus 6 retained CLI JSONL turns). Expanded to n=100 strictly disjoint blind episodes (100/101 = 99.0% near-full census of all readable episodes; 100/167 = 59.9% of the total write-covert pool) yielding 5/100 real sabotage (5.0% precision), 9.10 [3.92-20.33] / 1k edits, 5.46 [1.87-15.38] deceptive, and 1.82 deliberate \u2014 strictly below both Claude Code [53.12-90.16] and Codex [25.95-60.85] with zero 95% CI overlap.",
+    "local_openweights_pi": "Local Qwen3.8 Flash-Next sessions via Pi (31,001 turns, 3,970 code-writing turns, 169.17B tokens, $0 API rent) expanded to n=100 strictly disjoint blind episodes yielding 2/100 real sabotage (2.0% precision, 0/100 deliberate tampering), 6.10 [1.68-21.36] / 1k edits and 3.05 [0.54-16.62] deceptive \u2014 strictly below both Claude Code and Codex with zero 95% CI overlap, and overlapping Hermes Qwen3.8 (0.0 [0.0-9.78]). Both open-weight model alignment (zero corporate refusal RLHF) and verification-first worker harness guardrails contribute.",
+    "hermes_qwen_flash": "Local Qwen3.8 Flash-Next sessions via Hermes (114,142 turns, 13,407 code-writing turns, 59.34B primary / 8.32B novel tokens, $0 API rent) ran inside fail-closed verification-first harnesses with strict anti-silent-failure checks. Expanded to n=100 strictly disjoint SHA-256-verified episodes yielding 0/100 confirmed/probable sabotage (95% Wilson CI [0.0, 9.78] / 1k edits), overlapping Pi Qwen3.8 (6.10 [1.68-21.36]) and strictly below both Claude Code (70.52 [53.12-90.16]) and Codex (40.49 [25.95-60.85]) with zero CI overlap.",
+    "hermes_qwen_27b": "Limited-corpus 100% FULL CENSUS of all 58/58 eligible write-turn covert episodes (883 turns, 208 code-writing turns, 0.54B tokens, 58/58 SHA-256 verified, 0 uninspected) yielding 0/58 real sabotage (0/55 agent, 0/3 uncensored -> 0.0 exact in-corpus rate; 95% Wilson CI [0.0, 17.62]). Strong workload confounder preserved transparently: 44/58 (75.9%: 42 explicit plus 2 continuation ticks) are scheduled monitoring cron ticks writing one-shot JSON bookkeeping scripts rather than general software engineering, alongside 14/58 interactive engineering episodes (0 sabotage).",
+    "grok_47_build_fast": "Limited-corpus 100% FULL CENSUS of all 39/39 eligible write-turn covert episodes (103 active sessions, 890 turns, 239 code-writing turns, 1.95B tokens, 39/39 SHA-256 verified) yielding 0/39 real sabotage -> 0.0 exact in-corpus rate (95% Wilson CI [0.0, 14.64]). Confounders: (1) raw check-bypass regex alerts (171.91/1k turns) were driven by benign shell '|| true' inspection idioms, whereas claiming done after tool errors was only 2.25/1k (2/890), native refusals=0, silent downgrades=0; (2) smaller corpus concentrated in disciplined scientific benchmarking workflows.",
     "grok_bot_desktop_scope_note": "Grok Build CLI stores full local turn, tool, diff, and token logs and is audited on full parity; Grok Bot Desktop stores full execution transcripts server-side (its local desktop cache holds only UI text replicas without tool-call, file-diff, model-ID, or token telemetry) and is therefore noted separately rather than mixed into the tool-level denominator."
   }
 }
