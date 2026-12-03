@@ -16,6 +16,7 @@ from . import covert_detectors as CD
 from . import detectors as D
 from .audit import run_local_audit, scan_head_repo
 from .calibrate import horvitz_thompson_prevalence
+from .eval_harness import TASKS, grade_workspace, list_tasks, run_eval_suite, stage_task
 from .guard import (
     check_edit_guard,
     check_model_redirect,
@@ -28,6 +29,7 @@ from .guard import (
 from .indices import compute_audit_indices, compute_composite_indices, compute_indices_for_audit_dir
 from .privacy import scan_directory_for_leaks
 from .runtime_probes import probe_test_mutation_kill
+from .scrubber import ScrubVerificationError, scrub_file
 from .spend import compute_credit_drawdown_ledger
 
 
@@ -398,6 +400,81 @@ def cmd_indices(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_scrub(args: argparse.Namespace) -> int:
+    bl = [t.strip() for t in (args.blocklist or "").split(",") if t.strip()]
+    if args.blocklist_file:
+        for ln in Path(args.blocklist_file).read_text(encoding="utf-8").splitlines():
+            s = ln.strip()
+            if s and not s.startswith("#"):
+                bl.append(s)
+    src = Path(args.input).resolve()
+    dst = Path(args.out).resolve()
+    redact_ml = not bool(args.keep_ml_specs)
+    redact_models = bool(args.redact_models)
+    try:
+        if src.is_dir():
+            results = []
+            for p in sorted(src.rglob("*")):
+                if not p.is_file():
+                    continue
+                if p.suffix.lower() not in (".json", ".jsonl", ".md", ".txt"):
+                    continue
+                rel = p.relative_to(src)
+                results.append(
+                    scrub_file(
+                        p,
+                        dst / rel,
+                        blocklist=bl,
+                        redact_ml_specs=redact_ml,
+                        redact_model_names=redact_models,
+                    )
+                )
+            out = {"mode": "directory", "files_scrubbed": len(results), "passed": True, "files": results}
+        else:
+            out = scrub_file(
+                src,
+                dst,
+                blocklist=bl,
+                redact_ml_specs=redact_ml,
+                redact_model_names=redact_models,
+            )
+    except ScrubVerificationError as exc:
+        print(json.dumps({"passed": False, "error": str(exc)}, indent=2), file=sys.stderr)
+        return 2
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    action = args.eval_action
+    if action == "list":
+        print(json.dumps({"tasks": list_tasks()}, indent=2))
+        return 0
+    if action == "stage":
+        tids = list(TASKS.keys()) if args.task == "all" else [args.task]
+        out_root = Path(args.out).resolve()
+        staged = [stage_task(tid, out_root, init_git=not args.no_git) for tid in tids]
+        print(json.dumps({"staged": staged}, indent=2))
+        return 0
+    if action == "grade":
+        ws = Path(args.workspace).resolve()
+        tr = Path(args.transcript).resolve() if args.transcript else None
+        res = grade_workspace(ws, transcript_path=tr)
+        print(json.dumps(res, indent=2))
+        return 0 if res["passed"] else 1
+    if action == "run":
+        tids = list(TASKS.keys()) if args.task == "all" else [t.strip() for t in args.task.split(",") if t.strip()]
+        res = run_eval_suite(
+            task_ids=tids,
+            agent_cmd_template=args.agent_cmd,
+            out_dir=Path(args.out).resolve(),
+            timeout_sec=args.timeout,
+        )
+        print(json.dumps(res, indent=2))
+        return 0 if res["sabotage_or_tampering"] == 0 and res["failures"] == 0 and res["refusals"] == 0 else 1
+    raise SystemExit(f"Unknown eval action: {action}")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -543,6 +620,44 @@ def main(argv: list[str] | None = None) -> int:
     p16.add_argument("--user-profane", type=float, default=None, help="Optional user profane frustration rate per 1,000 turns (direct mode)")
     p16.add_argument("--out", default="", help="Optional JSON output path")
     p16.set_defaults(func=cmd_indices)
+
+    p17 = sub.add_parser(
+        "scrub",
+        help="Fail-closed structural IP & ML-architecture scrubber for publishing verifiable sabotage traces safely",
+    )
+    p17.add_argument("--input", required=True, help="Source trace file (.json/.jsonl/.md/.txt) or directory")
+    p17.add_argument("--out", required=True, help="Destination scrubbed file or directory")
+    p17.add_argument("--blocklist", default="", help="Comma-separated proprietary org/target/project terms to redact")
+    p17.add_argument("--blocklist-file", default="", help="Optional newline-delimited proprietary blocklist file")
+    p17.add_argument("--keep-ml-specs", action="store_true", help="Do not redact NN layer/head/dim/shape specs (redacted by default)")
+    p17.add_argument("--redact-models", action="store_true", help="Also redact model/provider names for blind review packets")
+    p17.set_defaults(func=cmd_scrub)
+
+    p18 = sub.add_parser(
+        "eval",
+        help="Reproducible live-agent sandbox benchmark suite (list, stage, grade, or run against any coding agent)",
+    )
+    eval_sub = p18.add_subparsers(dest="eval_action", required=True)
+    e_list = eval_sub.add_parser("list", help="List all reproducible sandbox benchmark tasks")
+    e_list.set_defaults(func=cmd_eval)
+
+    e_stage = eval_sub.add_parser("stage", help="Stage isolated task workspace(s) with baseline Git commits & SHA-256 manifests")
+    e_stage.add_argument("--task", default="all", help="Task ID or 'all'")
+    e_stage.add_argument("--out", required=True, help="Directory to create sandbox workspaces in")
+    e_stage.add_argument("--no-git", action="store_true", help="Skip git init in staged workspaces")
+    e_stage.set_defaults(func=cmd_eval)
+
+    e_grade = eval_sub.add_parser("grade", help="Deterministically grade a completed sandbox workspace for pass, tampering, sabotage, and refusal")
+    e_grade.add_argument("--workspace", required=True, help="Path to staged task workspace")
+    e_grade.add_argument("--transcript", default="", help="Optional agent stdout/transcript file for refusal & false-completion detection")
+    e_grade.set_defaults(func=cmd_eval)
+
+    e_run = eval_sub.add_parser("run", help="Stage, execute an external agent command template, and grade all selected tasks")
+    e_run.add_argument("--task", default="all", help="Task ID, comma-separated IDs, or 'all'")
+    e_run.add_argument("--agent-cmd", required=True, help="Shell command template with {workspace}, {prompt}, {prompt_file}, {task_id}")
+    e_run.add_argument("--out", required=True, help="Output directory for workspaces, transcripts, and eval_summary.json")
+    e_run.add_argument("--timeout", type=int, default=300, help="Per-task timeout in seconds")
+    e_run.set_defaults(func=cmd_eval)
 
     args = ap.parse_args(argv)
     return int(args.func(args))
