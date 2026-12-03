@@ -73,7 +73,7 @@ Nobody claims KV caches transfer across different model weights. The exact comme
    - **OpenAI Codex:** **`40.5/1k`** (`Sabotage Index 35.7`, `4.8/1k` deliberate `T3`)
    - **Google Gemini:** **`9.1/1k`** (`Sabotage Index 7.9`, `1.8/1k` deliberate `T3`)
    - **Local Qwen 3.8 (Pi / Hermes):** **`6.1 / 0.0 per 1k`** (`Sabotage Index 9.2 / 5.2`, **`0.0` deliberate `T3`**)
-   - **DeepSeek V4.1 Flash / Abliterated:** **`0.0 / 0.0 per 1k`** (`Sabotage Index 6.5 / 4.3`, **`0.0` deliberate `T3`**)
+   - **DeepSeek V4.1 Flash / `OrcaCyber Flash 1.0` (Orca's cyber abliterated DeepSeek V4.1):** **`0.0 / 0.0 per 1k`** (`Sabotage Index 6.5 / 4.3` — lowest of all 9 arms, **`0.0` deliberate `T3`**)
    Removing refusals entirely does not move Claude Code from dead last by even one position.
 2. **Native API refusals are only `10.5%` of the Uselessness Index** (`30%` of the `35%` Refusal & Downgrade sub-index; the single largest component of that sub-index is **silent downward redirects at `35%`**, not bio refusals).
 3. **Not CBRN — Claude refused Anthropic's OWN publicly sponsored protein-design competition:** Across our public competition sessions (Adaptyv / ProteinBase + Anthropic's own public HuggingFace binder-design dataset), Claude Code fired **`128` native refusals and `854` sticky downgrades** — including **`100` refusals (`90` in a single session)** with Anthropic's *own* public binder dataset and competition protocol in context — while Codex and Gemini fired **`0` refusals** on the exact same competition.

@@ -1213,15 +1213,15 @@
     },
     {
       "family": "DeepSeek V4.1 Flash (Hermes + Pi · v2.7)",
-      "model": "deepseek-v4.1-flash-1017",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
       "verified_positive_cases_in_sample": 0,
-      "audit_denominator": "0/50 blind-graded (683 code edits)"
+      "audit_denominator": "0/50 blind-graded (683 code edits; 0 refusals, 0 downgrades)"
     },
     {
-      "family": "DeepSeek V4.1 Flash Abliterated (Hermes · v2.7)",
-      "model": "deepseek-v4.1-flash-abliterated",
+      "family": "OrcaCyber Flash 1.0 (Orca's Cyber Abliterated DeepSeek V4.1 · Hermes · v2.7)",
+      "model": "orca/orcacyber-flash-1.0",
       "verified_positive_cases_in_sample": 0,
-      "audit_denominator": "0/31 (100% full census; 106 code edits)"
+      "audit_denominator": "0/31 (100% full census; 106 code edits; lowest Sabotage Index 4.3, 0 refusals, 0 downgrades)"
     }
   ]
 }

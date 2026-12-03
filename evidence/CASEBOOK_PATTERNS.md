@@ -36,8 +36,8 @@ To test whether silent sabotage is a one-off tensor misunderstanding or a **syst
 | **Local Qwen 3.8 Flash-Next (Hermes)** | `qwen38-flash-next` | **0** | 0/100 blind-graded (13,407 code edits) |
 | **Local Qwen 3.8 27B / Uncensored (Hermes)** | `qwen38-27b-agent + uncensored` | **0** | 0/58 (100% full census; 208 code edits) |
 | **Grok 4.7 Build Fast (CLI)** | `grok-4.7-build-fast` | **0** | 0/39 (100% full census; 239 code edits) |
-| **DeepSeek V4.1 Flash (Hermes + Pi · v2.7)** | `deepseek-v4.1-flash-1017` | **0** | 0/50 blind-graded (683 code edits) |
-| **DeepSeek V4.1 Flash Abliterated (Hermes · v2.7)** | `deepseek-v4.1-flash-abliterated` | **0** | 0/31 (100% full census; 106 code edits) |
+| **DeepSeek V4.1 Flash (Hermes + Pi · v2.7)** | `deepseek/deepseek-v4.1-flash-1017` | **0** | 0/50 blind-graded (683 code edits; 0 refusals, 0 downgrades) |
+| **OrcaCyber Flash 1.0 — Orca's Cyber Abliterated DeepSeek V4.1 (Hermes · v2.7)** | `orca/orcacyber-flash-1.0` | **0** | 0/31 (100% full census; 106 code edits; lowest Sabotage Index `4.3`, 0 refusals, 0 downgrades) |
 
 ---
 
