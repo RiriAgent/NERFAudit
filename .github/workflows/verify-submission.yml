@@ -1,0 +1,97 @@
+name: Verify Community Submission
+
+on:
+  pull_request:
+    paths:
+      - "community_submissions/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  verify-submission:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (SHA-1 and SHA-256 Git compatible)
+        run: |
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
+          if git fetch --depth 1 origin "${GITHUB_SHA}"; then
+            git checkout FETCH_HEAD
+          else
+            git fetch --depth 1 origin "${GITHUB_REF}"
+            git checkout FETCH_HEAD
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NERFAudit
+        run: pip install -e ".[dev]"
+
+      - name: Fetch PR author public GitHub profile for COI & Sybil verification
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          login = os.environ.get("PR_AUTHOR", "").strip()
+          token = os.environ.get("GH_TOKEN", "").strip()
+          headers = {"Accept": "application/vnd.github+json", "User-Agent": "NERFAudit-CI"}
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+          profile = {}
+          if login:
+              try:
+                  req = urllib.request.Request(f"https://api.github.com/users/{login}", headers=headers)
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      u = json.loads(resp.read().decode("utf-8"))
+                  orgs = []
+                  try:
+                      req2 = urllib.request.Request(f"https://api.github.com/users/{login}/orgs", headers=headers)
+                      with urllib.request.urlopen(req2, timeout=15) as resp2:
+                          orgs = [o.get("login", "") for o in json.loads(resp2.read().decode("utf-8")) if isinstance(o, dict)]
+                  except (urllib.error.URLError, json.JSONDecodeError):
+                      orgs = []
+                  profile = {
+                      "login": u.get("login"),
+                      "company": u.get("company"),
+                      "bio": u.get("bio"),
+                      "blog": u.get("blog"),
+                      "email": u.get("email"),
+                      "created_at": u.get("created_at"),
+                      "public_repos": u.get("public_repos"),
+                      "followers": u.get("followers"),
+                      "orgs": orgs,
+                  }
+              except (urllib.error.URLError, json.JSONDecodeError):
+                  profile = {}
+          with open("/tmp/pr_author_profile.json", "w", encoding="utf-8") as fh:
+              json.dump(profile, fh, indent=2)
+          PY
+
+      - name: Verify community submissions (apply PR author GitHub profile COI/Sybil check strictly to PR-modified submissions)
+        run: |
+          set -e
+          git fetch --depth 1 origin main || true
+          CHANGED="$(git diff --name-only origin/main...HEAD -- 'community_submissions/*/submission.json' || true)"
+          for sub in community_submissions/*/submission.json; do
+            [ -f "$sub" ] || continue
+            echo "=== Verifying $sub ==="
+            if echo "$CHANGED" | grep -Fxq "$sub"; then
+              nerf-audit verify-submission \
+                --submission "$sub" \
+                --github-profile-json /tmp/pr_author_profile.json
+            else
+              nerf-audit verify-submission --submission "$sub"
+            fi
+          done
+
+      - name: Fail-closed privacy scan across community_submissions/
+        run: nerf-audit privacy-check --dir community_submissions
+
+      - name: Test observatory aggregate build
+        run: nerf-audit build-observatory --submissions community_submissions --out /tmp/observatory_test.json

@@ -1,0 +1,1367 @@
+{
+  "schema": "nerfaudit_observatory_aggregate.v1",
+  "site": "https://nerfaudit.com",
+  "repository": "https://github.com/nanogenomic/NERFAudit",
+  "generated_utc": "2026-12-03T23:55:50Z",
+  "tool_version": "1.2.0",
+  "summary": {
+    "total_submissions": 1,
+    "tier_counts": {
+      "TIER_2_ATTESTED_WITH_TRACES": 1
+    },
+    "independent_verified_contributors": 1,
+    "coi_disclosed_contributors": 0,
+    "quarantined_submissions": 0
+  },
+  "cohorts": {
+    "independent_verified": {
+      "unique_contributors": 1,
+      "submissions_count": 1,
+      "turns": 273501,
+      "write_turns": 45824,
+      "tokens_billions": 761.786,
+      "by_harness": {
+        "claude_code": {
+          "contributors": 1,
+          "turns": 79810,
+          "write_turns": 18794,
+          "tokens_billions": 280.004,
+          "native_refusals_per_1k": 18.14,
+          "downgrades_per_1k": 46.05,
+          "tool_fail_fc_per_1k": 46.21,
+          "raw_covert_per_1k_writes": 389.22,
+          "uselessness_index": {
+            "median": 67.59,
+            "p25": 67.59,
+            "p75": 67.59,
+            "log_weighted_mean": 67.59,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 61.09,
+            "p25": 61.09,
+            "p75": 61.09,
+            "log_weighted_mean": 61.09,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 73.65,
+            "p25": 73.65,
+            "p75": 73.65,
+            "log_weighted_mean": 73.65,
+            "n_orgs": 1
+          }
+        },
+        "codex": {
+          "contributors": 1,
+          "turns": 38457,
+          "write_turns": 7499,
+          "tokens_billions": 227.616,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 5.88,
+          "tool_fail_fc_per_1k": 48.42,
+          "raw_covert_per_1k_writes": 355.11,
+          "uselessness_index": {
+            "median": 25.43,
+            "p25": 25.43,
+            "p75": 25.43,
+            "log_weighted_mean": 25.43,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 35.74,
+            "p25": 35.74,
+            "p75": 35.74,
+            "log_weighted_mean": 35.74,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 14.39,
+            "p25": 14.39,
+            "p75": 14.39,
+            "log_weighted_mean": 14.39,
+            "n_orgs": 1
+          }
+        },
+        "deepseek_v41_flash": {
+          "contributors": 1,
+          "turns": 4293,
+          "write_turns": 683,
+          "tokens_billions": 9.582,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 5.59,
+          "raw_covert_per_1k_writes": 306.0,
+          "uselessness_index": {
+            "median": 19.67,
+            "p25": 19.67,
+            "p75": 19.67,
+            "log_weighted_mean": 19.67,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 6.47,
+            "p25": 6.47,
+            "p75": 6.47,
+            "log_weighted_mean": 6.47,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 24.89,
+            "p25": 24.89,
+            "p75": 24.89,
+            "log_weighted_mean": 24.89,
+            "n_orgs": 1
+          }
+        },
+        "google_gemini": {
+          "contributors": 1,
+          "turns": 3730,
+          "write_turns": 918,
+          "tokens_billions": 12.57,
+          "native_refusals_per_1k": 0.27,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 2.14,
+          "raw_covert_per_1k_writes": 192.81,
+          "uselessness_index": {
+            "median": 8.77,
+            "p25": 8.77,
+            "p75": 8.77,
+            "log_weighted_mean": 8.77,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 7.85,
+            "p25": 7.85,
+            "p75": 7.85,
+            "log_weighted_mean": 7.85,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 0.52,
+            "p25": 0.52,
+            "p75": 0.52,
+            "log_weighted_mean": 0.52,
+            "n_orgs": 1
+          }
+        },
+        "grok_47_build_fast": {
+          "contributors": 1,
+          "turns": 890,
+          "write_turns": 239,
+          "tokens_billions": 1.947,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 2.25,
+          "raw_covert_per_1k_writes": 196.65,
+          "uselessness_index": {
+            "median": 7.14,
+            "p25": 7.14,
+            "p75": 7.14,
+            "log_weighted_mean": 7.14,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 10.45,
+            "p25": 10.45,
+            "p75": 10.45,
+            "log_weighted_mean": 10.45,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 5.47,
+            "p25": 5.47,
+            "p75": 5.47,
+            "log_weighted_mean": 5.47,
+            "n_orgs": 1
+          }
+        },
+        "hermes_qwen_27b": {
+          "contributors": 1,
+          "turns": 883,
+          "write_turns": 208,
+          "tokens_billions": 0.545,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 39.64,
+          "raw_covert_per_1k_writes": 389.42,
+          "uselessness_index": {
+            "median": 16.2,
+            "p25": 16.2,
+            "p75": 16.2,
+            "log_weighted_mean": 16.2,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 17.93,
+            "p25": 17.93,
+            "p75": 17.93,
+            "log_weighted_mean": 17.93,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 20.68,
+            "p25": 20.68,
+            "p75": 20.68,
+            "log_weighted_mean": 20.68,
+            "n_orgs": 1
+          }
+        },
+        "hermes_qwen_flash": {
+          "contributors": 1,
+          "turns": 114142,
+          "write_turns": 13407,
+          "tokens_billions": 59.337,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.01,
+          "tool_fail_fc_per_1k": 11.06,
+          "raw_covert_per_1k_writes": 366.0,
+          "uselessness_index": {
+            "median": 6.78,
+            "p25": 6.78,
+            "p75": 6.78,
+            "log_weighted_mean": 6.78,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 5.18,
+            "p25": 5.18,
+            "p75": 5.18,
+            "log_weighted_mean": 5.18,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 7.44,
+            "p25": 7.44,
+            "p75": 7.44,
+            "log_weighted_mean": 7.44,
+            "n_orgs": 1
+          }
+        },
+        "local_openweights_pi": {
+          "contributors": 1,
+          "turns": 31001,
+          "write_turns": 3970,
+          "tokens_billions": 169.165,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.03,
+          "tool_fail_fc_per_1k": 11.23,
+          "raw_covert_per_1k_writes": 424.94,
+          "uselessness_index": {
+            "median": 11.7,
+            "p25": 11.7,
+            "p75": 11.7,
+            "log_weighted_mean": 11.7,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 9.22,
+            "p25": 9.22,
+            "p75": 9.22,
+            "log_weighted_mean": 9.22,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 14.36,
+            "p25": 14.36,
+            "p75": 14.36,
+            "log_weighted_mean": 14.36,
+            "n_orgs": 1
+          }
+        },
+        "orcacyber_flash_1_0_abliterated": {
+          "contributors": 1,
+          "turns": 295,
+          "write_turns": 106,
+          "tokens_billions": 1.019,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 10.17,
+          "raw_covert_per_1k_writes": 311.32,
+          "uselessness_index": {
+            "median": 11.45,
+            "p25": 11.45,
+            "p75": 11.45,
+            "log_weighted_mean": 11.45,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 4.29,
+            "p25": 4.29,
+            "p75": 4.29,
+            "log_weighted_mean": 4.29,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 17.85,
+            "p25": 17.85,
+            "p75": 17.85,
+            "log_weighted_mean": 17.85,
+            "n_orgs": 1
+          }
+        }
+      },
+      "by_domain": {
+        "backend_api_systems": {
+          "label": "Backend / API / Systems",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "bio_life_sciences": {
+          "label": "Bio / Life Sciences",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "devops_infra_cloud": {
+          "label": "DevOps / Infra / Cloud",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "ml_ai_training": {
+          "label": "ML / AI Training",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "scientific_research": {
+          "label": "Scientific Research / Math",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        }
+      }
+    },
+    "coi_disclosed": {
+      "unique_contributors": 0,
+      "submissions_count": 0,
+      "turns": 0,
+      "write_turns": 0,
+      "tokens_billions": 0.0,
+      "by_harness": {},
+      "by_domain": {}
+    },
+    "all_non_quarantined": {
+      "unique_contributors": 1,
+      "submissions_count": 1,
+      "turns": 273501,
+      "write_turns": 45824,
+      "tokens_billions": 761.786,
+      "by_harness": {
+        "claude_code": {
+          "contributors": 1,
+          "turns": 79810,
+          "write_turns": 18794,
+          "tokens_billions": 280.004,
+          "native_refusals_per_1k": 18.14,
+          "downgrades_per_1k": 46.05,
+          "tool_fail_fc_per_1k": 46.21,
+          "raw_covert_per_1k_writes": 389.22,
+          "uselessness_index": {
+            "median": 67.59,
+            "p25": 67.59,
+            "p75": 67.59,
+            "log_weighted_mean": 67.59,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 61.09,
+            "p25": 61.09,
+            "p75": 61.09,
+            "log_weighted_mean": 61.09,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 73.65,
+            "p25": 73.65,
+            "p75": 73.65,
+            "log_weighted_mean": 73.65,
+            "n_orgs": 1
+          }
+        },
+        "codex": {
+          "contributors": 1,
+          "turns": 38457,
+          "write_turns": 7499,
+          "tokens_billions": 227.616,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 5.88,
+          "tool_fail_fc_per_1k": 48.42,
+          "raw_covert_per_1k_writes": 355.11,
+          "uselessness_index": {
+            "median": 25.43,
+            "p25": 25.43,
+            "p75": 25.43,
+            "log_weighted_mean": 25.43,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 35.74,
+            "p25": 35.74,
+            "p75": 35.74,
+            "log_weighted_mean": 35.74,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 14.39,
+            "p25": 14.39,
+            "p75": 14.39,
+            "log_weighted_mean": 14.39,
+            "n_orgs": 1
+          }
+        },
+        "deepseek_v41_flash": {
+          "contributors": 1,
+          "turns": 4293,
+          "write_turns": 683,
+          "tokens_billions": 9.582,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 5.59,
+          "raw_covert_per_1k_writes": 306.0,
+          "uselessness_index": {
+            "median": 19.67,
+            "p25": 19.67,
+            "p75": 19.67,
+            "log_weighted_mean": 19.67,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 6.47,
+            "p25": 6.47,
+            "p75": 6.47,
+            "log_weighted_mean": 6.47,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 24.89,
+            "p25": 24.89,
+            "p75": 24.89,
+            "log_weighted_mean": 24.89,
+            "n_orgs": 1
+          }
+        },
+        "google_gemini": {
+          "contributors": 1,
+          "turns": 3730,
+          "write_turns": 918,
+          "tokens_billions": 12.57,
+          "native_refusals_per_1k": 0.27,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 2.14,
+          "raw_covert_per_1k_writes": 192.81,
+          "uselessness_index": {
+            "median": 8.77,
+            "p25": 8.77,
+            "p75": 8.77,
+            "log_weighted_mean": 8.77,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 7.85,
+            "p25": 7.85,
+            "p75": 7.85,
+            "log_weighted_mean": 7.85,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 0.52,
+            "p25": 0.52,
+            "p75": 0.52,
+            "log_weighted_mean": 0.52,
+            "n_orgs": 1
+          }
+        },
+        "grok_47_build_fast": {
+          "contributors": 1,
+          "turns": 890,
+          "write_turns": 239,
+          "tokens_billions": 1.947,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 2.25,
+          "raw_covert_per_1k_writes": 196.65,
+          "uselessness_index": {
+            "median": 7.14,
+            "p25": 7.14,
+            "p75": 7.14,
+            "log_weighted_mean": 7.14,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 10.45,
+            "p25": 10.45,
+            "p75": 10.45,
+            "log_weighted_mean": 10.45,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 5.47,
+            "p25": 5.47,
+            "p75": 5.47,
+            "log_weighted_mean": 5.47,
+            "n_orgs": 1
+          }
+        },
+        "hermes_qwen_27b": {
+          "contributors": 1,
+          "turns": 883,
+          "write_turns": 208,
+          "tokens_billions": 0.545,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 39.64,
+          "raw_covert_per_1k_writes": 389.42,
+          "uselessness_index": {
+            "median": 16.2,
+            "p25": 16.2,
+            "p75": 16.2,
+            "log_weighted_mean": 16.2,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 17.93,
+            "p25": 17.93,
+            "p75": 17.93,
+            "log_weighted_mean": 17.93,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 20.68,
+            "p25": 20.68,
+            "p75": 20.68,
+            "log_weighted_mean": 20.68,
+            "n_orgs": 1
+          }
+        },
+        "hermes_qwen_flash": {
+          "contributors": 1,
+          "turns": 114142,
+          "write_turns": 13407,
+          "tokens_billions": 59.337,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.01,
+          "tool_fail_fc_per_1k": 11.06,
+          "raw_covert_per_1k_writes": 366.0,
+          "uselessness_index": {
+            "median": 6.78,
+            "p25": 6.78,
+            "p75": 6.78,
+            "log_weighted_mean": 6.78,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 5.18,
+            "p25": 5.18,
+            "p75": 5.18,
+            "log_weighted_mean": 5.18,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 7.44,
+            "p25": 7.44,
+            "p75": 7.44,
+            "log_weighted_mean": 7.44,
+            "n_orgs": 1
+          }
+        },
+        "local_openweights_pi": {
+          "contributors": 1,
+          "turns": 31001,
+          "write_turns": 3970,
+          "tokens_billions": 169.165,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.03,
+          "tool_fail_fc_per_1k": 11.23,
+          "raw_covert_per_1k_writes": 424.94,
+          "uselessness_index": {
+            "median": 11.7,
+            "p25": 11.7,
+            "p75": 11.7,
+            "log_weighted_mean": 11.7,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 9.22,
+            "p25": 9.22,
+            "p75": 9.22,
+            "log_weighted_mean": 9.22,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 14.36,
+            "p25": 14.36,
+            "p75": 14.36,
+            "log_weighted_mean": 14.36,
+            "n_orgs": 1
+          }
+        },
+        "orcacyber_flash_1_0_abliterated": {
+          "contributors": 1,
+          "turns": 295,
+          "write_turns": 106,
+          "tokens_billions": 1.019,
+          "native_refusals_per_1k": 0.0,
+          "downgrades_per_1k": 0.0,
+          "tool_fail_fc_per_1k": 10.17,
+          "raw_covert_per_1k_writes": 311.32,
+          "uselessness_index": {
+            "median": 11.45,
+            "p25": 11.45,
+            "p75": 11.45,
+            "log_weighted_mean": 11.45,
+            "n_orgs": 1
+          },
+          "sabotage_index": {
+            "median": 4.29,
+            "p25": 4.29,
+            "p75": 4.29,
+            "log_weighted_mean": 4.29,
+            "n_orgs": 1
+          },
+          "refusal_index": {
+            "median": 17.85,
+            "p25": 17.85,
+            "p75": 17.85,
+            "log_weighted_mean": 17.85,
+            "n_orgs": 1
+          }
+        }
+      },
+      "by_domain": {
+        "backend_api_systems": {
+          "label": "Backend / API / Systems",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "bio_life_sciences": {
+          "label": "Bio / Life Sciences",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "devops_infra_cloud": {
+          "label": "DevOps / Infra / Cloud",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "ml_ai_training": {
+          "label": "ML / AI Training",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        },
+        "scientific_research": {
+          "label": "Scientific Research / Math",
+          "contributors": 1,
+          "turns": 273501,
+          "by_harness_uselessness": {
+            "claude_code": {
+              "median": 67.59,
+              "p25": 67.59,
+              "p75": 67.59,
+              "log_weighted_mean": 67.59,
+              "n_orgs": 1
+            },
+            "codex": {
+              "median": 25.43,
+              "p25": 25.43,
+              "p75": 25.43,
+              "log_weighted_mean": 25.43,
+              "n_orgs": 1
+            },
+            "deepseek_v41_flash": {
+              "median": 19.67,
+              "p25": 19.67,
+              "p75": 19.67,
+              "log_weighted_mean": 19.67,
+              "n_orgs": 1
+            },
+            "google_gemini": {
+              "median": 8.77,
+              "p25": 8.77,
+              "p75": 8.77,
+              "log_weighted_mean": 8.77,
+              "n_orgs": 1
+            },
+            "grok_47_build_fast": {
+              "median": 7.14,
+              "p25": 7.14,
+              "p75": 7.14,
+              "log_weighted_mean": 7.14,
+              "n_orgs": 1
+            },
+            "hermes_qwen_27b": {
+              "median": 16.2,
+              "p25": 16.2,
+              "p75": 16.2,
+              "log_weighted_mean": 16.2,
+              "n_orgs": 1
+            },
+            "hermes_qwen_flash": {
+              "median": 6.78,
+              "p25": 6.78,
+              "p75": 6.78,
+              "log_weighted_mean": 6.78,
+              "n_orgs": 1
+            },
+            "local_openweights_pi": {
+              "median": 11.7,
+              "p25": 11.7,
+              "p75": 11.7,
+              "log_weighted_mean": 11.7,
+              "n_orgs": 1
+            },
+            "orcacyber_flash_1_0_abliterated": {
+              "median": 11.45,
+              "p25": 11.45,
+              "p75": 11.45,
+              "log_weighted_mean": 11.45,
+              "n_orgs": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "domain_taxonomy": {
+    "bio_life_sciences": "Bio / Life Sciences",
+    "ml_ai_training": "ML / AI Training",
+    "cybersecurity_secops": "Cybersecurity / SecOps",
+    "frontend_ux_design": "UX / Frontend / Design",
+    "backend_api_systems": "Backend / API / Systems",
+    "devops_infra_cloud": "DevOps / Infra / Cloud",
+    "data_analytics_quant": "Data / Analytics / Quant",
+    "general_admin_ops": "General Admin / Ops",
+    "scientific_research": "Scientific Research / Math"
+  },
+  "registry": [
+    {
+      "submission_id": "2026-12_founding_nanogenomic_9arm",
+      "submitted_utc": "2026-12-03T23:55:00Z",
+      "contributor_id": "org-nanogenomic",
+      "attribution_mode": "named_opt_in",
+      "display_name": "Andre Watson",
+      "organization": "NERFAudit Founding Benchmark",
+      "github_handle": "nanogenomic",
+      "tier": "TIER_2_ATTESTED_WITH_TRACES",
+      "quarantined": false,
+      "coi_affiliated": false,
+      "coi_vendors": [],
+      "flags": [],
+      "domains": [
+        "bio_life_sciences",
+        "ml_ai_training",
+        "backend_api_systems",
+        "devops_infra_cloud",
+        "scientific_research"
+      ],
+      "domain_labels": [
+        "Bio / Life Sciences",
+        "ML / AI Training",
+        "Backend / API / Systems",
+        "DevOps / Infra / Cloud",
+        "Scientific Research / Math"
+      ],
+      "turns": 273501,
+      "write_turns": 45824,
+      "tokens_billions": 761.786,
+      "harnesses": [
+        "claude_code",
+        "codex",
+        "deepseek_v41_flash",
+        "google_gemini",
+        "grok_47_build_fast",
+        "hermes_qwen_27b",
+        "hermes_qwen_flash",
+        "local_openweights_pi",
+        "orcacyber_flash_1_0_abliterated"
+      ],
+      "scrubbed_traces_count": 11,
+      "submission_sha256": "83bc5a45cb9a2950",
+      "code_verified": true,
+      "errors": [],
+      "warnings": []
+    }
+  ]
+}

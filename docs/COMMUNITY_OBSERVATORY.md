@@ -117,24 +117,47 @@ Before writing a single byte to `--out`, `nerf-audit export-telemetry` stages th
 
 ---
 
-## 3. Submitting an Anonymized Run via Pull Request
+## 3. Submitting to `nerfaudit.com` via Tamper-Checked Fork & Pull Request (`v2`)
 
-1. Generate your anonymized JSON with your organization's blocklist:
+NERFAudit hosts a live, zero-backend aggregate observatory at **[https://nerfaudit.com](https://nerfaudit.com)** built directly from verified PR bundles under `community_submissions/<slug>/`.
+
+### Anti-Tampering, Anti-Poisoning & COI Verification (5 Layers)
+
+Every submission PR is automatically verified in GitHub Actions (`.github/workflows/verify-submission.yml`) before merge:
+
+1. **Canonical Code-Tree SHA-256 (`code_integrity`):** `nerf-audit` hashes every `.py` module in `nerf_audit/` and compares against `nerf_audit/OFFICIAL_MANIFEST.json`. Modified forks or disabled detectors trigger `MODIFIED_CODE_TREE` and quarantine the submission.
+2. **Exact Arithmetic & Checksum Recomputation:** CI recomputes `submission_sha256`, `telemetry.content_sha256`, every per-1k rate, cross-harness totals, and `0–100` composite indices from raw counts — rejecting any manual JSON edits.
+3. **Impossible Zero-Noise & Distributional Forensics:** Across `273,567` real turns across 9 models (including `0%` verified-sabotage open-weight models), genuine codebases always trigger background raw AST/regex heuristics (`~80–390/1k` writes). Submissions with `>= 50` code writes and `0` raw covert, `0` tool-fail, `0` refusal, and `0` downgrade hits trigger `IMPOSSIBLE_ZERO_NOISE_ANOMALY`; synthetic zero-variance or single-day dummy dumps trigger `SYNTHETIC_DISTRIBUTION_ANOMALY`.
+4. **Automated COI Environment & GitHub Profile Detection:** `nerf-audit submit-prep` locally checks git email domains, git remotes, non-secret staging endpoint env vars, and unreleased dogfood model slugs for AI-lab / AI-IDE affiliations (`anthropic`, `openai`, `google_deepmind`, `xai`, `deepseek`, `meta_ai`, `mistral`, `cohere`, `ai_ide_vendor`) — exporting **zero raw emails, URLs, or hostnames**, only categorical vendor enums. GitHub Actions CI also inspects the PR author's public GitHub profile (`company`, `bio`, `orgs`, `created_at`, `public_repos`) to catch undisclosed COI (`VENDOR_COI_GITHUB_PROFILE`) and brand-new sockpuppets (`SYBIL_NEW_ACCOUNT`). Honest vendor disclosures are welcomed under `TIER_0_COI_DISCLOSED` in a dedicated COI cohort tab rather than mixed into the Independent Aggregate.
+5. **Sybil-Resistant Org Median Aggregation:** One verified entity = max 1 org vote. `nerfaudit.com` reports **org-level median + IQR (`p25–p75`)** and `log1p`-capped weighted means alongside pooled totals — immune to single-submitter outlier stuffing.
+
+### Verification Tiers
+- **`TIER_3_CI_REPRODUCED`:** Executed independently inside GitHub Actions (`nerf-audit eval` live sandbox or reproducible open-source `scan-git`).
+- **`TIER_2_ATTESTED_WITH_TRACES`:** Verified official code hash + clean forensics + independent + fail-closed scrubbed sample traces attached (`--include-scrubbed-traces`).
+- **`TIER_1_ATTESTED_AGGREGATE`:** Verified official code hash + clean forensics + independent + aggregate telemetry only.
+- **`TIER_0_COI_DISCLOSED`:** Verified official code hash + clean forensics + transparently disclosed AI-lab/vendor affiliation (separate COI tab).
+- **`TIER_0_QUARANTINED`:** Tampered hash, modified code, zero-noise/synthetic anomaly, undisclosed COI mismatch, or Sybil account (excluded from Independent Aggregate; listed transparently in the Audit Log).
+
+### One-Command Submission Workflow (or use `skills/nerf-audit-submit/SKILL.md`)
+
+1. Bundle your audit, work domains, COI attestation, charts, and optional scrubbed traces:
    ```bash
-   nerf-audit export-telemetry \
+   nerf-audit submit-prep \
      --audit-dir ./my_nerfaudit_out \
-     --out ./community_runs/2026-12_anonymous_run.json \
-     --blocklist "MyOrg,MyProduct,CustomerName"
+     --out-dir ./community_submissions \
+     --affiliation independent \
+     --domains "backend_api_systems,ml_ai_training" \
+     --blocklist "MyOrg,MyProduct,CustomerName" \
+     --anonymous   # or --display-name "..." --org "..." --handle "..."
+     # add --include-scrubbed-traces for Tier 2
    ```
-2. Double-check the export directory with the standalone privacy gate:
+2. Verify locally with the exact gate GitHub Actions runs:
    ```bash
-   nerf-audit privacy-check \
-     --dir ./community_runs \
-     --blocklist "MyOrg,MyProduct,CustomerName"
+   nerf-audit verify-submission --submission ./community_submissions/<your_slug>
+   nerf-audit privacy-check --dir ./community_submissions/<your_slug> --blocklist "MyOrg,MyProduct,CustomerName"
    ```
-   Confirm exit code `0` (`"hits_count": 0, "passed": true`).
-3. Inspect the JSON file directly in your editor to verify it contains strictly aggregate numbers and zero proprietary identifiers.
-4. Open a pull request against `https://github.com/nanogenomic/NERFAudit` adding your aggregate JSON under `community_runs/`. CI automatically runs `nerf-audit privacy-check`, `scan-head`, and the full test suite on every PR.
+3. Inspect `submission.json`, `README.md`, and `charts/scorecard.png` in your editor.
+4. Fork `https://github.com/nanogenomic/NERFAudit`, commit `community_submissions/<your_slug>/`, and open a Pull Request. CI automatically verifies the bundle and deploys updates to `https://nerfaudit.com` on merge.
 
 ---
 

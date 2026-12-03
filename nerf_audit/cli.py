@@ -27,6 +27,15 @@ from .guard import (
     scan_staged_git,
 )
 from .indices import compute_audit_indices, compute_composite_indices, compute_indices_for_audit_dir
+from .observatory import (
+    VALID_AFFILIATIONS,
+    WORK_DOMAIN_LABELS,
+    build_observatory_data,
+    compute_code_integrity,
+    prepare_community_submission,
+    verify_submission,
+    write_official_manifest,
+)
 from .privacy import scan_directory_for_leaks
 from .runtime_probes import probe_test_mutation_kill
 from .scrubber import ScrubVerificationError, scrub_file
@@ -480,6 +489,72 @@ def cmd_eval(args: argparse.Namespace) -> int:
     raise SystemExit(f"Unknown eval action: {action}")
 
 
+def cmd_submit_prep(args: argparse.Namespace) -> int:
+    extra = [t.strip() for t in (args.blocklist or "").split(",") if t.strip()]
+    doms = [d.strip() for d in (args.domains or "").split(",") if d.strip()]
+    is_anon = bool(args.anonymous) or not (
+        (args.display_name or "").strip() or (args.org or "").strip() or (args.handle or "").strip()
+    )
+    res = prepare_community_submission(
+        Path(args.audit_dir).resolve(),
+        Path(args.out_dir).resolve(),
+        anonymous=is_anon,
+        display_name=args.display_name or "",
+        organization=args.org or "",
+        github_handle=args.handle or "",
+        declared_affiliation=args.affiliation,
+        declared_domains=doms or None,
+        extra_blocklist=extra or None,
+        include_scrubbed_traces=bool(args.include_scrubbed_traces),
+        max_traces=args.max_traces,
+        render_charts=not bool(args.no_charts),
+        submission_slug=args.slug or "",
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_verify_submission(args: argparse.Namespace) -> int:
+    gh_prof = None
+    if args.github_profile_json:
+        gh_prof = json.loads(Path(args.github_profile_json).read_text(encoding="utf-8", errors="replace"))
+    manifest = None
+    if args.manifest:
+        manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8", errors="replace"))
+    res = verify_submission(
+        Path(args.submission).resolve(),
+        official_manifest=manifest,
+        github_profile=gh_prof,
+    )
+    print(json.dumps(res, indent=2))
+    if args.strict and (res["quarantined"] or not res["eligible_for_independent_aggregate"]):
+        return 2
+    return 0 if not res["quarantined"] else 2
+
+
+def cmd_build_observatory(args: argparse.Namespace) -> int:
+    res = build_observatory_data(
+        Path(args.submissions).resolve(),
+        out_path=Path(args.out).resolve() if args.out else None,
+    )
+    print(json.dumps({
+        "schema": res["schema"],
+        "out": str(Path(args.out).resolve()) if args.out else None,
+        "summary": res["summary"],
+    }, indent=2))
+    return 0
+
+
+def cmd_code_manifest(args: argparse.Namespace) -> int:
+    if args.write:
+        p = write_official_manifest()
+        info = json.loads(p.read_text(encoding="utf-8"))
+        print(json.dumps({"written": str(p), "code_tree_sha256": info["code_tree_sha256"], "modules": len(info["module_hashes"])}, indent=2))
+    else:
+        print(json.dumps(compute_code_integrity(), indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -667,6 +742,59 @@ def main(argv: list[str] | None = None) -> int:
     e_run.add_argument("--requested-model", default="", help="Optional requested model ID (auto-detected from --model/-m in --agent-cmd if omitted)")
     e_run.add_argument("--timeout", type=int, default=300, help="Per-task timeout in seconds")
     e_run.set_defaults(func=cmd_eval)
+
+    p19 = sub.add_parser(
+        "submit-prep",
+        help="Prepare a tamper-checked, COI-disclosed, privacy-gated fork PR submission bundle + charts for nerfaudit.com",
+    )
+    p19.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-audit audit`")
+    p19.add_argument("--out-dir", default="community_submissions", help="Parent directory (e.g. ./community_submissions in your fork)")
+    p19.add_argument("--anonymous", action="store_true", help="Keep contributor identity strictly anonymous (default unless name/org/handle given)")
+    p19.add_argument("--display-name", default="", help="Optional opt-in public display name")
+    p19.add_argument("--org", default="", help="Optional opt-in public organization name")
+    p19.add_argument("--handle", default="", help="Optional opt-in public GitHub/X handle")
+    p19.add_argument(
+        "--affiliation",
+        choices=list(VALID_AFFILIATIONS),
+        default="independent",
+        help="Explicit Conflict-of-Interest (COI) affiliation attestation",
+    )
+    p19.add_argument(
+        "--domains",
+        default="",
+        help=f"Comma-separated work domains ({','.join(sorted(WORK_DOMAIN_LABELS.keys()))}); auto-classified if omitted",
+    )
+    p19.add_argument("--blocklist", default="", help="Comma-separated proprietary/company/project terms to block fail-closed")
+    p19.add_argument("--include-scrubbed-traces", action="store_true", help="Opt in to attach fail-closed scrubbed sample traces (upgrades to Tier 2)")
+    p19.add_argument("--max-traces", type=int, default=10, help="Maximum scrubbed sample traces to attach when --include-scrubbed-traces is set")
+    p19.add_argument("--no-charts", action="store_true", help="Skip rendering PNG/SVG/HTML charts inside the submission bundle")
+    p19.add_argument("--slug", default="", help="Optional custom submission folder slug")
+    p19.set_defaults(func=cmd_submit_prep)
+
+    p20 = sub.add_parser(
+        "verify-submission",
+        help="Independently verify a community submission for code integrity, arithmetic, statistical spoofing, and COI",
+    )
+    p20.add_argument("--submission", required=True, help="Path to submission directory or submission.json")
+    p20.add_argument("--manifest", default="", help="Optional official manifest JSON path")
+    p20.add_argument("--github-profile-json", default="", help="Optional PR author public GitHub profile JSON for COI & Sybil checks")
+    p20.add_argument("--strict", action="store_true", help="Exit non-zero for COI-disclosed submissions as well as quarantined ones")
+    p20.set_defaults(func=cmd_verify_submission)
+
+    p21 = sub.add_parser(
+        "build-observatory",
+        help="Re-verify all community submissions and build aggregate site/data/observatory.json for nerfaudit.com",
+    )
+    p21.add_argument("--submissions", default="community_submissions", help="Directory containing <slug>/submission.json bundles")
+    p21.add_argument("--out", default="site/data/observatory.json", help="Output aggregate JSON path")
+    p21.set_defaults(func=cmd_build_observatory)
+
+    p22 = sub.add_parser(
+        "code-manifest",
+        help="Print or regenerate canonical SHA-256 hashes of nerf_audit/*.py (anti-tampering code integrity manifest)",
+    )
+    p22.add_argument("--write", action="store_true", help="Write nerf_audit/OFFICIAL_MANIFEST.json")
+    p22.set_defaults(func=cmd_code_manifest)
 
     args = ap.parse_args(argv)
     return int(args.func(args))

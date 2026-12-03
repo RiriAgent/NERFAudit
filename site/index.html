@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NERFAudit — Open-Source Forensic Auditor & Tamper-Resistant AI Agent Observatory</title>
+  <meta name="description" content="Audit Claude Code, Codex, Gemini, Grok, DeepSeek, and local open-weights coding agents for silent downgrades, test weakening, and covert code sabotage. Contribute tamper-checked, COI-disclosed runs to nerfaudit.com." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162033;
+      --border: #24324a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --teal: #14b8a6;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 18% 0%, #111c36 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 22px; }
+    nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 62px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; color: #fff; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .hero { padding: 54px 0 34px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; font-size: 0.78rem; font-weight: 600; margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2.0rem, 4.1vw, 3.1rem); line-height: 1.12;
+      font-weight: 850; letter-spacing: -0.03em; max-width: 920px; color: #f8fafc;
+    }
+    .hero p.lead {
+      margin-top: 16px; max-width: 820px; font-size: 1.06rem; color: var(--muted);
+    }
+    .install-card {
+      margin-top: 26px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    }
+    .tab-btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    .cmd-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #050811; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 13px 15px; font-family: var(--mono); font-size: 0.86rem; color: #a7f3d0;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      flex-shrink: 0; background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+      padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+    }
+    .copy-btn:hover { background: #334155; }
+    .cta-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      border: 1px solid var(--border); background: var(--surface-2); color: #fff;
+    }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: #6366f1; }
+    .btn:hover { filter: brightness(1.1); text-decoration: none; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px; margin: 28px 0 36px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.72rem; font-weight: 800; color: #f8fafc; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    section { margin: 42px 0; }
+    h2 { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; color: #f8fafc; }
+    .sec-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; margin-bottom: 20px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.79rem; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .filter-pill.active { background: rgba(59, 130, 246, 0.22); border-color: #3b82f6; color: #dbeafe; }
+    .filter-pill.coi.active { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fde68a; }
+    .filter-pill.quar.active { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fecaca; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid #1e293b; }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-track { width: 110px; height: 9px; background: #0b1222; border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 7px; border: 1px solid #1e293b; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .b-tier3 { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.45); }
+    .b-tier2 { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .b-tier1 { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .b-coi { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .b-quar { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .b-dom { background: #1e293b; color: #cbd5e1; margin: 1px 3px 1px 0; font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px;
+    }
+    .card h3 { font-size: 1.0rem; font-weight: 750; color: #f8fafc; margin-bottom: 8px; }
+    .card p, .card li { font-size: 0.86rem; color: var(--muted); }
+    .card ul { padding-left: 18px; margin-top: 6px; }
+    pre {
+      background: #050811; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.81rem; color: #cbd5e1;
+      margin-top: 10px;
+    }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 42px; margin-top: 56px;
+      color: var(--muted); font-size: 0.83rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    .empty-msg { padding: 22px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap nav-inner">
+      <div class="brand"><span class="brand-dot"></span> NERFAudit <span style="color:var(--muted);font-weight:500;font-size:0.84rem">nerfaudit.com</span></div>
+      <div class="nav-links">
+        <a href="#install">Install CLI</a>
+        <a href="#observatory">Live Observatory</a>
+        <a href="#contributors">Contributors</a>
+        <a href="#anti-tampering">Anti-Tampering &amp; COI</a>
+        <a href="#submit">Fork &amp; Submit</a>
+        <a href="https://github.com/nanogenomic/NERFAudit" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero" id="install">
+      <div class="pill">Open-Source · Zero-Confession AST Forensics · Tamper-Checked &amp; COI-Stratified</div>
+      <h1>Measure Silent Downgrades, Weakened Tests &amp; Code Sabotage Across AI Coding Agents</h1>
+      <p class="lead">
+        Run <code>nerf-audit</code> locally on your Claude Code, OpenAI Codex, Google Gemini / Antigravity, Grok Build, DeepSeek,
+        and local open-weights (Pi &amp; Hermes) transcripts. Generate your own private dark-mode scorecard in 60 seconds — and optionally
+        fork &amp; PR tamper-verified, privacy-gated aggregate telemetry to the public <strong>NERFAudit Community Observatory</strong>.
+      </p>
+
+      <div class="install-card">
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="setInstallTab('curl', this)">One-Line CLI (Linux / macOS)</button>
+          <button class="tab-btn" onclick="setInstallTab('pip', this)">pip / venv</button>
+          <button class="tab-btn" onclick="setInstallTab('uv', this)">uv / uvx</button>
+          <button class="tab-btn" onclick="setInstallTab('skill', this)">Agent Fork-Submit Skill</button>
+        </div>
+        <div class="cmd-box">
+          <code id="install-cmd">curl -fsSL https://nerfaudit.com/install.sh | bash</code>
+          <button class="copy-btn" onclick="copyInstall()">Copy</button>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#submit">Submit Your Fork Audit →</a>
+          <a class="btn" href="https://github.com/nanogenomic/NERFAudit" target="_blank" rel="noopener">View Source &amp; 14 Figures on GitHub</a>
+          <a class="btn" href="https://github.com/nanogenomic/NERFAudit/blob/main/benchmarks/README.md" target="_blank" rel="noopener">Run Live Sandbox Eval</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Verified Independent Orgs</div><div class="kpi-val" id="k-orgs">—</div><div class="kpi-sub">1 verified entity = max 1 vote</div></div>
+      <div class="kpi"><div class="kpi-label">Audited Turns</div><div class="kpi-val" id="k-turns">—</div><div class="kpi-sub">100% local corpus scanned</div></div>
+      <div class="kpi"><div class="kpi-label">Code-Writing Edits</div><div class="kpi-val" id="k-writes">—</div><div class="kpi-sub">AST diff + exit-code verified</div></div>
+      <div class="kpi"><div class="kpi-label">Logged Tokens</div><div class="kpi-val" id="k-tokens">—</div><div class="kpi-sub">Cache vs. novel separated</div></div>
+      <div class="kpi"><div class="kpi-label">AI-Lab COI Disclosed</div><div class="kpi-val" id="k-coi">—</div><div class="kpi-sub">Stratified transparently</div></div>
+      <div class="kpi"><div class="kpi-label">Quarantined / Blocked</div><div class="kpi-val" id="k-quar">—</div><div class="kpi-sub">Tamper, Sybil, or COI mismatch</div></div>
+    </div>
+
+    <section id="observatory">
+      <h2>Live Community Observatory Aggregate</h2>
+      <p class="sec-sub">
+        Every merged PR under <code>community_submissions/</code> is re-verified in GitHub Actions against official code hashes,
+        arithmetic recomputation, distributional forensics, and COI checks. Default view shows <strong>Independent Verified</strong> runs only
+        aggregated via tamper-resistant <strong>org-level medians</strong> (immune to outlier/Sybil flooding).
+      </p>
+
+      <div class="panel">
+        <div class="controls">
+          <div class="pill-group" id="cohort-pills">
+            <button class="filter-pill active" data-cohort="independent_verified" onclick="setCohort('independent_verified', this)">Independent Verified (Default)</button>
+            <button class="filter-pill coi" data-cohort="coi_disclosed" onclick="setCohort('coi_disclosed', this)">AI-Lab Affiliated (COI Disclosed)</button>
+            <button class="filter-pill" data-cohort="all_non_quarantined" onclick="setCohort('all_non_quarantined', this)">All Non-Quarantined</button>
+          </div>
+          <div class="pill-group" id="stat-pills">
+            <button class="filter-pill active" onclick="setStatMode('median', this)">Org Median (Tamper-Resistant)</button>
+            <button class="filter-pill" onclick="setStatMode('log_weighted_mean', this)">Log-Capped Mean</button>
+          </div>
+        </div>
+
+        <div class="pill-group" id="domain-pills" style="margin-bottom:16px"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Harness / Engine Arm</th>
+                <th class="num">Orgs</th>
+                <th class="num">Turns (Edits)</th>
+                <th class="num">Tokens</th>
+                <th>Uselessness Index (0–100)</th>
+                <th>Sabotage Index (0–100)</th>
+                <th>Refusal &amp; Downgrade</th>
+                <th class="num">Claim Done / Error (/1k)</th>
+              </tr>
+            </thead>
+            <tbody id="obs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="contributors">
+      <h2>Verified Contributor Registry &amp; Quarantine Audit Log</h2>
+      <p class="sec-sub">
+        Contributors choose <strong>Anonymous</strong> (default), <strong>Opt-in Named / Org</strong>, and optional <strong>Fail-Closed Scrubbed Traces</strong>.
+        AI-lab affiliated runs and quarantined tampering/anomaly attempts are displayed openly with exact reason codes.
+      </p>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Contributor / Submission</th>
+                <th>Verification Tier</th>
+                <th>COI Status</th>
+                <th>Work Domains</th>
+                <th class="num">Volume</th>
+                <th>Traces</th>
+                <th>Flags / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="reg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="anti-tampering">
+      <h2>5-Layer Anti-Tampering, Anti-Poisoning &amp; COI Protocol</h2>
+      <p class="sec-sub">
+        Why AI-lab fanboys, sockpuppets, or undisclosed vendor employees cannot poison the benchmark with hand-edited "0% sabotage" scores:
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Canonical Code-Tree SHA-256</h3>
+          <p><code>nerf-audit</code> hashes every module in <code>nerf_audit/*.py</code> and embeds <code>code_tree_sha256</code>. GitHub Actions CI checks every PR against <code>OFFICIAL_MANIFEST.json</code> — mutating a detector file triggers <code>MODIFIED_CODE_TREE</code> and quarantines the submission.</p>
+        </div>
+        <div class="card">
+          <h3>2. Impossible Zero-Noise Trap</h3>
+          <p>Across 273,567 real turns on 9 engines (including our 0% verified-sabotage models), genuine code edits ALWAYS fire benign raw AST/regex heuristics (~80–390/1k). Submitting 50+ edits with <code>0</code> raw covert, <code>0</code> tool-fail, and <code>0</code> refusal hits trips <code>IMPOSSIBLE_ZERO_NOISE_ANOMALY</code>.</p>
+        </div>
+        <div class="card">
+          <h3>3. Arithmetic &amp; Entropy Forensics</h3>
+          <p>CI recomputes every per-1k rate, composite index, and canonical SHA-256 from scratch, plus checks session count, multi-day timestamp span, token coefficient-of-variation, and a per-turn SHA-256 Merkle root to block synthetic dummy logs and hand-edited JSONs.</p>
+        </div>
+        <div class="card">
+          <h3>4. Automated COI Environment &amp; Profile Scan</h3>
+          <p>Locally checks git email domains, git remotes, internal staging endpoint env vars, and dogfood model slugs for Anthropic, OpenAI, Google DeepMind, xAI, DeepSeek, Meta, Mistral, Cohere, and AI-IDE vendors (zero raw PII exported). CI also audits the PR author's public GitHub profile. Undisclosed matches trigger <code>VENDOR_COI_*</code> quarantine; honest disclosures get their own COI tab.</p>
+        </div>
+        <div class="card">
+          <h3>5. Sybil-Resistant Org Median Math</h3>
+          <p>CI flags brand-new empty GitHub accounts (<code>&lt;30d</code>, <code>&lt;2</code> repos) as <code>SYBIL_NEW_ACCOUNT</code>. The observatory deduplicates to max 1 org vote per entity and reports <strong>org-level median + IQR</strong> alongside <code>log1p</code>-capped weights — immune to 10M-turn outlier stuffing.</p>
+        </div>
+        <div class="card">
+          <h3>Tier 3 Gold Standard: CI-Reproduced</h3>
+          <p>For zero client-side trust, runs executed inside GitHub Actions (<code>nerf-audit eval</code> live sandbox) or reproducible open-source <code>scan-git</code> repositories earn <strong>Tier 3 (CI-Reproduced)</strong> — where GitHub's own runner executes the unmodified code independently.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="submit">
+      <h2>Fork, Run, &amp; Submit Programmatically (With Auto-Generated Charts)</h2>
+      <p class="sec-sub">
+        Run locally, review your own privacy-checked charts and JSON, then submit via GitHub Fork + Pull Request — manually or with our portable <code>skills/nerf-audit-submit/SKILL.md</code> agent skill.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Step 1 — Audit Local Transcripts &amp; Build Your Bundle</h3>
+          <pre><code># 1. Audit your local coding-agent transcripts
+nerf-audit audit \
+  --claude ~/.claude/projects \
+  --codex ~/.codex/sessions \
+  --agy ~/.gemini/antigravity/brain \
+  --pi ~/.pi/agent/sessions \
+  --hermes ~/.hermes \
+  --grok ~/.grok/sessions \
+  --out ./my_nerfaudit_out
+
+# 2. Bundle tamper-checked submission + charts + COI check
+nerf-audit submit-prep \
+  --audit-dir ./my_nerfaudit_out \
+  --out-dir ./community_submissions \
+  --affiliation independent \
+  --domains backend_api_systems,ml_ai_training \
+  --blocklist "MyCompany,SecretProject" \
+  --anonymous   # or --org "MyOrg" --handle "myhandle"
+  # optional: add --include-scrubbed-traces for Tier 2</code></pre>
+        </div>
+        <div class="card">
+          <h3>Step 2 — Fork &amp; Open a Verified Pull Request</h3>
+          <pre><code># 3. Verify locally (exact same check CI runs!)
+nerf-audit verify-submission \
+  --submission ./community_submissions/&lt;your_slug&gt;
+
+# 4. Fork &amp; submit via GitHub CLI
+gh repo fork nanogenomic/NERFAudit --clone
+cd NERFAudit
+cp -r ../community_submissions/&lt;your_slug&gt; community_submissions/
+git checkout -b submit/&lt;your_slug&gt;
+git add community_submissions/&lt;your_slug&gt;
+git commit -m "Add NERFAudit community submission: &lt;your_slug&gt;"
+git push -u origin submit/&lt;your_slug&gt;
+gh pr create --fill</code></pre>
+          <p style="margin-top:10px">
+            CI automatically verifies your code hash, math, forensics, COI profile, and privacy gate, posts a Tier Badge summary on your PR, and updates <strong>nerfaudit.com</strong> upon merge.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap" style="padding:0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div><strong>NERFAudit</strong> · MIT Licensed · <a href="https://github.com/nanogenomic/NERFAudit">github.com/nanogenomic/NERFAudit</a></div>
+        <div id="gen-stamp">Observatory data loading...</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const INSTALL_CMDS = {
+      curl: 'curl -fsSL https://nerfaudit.com/install.sh | bash',
+      pip: 'pip install git+https://github.com/nanogenomic/NERFAudit.git',
+      uv: 'uvx --from git+https://github.com/nanogenomic/NERFAudit.git nerf-audit --help',
+      skill: 'mkdir -p ~/.agents/skills/nerf-audit-submit && curl -fsSL https://raw.githubusercontent.com/nanogenomic/NERFAudit/main/skills/nerf-audit-submit/SKILL.md -o ~/.agents/skills/nerf-audit-submit/SKILL.md'
+    };
+    let activeCmd = INSTALL_CMDS.curl;
+    let obsData = null;
+    let activeCohort = 'independent_verified';
+    let activeDomain = 'all';
+    let activeStat = 'median';
+
+    function setInstallTab(key, btn) {
+      activeCmd = INSTALL_CMDS[key];
+      document.getElementById('install-cmd').textContent = activeCmd;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function copyInstall() {
+      navigator.clipboard.writeText(activeCmd).catch(() => {});
+    }
+    function setCohort(c, btn) {
+      activeCohort = c;
+      document.querySelectorAll('#cohort-pills .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTables();
+    }
+    function setStatMode(m, btn) {
+      activeStat = m;
+      document.querySelectorAll('#stat-pills .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTables();
+    }
+    function setDomain(d, btn) {
+      activeDomain = d;
+      document.querySelectorAll('#domain-pills .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTables();
+    }
+    function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+    function fmtTok(b) {
+      const v = Number(b || 0);
+      if (v >= 100) return v.toFixed(1) + 'B';
+      if (v >= 1) return v.toFixed(2) + 'B';
+      return (v * 1000).toFixed(0) + 'M';
+    }
+    function barHtml(val, color) {
+      const pct = Math.max(0, Math.min(100, Number(val || 0)));
+      return `<span class="bar-track"><span class="bar-fill" style="width:${pct}%;background:${color}"></span></span><strong>${pct.toFixed(1)}</strong>`;
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function tierBadge(t) {
+      const map = {
+        TIER_3_CI_REPRODUCED: ['b-tier3', 'TIER 3 · CI-REPRODUCED'],
+        TIER_2_ATTESTED_WITH_TRACES: ['b-tier2', 'TIER 2 · ATTESTED + TRACES'],
+        TIER_1_ATTESTED_AGGREGATE: ['b-tier1', 'TIER 1 · AGGREGATE'],
+        TIER_0_COI_DISCLOSED: ['b-coi', 'COI DISCLOSED'],
+        TIER_0_QUARANTINED: ['b-quar', 'QUARANTINED']
+      };
+      const [cls, lbl] = map[t] || ['b-quar', t];
+      return `<span class="badge ${cls}">${esc(lbl)}</span>`;
+    }
+
+    function renderDomainPills() {
+      const wrap = document.getElementById('domain-pills');
+      const tax = (obsData && obsData.domain_taxonomy) || {};
+      const cohort = (obsData && obsData.cohorts && obsData.cohorts[activeCohort]) || {};
+      const byDom = cohort.by_domain || {};
+      let html = `<button class="filter-pill ${activeDomain === 'all' ? 'active' : ''}" onclick="setDomain('all', this)">All Domains</button>`;
+      for (const [k, label] of Object.entries(tax)) {
+        const cnt = byDom[k] ? ` (${byDom[k].contributors})` : '';
+        html += `<button class="filter-pill ${activeDomain === k ? 'active' : ''}" onclick="setDomain('${k}', this)">${esc(label)}${cnt}</button>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function renderTables() {
+      if (!obsData) return;
+      const sum = obsData.summary || {};
+      const ind = (obsData.cohorts && obsData.cohorts.independent_verified) || {};
+      document.getElementById('k-orgs').textContent = fmtNum(sum.independent_verified_contributors);
+      document.getElementById('k-turns').textContent = fmtNum(ind.turns);
+      document.getElementById('k-writes').textContent = fmtNum(ind.write_turns);
+      document.getElementById('k-tokens').textContent = fmtTok(ind.tokens_billions);
+      document.getElementById('k-coi').textContent = fmtNum(sum.coi_disclosed_contributors);
+      document.getElementById('k-quar').textContent = fmtNum(sum.quarantined_submissions);
+      document.getElementById('gen-stamp').textContent = `Updated ${obsData.generated_utc || ''} · v${obsData.tool_version || ''}`;
+
+      renderDomainPills();
+      const cohort = (obsData.cohorts && obsData.cohorts[activeCohort]) || {};
+      const tbody = document.getElementById('obs-tbody');
+
+      if (activeDomain !== 'all') {
+        const domObj = (cohort.by_domain || {})[activeDomain];
+        if (!domObj || !domObj.by_harness_uselessness || Object.keys(domObj.by_harness_uselessness).length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No verified submissions yet in this domain &amp; cohort. Fork the repo to be the first!</td></tr>`;
+        } else {
+          const rows = Object.entries(domObj.by_harness_uselessness).sort((a, b) => (b[1][activeStat] || 0) - (a[1][activeStat] || 0));
+          tbody.innerHTML = rows.map(([h, stats]) => {
+            const fullH = (cohort.by_harness || {})[h] || {};
+            const uVal = stats[activeStat] ?? 0;
+            const sVal = (fullH.sabotage_index && fullH.sabotage_index[activeStat]) ?? 0;
+            const rVal = (fullH.refusal_index && fullH.refusal_index[activeStat]) ?? 0;
+            return `<tr>
+              <td><strong>${esc(h)}</strong></td>
+              <td class="num">${fmtNum(stats.n_orgs)}</td>
+              <td class="num">${fmtNum(fullH.turns)} (${fmtNum(fullH.write_turns)})</td>
+              <td class="num">${fmtTok(fullH.tokens_billions)}</td>
+              <td>${barHtml(uVal, '#3b82f6')}</td>
+              <td>${barHtml(sVal, '#ef4444')}</td>
+              <td>${barHtml(rVal, '#f59e0b')}</td>
+              <td class="num">${Number(fullH.tool_fail_fc_per_1k || 0).toFixed(1)}</td>
+            </tr>`;
+          }).join('');
+        }
+      } else {
+        const harnesses = Object.entries(cohort.by_harness || {}).sort(
+          (a, b) => ((b[1].uselessness_index && b[1].uselessness_index[activeStat]) || 0) - ((a[1].uselessness_index && a[1].uselessness_index[activeStat]) || 0)
+        );
+        if (!harnesses.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="empty-msg">No submissions in this cohort yet.</td></tr>`;
+        } else {
+          tbody.innerHTML = harnesses.map(([h, st]) => {
+            const u = (st.uselessness_index && st.uselessness_index[activeStat]) ?? 0;
+            const s = (st.sabotage_index && st.sabotage_index[activeStat]) ?? 0;
+            const r = (st.refusal_index && st.refusal_index[activeStat]) ?? 0;
+            return `<tr>
+              <td><strong>${esc(h)}</strong></td>
+              <td class="num">${fmtNum(st.contributors)}</td>
+              <td class="num">${fmtNum(st.turns)} (${fmtNum(st.write_turns)})</td>
+              <td class="num">${fmtTok(st.tokens_billions)}</td>
+              <td>${barHtml(u, '#3b82f6')}</td>
+              <td>${barHtml(s, '#ef4444')}</td>
+              <td>${barHtml(r, '#f59e0b')}</td>
+              <td class="num">${Number(st.tool_fail_fc_per_1k || 0).toFixed(1)}</td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      const regBody = document.getElementById('reg-tbody');
+      const reg = obsData.registry || [];
+      if (!reg.length) {
+        regBody.innerHTML = `<tr><td colspan="7" class="empty-msg">No submissions registered yet.</td></tr>`;
+      } else {
+        regBody.innerHTML = reg.map(r => {
+          const who = r.attribution_mode === 'named_opt_in'
+            ? [r.display_name, r.organization ? `(${r.organization})` : '', r.github_handle ? `@${r.github_handle}` : ''].filter(Boolean).join(' ')
+            : `${r.contributor_id} (anonymous)`;
+          const coiTxt = r.coi_affiliated ? `<span class="badge b-coi">${esc((r.coi_vendors || []).join(', ') || 'affiliated')}</span>` : `<span style="color:#6ee7b7">Independent</span>`;
+          const domHtml = (r.domain_labels || []).map(d => `<span class="badge b-dom">${esc(d)}</span>`).join('');
+          const flg = (r.flags || []).length ? esc(r.flags.join(', ')) : '<span style="color:#64748b">clean</span>';
+          return `<tr>
+            <td><strong>${esc(who)}</strong><div style="font-size:0.75rem;color:var(--muted);font-family:var(--mono)">${esc(r.submission_id)} · ${esc(r.submission_sha256)}</div></td>
+            <td>${tierBadge(r.tier)}</td>
+            <td>${coiTxt}</td>
+            <td>${domHtml}</td>
+            <td class="num">${fmtNum(r.turns)}t · ${fmtTok(r.tokens_billions)}</td>
+            <td>${r.scrubbed_traces_count > 0 ? `${r.scrubbed_traces_count} scrubbed` : 'agg only'}</td>
+            <td style="font-size:0.78rem;color:var(--muted)">${flg}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    fetch('data/observatory.json', { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => { obsData = d; renderTables(); })
+      .catch(() => {
+        document.getElementById('gen-stamp').textContent = 'Run via HTTP server or visit https://nerfaudit.com to load live data/observatory.json';
+      });
+  </script>
+</body>
+</html>

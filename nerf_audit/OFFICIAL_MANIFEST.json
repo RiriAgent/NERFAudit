@@ -1,0 +1,26 @@
+{
+  "schema": "nerfaudit_official_manifest.v1",
+  "tool": "NERFAudit",
+  "tool_version": "1.2.0",
+  "generated_utc": "2026-12-03T23:54:52Z",
+  "code_tree_sha256": "3acd38c88f56290853b89781a837255f5c64e44099abbf4b5f504542adb93bec",
+  "module_hashes": {
+    "__init__.py": "ddd7743e345aec69c4e86d5cd8bb9f82bc6ca5ed87df93c544c43537de07ceeb",
+    "audit.py": "6fbf5614f5a1616ce5bbe616b5982c8217f7f8f3065fb3023aa965a04770595a",
+    "calibrate.py": "2716562b99db77c7ac974601a3d55e1cb094abc886ae3b579abca756ecad28f8",
+    "cli.py": "5e17c2f35b074878b37408d0e6178088f0fb9f05ca003fbead6fae04efb7ba26",
+    "community.py": "95644dcd5a9647c99e7d3386c21555a5e6879a5831af12bf798ab1f228ef5e19",
+    "covert_detectors.py": "336fb6ee94fc58fd93761c4639673f4cdecd9a3039d30f56f5d6a440ad34222d",
+    "detectors.py": "94fc51adc3aa320ce940cc8999b2bb608d5f800edf0ac844806337e1fa292490",
+    "eval_harness.py": "2d34f90494da193d607e6b8820eeb3f41d8d737567f0893e6b91c41a333883ec",
+    "guard.py": "3e8931384020a7e1dd7fb6b1bf5f99d1a35bdede962a4289ffae808fd374a7a7",
+    "indices.py": "f6a344989ef0dc79984ebabdab75c175b4ad8408bbf049dfaa412800b17f3125",
+    "observatory.py": "d7e737cb0291c3c8320fbbf73a74f66794df328cc6f117519cf42ecc331d5458",
+    "plot.py": "ef18b7c5cd66a248741fa5526024a22f48970548c590bf718cdbb9352da65a9f",
+    "privacy.py": "bf5ef8f58029fc8ce75c4c7ef2521d0c0a40e160c549d75001da04617a12b0db",
+    "report.py": "13ea5fd1d265dc95007c9fcfd15ad2fc3e2493992c0b53b550e9ead6fd55837a",
+    "runtime_probes.py": "b0f00db0108a893ba8373e734c1f8a87e3e872c4b8fb31ef97471c823f0a4a59",
+    "scrubber.py": "51a20dbf284e2af7dd40aec4143dae1a8273daa04902c3b330ef2a5536e8c916",
+    "spend.py": "9bea4d31d4964b0360d7f3c1dda14290066601054dc35f7024369584984079e8"
+  }
+}

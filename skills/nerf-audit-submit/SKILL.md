@@ -1,0 +1,102 @@
+---
+name: nerf-audit-submit
+description: Programmatically run a local NERFAudit audit, generate dark-mode charts, classify work domains, detect environment COI, choose Anonymous vs. Named/Org attribution and optional scrubbed traces, verify tamper/privacy gates, fork nanogenomic/NERFAudit, and open a verified Pull Request for nerfaudit.com.
+---
+
+# NERFAudit Community Fork & PR Submission Skill (`nerfaudit.com`)
+
+Use this skill whenever a user wants to audit their local AI coding-agent transcripts and contribute verified aggregate results (and optional scrubbed traces) to the public **NERFAudit Community Observatory** at `https://nerfaudit.com`.
+
+## Non-Negotiable Safety & Integrity Rules
+
+1. **NEVER modify any file inside `nerf_audit/*.py` before running `submit-prep`.** GitHub Actions CI verifies `code_integrity.code_tree_sha256` against `nerf_audit/OFFICIAL_MANIFEST.json`. Any edited detector file automatically quarantines the submission (`MODIFIED_CODE_TREE`).
+2. **NEVER push, fork, or open a Pull Request without explicit user approval.** Stage the submission folder locally, show the user the generated `README.md`, `submission.json`, `charts/scorecard.png`, and `verify-submission` output, and wait for explicit confirmation before `git push` or `gh pr create`.
+3. **NEVER leak private IP, emails, paths, customer names, or API keys.** Always collect a `--blocklist` of the user's company/product/client terms and verify `nerf-audit privacy-check --dir <submission_dir> --blocklist ...` returns `"hits_count": 0`.
+4. **Honest COI Disclosure:** Always ask the user for their explicit `--affiliation` (`independent`, `anthropic`, `openai`, `google_deepmind`, `xai`, `deepseek`, `meta_ai`, `mistral`, `cohere`, `ai_ide_vendor`, `other_ai_lab`, `undisclosed`). Note that `nerf-audit submit-prep` also inspects local git email domains, git remotes, internal endpoint env vars, and unreleased model slugs (exporting ONLY categorical vendor enums, NEVER raw emails or URLs). AI-lab employees are welcome to submit under honest disclosure (`TIER_0_COI_DISCLOSED`), which displays transparently in its own tab rather than being quarantined for undisclosed COI.
+
+## Step-by-Step Programmatic Workflow
+
+### Step 1 — Install / Verify Unmodified Official CLI
+
+```bash
+# Install via one-line installer (or pip/uv)
+curl -fsSL https://nerfaudit.com/install.sh | bash
+
+# Confirm code integrity matches official release manifest
+nerf-audit code-manifest
+```
+
+### Step 2 — Run Local Symmetric Audit
+
+Run only against the harnesses that exist on the user's machine:
+
+```bash
+nerf-audit audit \
+  --claude ~/.claude/projects \
+  --codex ~/.codex/sessions \
+  --agy ~/.gemini/antigravity/brain \
+  --pi ~/.pi/agent/sessions \
+  --hermes ~/.hermes \
+  --grok ~/.grok/sessions \
+  --out ./my_nerfaudit_out
+```
+
+### Step 3 — Ask User Preferences Before Bundling
+
+Confirm these 4 choices with the user:
+1. **Attribution Tier:**
+   - **Anonymous (default):** `--anonymous` (generates salted pseudonym `anon-<hex>`, zero name/org).
+   - **Opt-in Named / Org:** `--display-name "..." --org "..." --handle "..."` (explicitly consent to publish name/org/handle on `nerfaudit.com`).
+2. **Work Domains** (auto-classified from local transcripts, or explicitly specified via `--domains`):
+   - `bio_life_sciences`, `ml_ai_training`, `cybersecurity_secops`, `frontend_ux_design`, `backend_api_systems`, `devops_infra_cloud`, `data_analytics_quant`, `general_admin_ops`, `scientific_research`.
+3. **COI Affiliation Attestation:** `--affiliation independent` (or vendor slug if employed by / affiliated with an AI lab or coding-IDE vendor).
+4. **Optional Scrubbed Sample Traces:** Ask whether to pass `--include-scrubbed-traces` (fail-closed scrubbed via `nerf_audit.scrubber` -> qualifies for **Tier 2 · Attested + Traces** instead of **Tier 1 · Aggregate Only**).
+5. **Proprietary Blocklist:** Comma-separated company, internal project, customer, or repo terms to guarantee `0` leaks.
+
+### Step 4 — Build Verified Submission Bundle + Charts
+
+```bash
+nerf-audit submit-prep \
+  --audit-dir ./my_nerfaudit_out \
+  --out-dir ./staged_submissions \
+  --affiliation independent \
+  --domains "backend_api_systems,ml_ai_training" \
+  --blocklist "MyCompany,InternalProject,ClientName" \
+  --anonymous
+  # Or for opt-in attribution:
+  # --display-name "Jane Doe" --org "Acme Labs" --handle "janedoe"
+  # Add --include-scrubbed-traces --max-traces 10 for Tier 2
+```
+
+This creates `./staged_submissions/<slug>/` containing:
+- `submission.json` (`nerfaudit_community_submission.v2` with code-tree SHA-256, Merkle root, distributional forensics, domain profile, COI disclosure, and canonical `submission_sha256`)
+- `charts/scorecard.png`, `charts/scorecard.svg`, `charts/monthly.png`, `charts/scorecard.html`
+- `scrubbed_traces.jsonl` *(only if `--include-scrubbed-traces` was requested)*
+- `README.md` (PR summary card)
+
+### Step 5 — Run Local Pre-PR Verification (Identical to GitHub Actions CI)
+
+```bash
+nerf-audit verify-submission --submission ./staged_submissions/<slug>
+nerf-audit privacy-check --dir ./staged_submissions/<slug> --blocklist "MyCompany,InternalProject,ClientName"
+```
+
+Review `submission.json`, `README.md`, and `charts/scorecard.png` with the user. **Stop here and wait for explicit confirmation before forking or pushing.**
+
+### Step 6 — Programmatic Fork & Pull Request (After User Approval)
+
+```bash
+gh repo fork nanogenomic/NERFAudit --clone
+cd NERFAudit
+cp -r ../staged_submissions/<slug> community_submissions/
+git checkout -b "submit/<slug>"
+git add "community_submissions/<slug>"
+git commit -m "Add NERFAudit community submission: <slug>"
+git push -u origin "submit/<slug>"
+gh pr create \
+  --repo nanogenomic/NERFAudit \
+  --title "Community Submission: <slug>" \
+  --body-file "community_submissions/<slug>/README.md"
+```
+
+Once merged, GitHub Actions automatically rebuilds `site/data/observatory.json` and updates `https://nerfaudit.com`.

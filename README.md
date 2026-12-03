@@ -4,7 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-**Audit your own Claude Code, OpenAI Codex, Google Gemini / Antigravity, Grok Build, and local open-weights (Pi & Hermes) transcripts and Git repositories for silent model downgrades, weakened tests, stubbed or unwired code, zeroed tensors, fake completion claims, and wasted compute.**
+**Website & Live Community Observatory:** **[nerfaudit.com](https://nerfaudit.com)** · **One-line CLI install:** `curl -fsSL https://nerfaudit.com/install.sh | bash`
+
+**Audit your own Claude Code, OpenAI Codex, Google Gemini / Antigravity, Grok Build, DeepSeek, and local open-weights (Pi & Hermes) transcripts and Git repositories for silent model downgrades, weakened tests, stubbed or unwired code, zeroed tensors, fake completion claims, and wasted compute.**
 
 ![NERFAudit Executive Indices Scorecard](evidence/figures/fig1_hero_indices_scorecard.png)
 
@@ -21,6 +23,13 @@ NERFAudit is a **runner-first, strictly symmetric forensic auditing toolkit** pa
 ### 1. Install & Try the Zero-Setup Demo
 
 ```bash
+# Option A: One-line isolated CLI install (Linux / macOS, no sudo)
+curl -fsSL https://nerfaudit.com/install.sh | bash
+
+# Option B: Direct from GitHub via pip or uvx
+pip install git+https://github.com/nanogenomic/NERFAudit.git
+
+# Option C: Clone locally to run tests & fork-submit results
 git clone https://github.com/nanogenomic/NERFAudit.git
 cd NERFAudit
 pip install -e ".[dev]"
@@ -82,9 +91,26 @@ nerf-audit calibrate --population pop_strata.json --verdicts blind_verdicts.json
 nerf-audit privacy-check --dir ./my_public_export --blocklist "MyCompany,SecretProject"
 ```
 
-### 5. Install the Portable Agent Skills
+### 5. Submit to the Tamper-Resistant `nerfaudit.com` Community Observatory (Fork & PR)
 
-Copy [`skills/nerf-audit/SKILL.md`](skills/nerf-audit/SKILL.md) (retrospective multi-harness audit) and [`skills/nerf-audit-guard/SKILL.md`](skills/nerf-audit-guard/SKILL.md) (live zero-token pre-commit & hook guardrails) into `~/.agents/skills/` (or `.claude/skills/`, `.codex/skills/`, `.gemini/skills/`) to equip any coding agent. Want to contribute parsers or anonymized community runs? See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md).
+Contribute your anonymized (or opt-in named/org) audit to **[nerfaudit.com](https://nerfaudit.com)** with automatic work-domain classification (`bio_life_sciences`, `ml_ai_training`, `cybersecurity_secops`, `frontend_ux_design`, `backend_api_systems`, `devops_infra_cloud`, `data_analytics_quant`, `general_admin_ops`, `scientific_research`), automated COI environment & GitHub-profile checks (flagging Anthropic/OpenAI/Google/xAI/DeepSeek/AI-IDE affiliations transparently), auto-generated charts, and 5-layer anti-tampering verification in CI:
+
+```bash
+# Bundle tamper-checked submission + auto-generated PNG/SVG/HTML charts + COI disclosure
+nerf-audit submit-prep \
+  --audit-dir ./my_nerfaudit_out \
+  --out-dir ./community_submissions \
+  --affiliation independent \
+  --blocklist "MyCompany,SecretProject" \
+  --anonymous   # or --org "MyOrg" --handle "myhandle" (+ optional --include-scrubbed-traces)
+
+# Verify locally (exact same anti-tampering, arithmetic, zero-noise, & COI gate CI runs)
+nerf-audit verify-submission --submission ./community_submissions/<your_slug>
+```
+
+### 6. Install the Portable Agent Skills
+
+Copy [`skills/nerf-audit/SKILL.md`](skills/nerf-audit/SKILL.md) (retrospective multi-harness audit), [`skills/nerf-audit-guard/SKILL.md`](skills/nerf-audit-guard/SKILL.md) (live zero-token pre-commit & hook guardrails), and [`skills/nerf-audit-submit/SKILL.md`](skills/nerf-audit-submit/SKILL.md) (programmatic fork, chart generation, & PR submission) into `~/.agents/skills/` (or `.claude/skills/`, `.codex/skills/`, `.gemini/skills/`) to equip any coding agent. Full protocol & anti-poisoning spec: [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md).
 
 ---
 

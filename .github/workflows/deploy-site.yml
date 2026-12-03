@@ -1,0 +1,60 @@
+name: Deploy nerfaudit.com (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "community_submissions/**"
+      - "nerf_audit/**"
+      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (SHA-1 and SHA-256 Git compatible)
+        run: |
+          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" .
+          if git fetch --depth 1 origin "${GITHUB_SHA}"; then
+            git checkout FETCH_HEAD
+          else
+            git fetch --depth 1 origin "${GITHUB_REF}"
+            git checkout FETCH_HEAD
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NERFAudit & rebuild site/data/observatory.json
+        run: |
+          pip install -e .
+          nerf-audit build-observatory --submissions community_submissions --out site/data/observatory.json
+          nerf-audit privacy-check --dir site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site/ artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "site"
+
+      - name: Deploy to GitHub Pages (nerfaudit.com)
+        id: deployment
+        uses: actions/deploy-pages@v4
