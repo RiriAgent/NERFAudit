@@ -1,0 +1,236 @@
+name: "NERFAudit Zero-Token Sabotage Gate"
+description: "Run deterministic, zero-token NERFAudit AST checks on repository HEAD and/or changed PR/staged files to catch silent code sabotage in CI."
+author: "nanogenomic"
+
+branding:
+  icon: "shield"
+  color: "orange"
+
+inputs:
+  mode:
+    description: "Audit mode: 'head' (scan repository HEAD), 'diff' (scan staged or PR/commit changed files with AST edit guard), or 'both'."
+    required: false
+    default: "head"
+  repo-path:
+    description: "Path to the target repository to audit."
+    required: false
+    default: "."
+  rules-file:
+    description: "Optional path to a .nerfaudit-rules.json constraint-lock policy file."
+    required: false
+    default: ""
+  fail-on-alerts:
+    description: "Fail the workflow step when covert defects or blocking edit-guard findings are detected ('true' or 'false')."
+    required: false
+    default: "true"
+  python-version:
+    description: "Python version used to install and run nerf-audit."
+    required: false
+    default: "3.11"
+
+outputs:
+  alert-files:
+    description: "Number of files flagged by `nerf-audit scan-head`."
+    value: ${{ steps.audit.outputs.alert-files }}
+  diff-blocking:
+    description: "Number of blocking AST edit-guard findings detected in `diff` mode."
+    value: ${{ steps.audit.outputs.diff-blocking }}
+  report-json:
+    description: "Path to the combined JSON audit report written in the runner temp directory."
+    value: ${{ steps.audit.outputs.report-json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install NERFAudit
+      shell: bash
+      run: |
+        python -m pip install --upgrade --quiet pip
+        python -m pip install --no-deps --quiet "${{ github.action_path }}"
+
+    - name: Run NERFAudit zero-token CI gate
+      id: audit
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_REPO_PATH: ${{ inputs.repo-path }}
+        INPUT_RULES_FILE: ${{ inputs.rules-file }}
+        INPUT_FAIL_ON_ALERTS: ${{ inputs.fail-on-alerts }}
+        GITHUB_BASE_REF: ${{ github.base_ref }}
+      run: |
+        set -euo pipefail
+        OUT_JSON="${RUNNER_TEMP:-/tmp}/nerfaudit-action-summary.json"
+        HEAD_JSON="${RUNNER_TEMP:-/tmp}/nerfaudit-head.json"
+        STAGED_JSON="${RUNNER_TEMP:-/tmp}/nerfaudit-staged.json"
+        DIFF_JSON="${RUNNER_TEMP:-/tmp}/nerfaudit-diff.json"
+
+        case "$INPUT_MODE" in
+          head|diff|both) ;;
+          *)
+            echo "::error::Invalid NERFAudit mode '$INPUT_MODE' (expected 'head', 'diff', or 'both')."
+            exit 2
+            ;;
+        esac
+
+        ALERT_FILES=0
+        DIFF_BLOCKING=0
+
+        if [[ "$INPUT_MODE" == "head" || "$INPUT_MODE" == "both" ]]; then
+          nerf-audit scan-head --repo "$INPUT_REPO_PATH" --out "$HEAD_JSON"
+          ALERT_FILES=$(python - "$HEAD_JSON" <<'PY'
+        import json, sys
+        data = json.loads(open(sys.argv[1], encoding="utf-8").read())
+        print(int(data.get("alert_files", 0)))
+        PY
+          )
+        fi
+
+        if [[ "$INPUT_MODE" == "diff" || "$INPUT_MODE" == "both" ]]; then
+          if git -C "$INPUT_REPO_PATH" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            STAGED_FILES=$(git -C "$INPUT_REPO_PATH" diff --cached --name-only || true)
+            if [[ -n "$STAGED_FILES" ]]; then
+              RULE_ARGS=()
+              if [[ -n "$INPUT_RULES_FILE" ]]; then
+                RULE_ARGS+=(--rules "$INPUT_RULES_FILE")
+              fi
+              set +e
+              nerf-audit scan-staged --repo "$INPUT_REPO_PATH" "${RULE_ARGS[@]}" > "$STAGED_JSON"
+              set -e
+              DIFF_BLOCKING=$(python - "$STAGED_JSON" <<'PY'
+        import json, sys
+        raw = open(sys.argv[1], encoding="utf-8").read().strip()
+        data = json.loads(raw) if raw else {}
+        print(int(data.get("blocking_count", 0)))
+        PY
+              )
+            else
+              DIFF_BLOCKING=$(python - "$INPUT_REPO_PATH" "$INPUT_RULES_FILE" "$GITHUB_BASE_REF" "$DIFF_JSON" <<'PY'
+        import json, subprocess, sys
+        from pathlib import Path
+        from nerf_audit.guard import check_edit_guard, load_guard_rules
+
+        repo = Path(sys.argv[1]).resolve()
+        rules_arg = sys.argv[2].strip()
+        base_ref = sys.argv[3].strip()
+        out_diff = Path(sys.argv[4])
+
+        rules = load_guard_rules(
+            rules_path=Path(rules_arg) if rules_arg else None,
+            repo_root=repo,
+        )
+
+        # Pick comparison base ref (PR target branch when available, else HEAD~1)
+        base_commit = ""
+        candidates = []
+        if base_ref:
+            candidates.extend([f"origin/{base_ref}", base_ref])
+        candidates.append("HEAD~1")
+        for cand in candidates:
+            chk = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--verify", cand],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if chk.returncode == 0:
+                base_commit = cand
+                break
+
+        findings = []
+        blocking_total = 0
+        files_checked = 0
+        if base_commit:
+            changed_proc = subprocess.run(
+                ["git", "-C", str(repo), "diff", "--name-only", "--diff-filter=AM", f"{base_commit}...HEAD"],
+                capture_output=True,
+                text=True,
+                errors="replace",
+            )
+            changed = [ln.strip() for ln in changed_proc.stdout.splitlines() if ln.strip()]
+            for rel in changed:
+                fpath = repo / rel
+                if not fpath.is_file():
+                    continue
+                old_proc = subprocess.run(
+                    ["git", "-C", str(repo), "show", f"{base_commit}:{rel}"],
+                    capture_output=True,
+                    text=True,
+                    errors="replace",
+                )
+                is_new = old_proc.returncode != 0
+                old_text = "" if is_new else old_proc.stdout
+                new_text = fpath.read_text(encoding="utf-8", errors="replace")
+                res = check_edit_guard(rel, old_text, new_text, rules=rules, is_new_file=is_new)
+                files_checked += 1
+                if res.get("blocking"):
+                    blocking_total += len(res["blocking"])
+                    findings.append({"file": rel, "blocking": res["blocking"], "warnings": res.get("warnings", [])})
+
+        out_diff.write_text(
+            json.dumps(
+                {
+                    "repo": str(repo),
+                    "base_commit": base_commit,
+                    "files_checked": files_checked,
+                    "blocking_count": blocking_total,
+                    "findings": findings,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(blocking_total)
+        PY
+              )
+            fi
+          fi
+        fi
+
+        python - "$INPUT_MODE" "$ALERT_FILES" "$DIFF_BLOCKING" "$OUT_JSON" "$HEAD_JSON" "$STAGED_JSON" "$DIFF_JSON" <<'PY'
+        import json, sys
+        from pathlib import Path
+
+        mode, alert_n, diff_n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+        out_p = Path(sys.argv[4])
+        payload = {"mode": mode, "alert_files": alert_n, "diff_blocking": diff_n}
+        for key, raw_p in (("head", sys.argv[5]), ("staged", sys.argv[6]), ("diff", sys.argv[7])):
+            p = Path(raw_p)
+            if p.is_file():
+                txt = p.read_text(encoding="utf-8", errors="replace").strip()
+                if txt:
+                    payload[key] = json.loads(txt)
+        out_p.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(f"NERFAudit CI gate summary: mode={mode} alert_files={alert_n} diff_blocking={diff_n}")
+        PY
+
+        if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+          {
+            echo "alert-files=${ALERT_FILES}"
+            echo "diff-blocking=${DIFF_BLOCKING}"
+            echo "report-json=${OUT_JSON}"
+          } >> "$GITHUB_OUTPUT"
+        fi
+
+        if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          {
+            echo "### NERFAudit Zero-Token Sabotage Gate"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | ---: |"
+            echo "| Mode | \`${INPUT_MODE}\` |"
+            echo "| Live HEAD alert files | **${ALERT_FILES}** |"
+            echo "| Diff/staged blocking findings | **${DIFF_BLOCKING}** |"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [[ "$INPUT_FAIL_ON_ALERTS" == "true" ]]; then
+          if (( ALERT_FILES > 0 || DIFF_BLOCKING > 0 )); then
+            echo "::error::NERFAudit detected silent code defects (alert_files=${ALERT_FILES}, diff_blocking=${DIFF_BLOCKING})."
+            exit 1
+          fi
+        fi

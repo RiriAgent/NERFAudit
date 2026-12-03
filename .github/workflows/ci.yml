@@ -29,7 +29,7 @@ jobs:
       - name: Install NERFAudit with dev dependencies
         run: pip install -e ".[dev]"
       - name: Run unmocked unit & end-to-end tests
-        run: pytest -v tests/test_detectors.py
+        run: pytest -v tests/
       - name: Run 60-second synthetic quickstart demo
         run: python3 examples/quickstart_demo.py
       - name: Self-audit repository HEAD for covert defects (must be 0 alerts)

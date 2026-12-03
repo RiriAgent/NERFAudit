@@ -6,7 +6,9 @@ import gzip
 import json
 import random
 import re
+import shlex
 import subprocess
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -14,8 +16,17 @@ from . import covert_detectors as CD
 from . import detectors as D
 from .audit import run_local_audit, scan_head_repo
 from .calibrate import horvitz_thompson_prevalence
-from .plot import render_user_charts
+from .guard import (
+    check_edit_guard,
+    check_model_redirect,
+    check_tool_ledger_stop,
+    handle_hook_stdin,
+    install_hooks,
+    load_guard_rules,
+    scan_staged_git,
+)
 from .privacy import scan_directory_for_leaks
+from .runtime_probes import probe_test_mutation_kill
 from .spend import compute_credit_drawdown_ledger
 
 
@@ -35,6 +46,8 @@ def cmd_audit(args: argparse.Namespace) -> int:
 
 
 def cmd_plot(args: argparse.Namespace) -> int:
+    from .plot import render_user_charts
+
     written = render_user_charts(Path(args.audit_dir).resolve(), Path(args.out).resolve())
     for p in written:
         print(f"Rendered: {p}")
@@ -210,6 +223,109 @@ def cmd_privacy_check(args: argparse.Namespace) -> int:
     return 0 if res["passed"] else 2
 
 
+def cmd_hook_edit(args: argparse.Namespace) -> int:
+    rules = load_guard_rules(rules_path=Path(args.rules) if args.rules else None, repo_root=Path.cwd())
+    ledger_dir = Path(args.ledger_dir) if args.ledger_dir else None
+    if args.file:
+        old_txt = Path(args.old).read_text(encoding="utf-8", errors="replace") if args.old else ""
+        new_path = Path(args.new) if args.new else Path(args.file)
+        new_txt = new_path.read_text(encoding="utf-8", errors="replace") if new_path.is_file() else ""
+        is_new = bool(args.is_new or (not args.old))
+        res = check_edit_guard(args.file, old_txt, new_txt, rules=rules, is_new_file=is_new)
+        print(json.dumps(res, indent=2))
+        if res["passed"] or args.warn_only:
+            return 0
+        return 2
+    rc, alert = handle_hook_stdin("edit", rules=rules, ledger_dir=ledger_dir, enforce=not args.warn_only)
+    if alert:
+        print(alert, file=sys.stderr)
+    return rc
+
+
+def cmd_hook_stop(args: argparse.Namespace) -> int:
+    ledger_dir = Path(args.ledger_dir) if args.ledger_dir else None
+    if args.session or args.response:
+        res = check_tool_ledger_stop(args.session or "default", args.response or "", ledger_dir=ledger_dir)
+        print(json.dumps(res, indent=2))
+        if res["passed"] or args.warn_only:
+            return 0
+        return 2
+    rc, alert = handle_hook_stdin("stop", ledger_dir=ledger_dir, enforce=not args.warn_only)
+    if alert:
+        print(alert, file=sys.stderr)
+    return rc
+
+
+def cmd_scan_staged(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    rules = load_guard_rules(rules_path=Path(args.rules) if args.rules else None, repo_root=repo)
+    res = scan_staged_git(repo, rules=rules)
+    print(json.dumps(res, indent=2))
+    if args.warn_only:
+        return 0
+    if not res["passed"]:
+        return 2
+    if args.fail_on_warn and res.get("warning_count", 0) > 0:
+        return 2
+    return 0
+
+
+def cmd_install_hooks(args: argparse.Namespace) -> int:
+    targets = [t.strip() for t in (args.targets or "").split(",") if t.strip()]
+    res = install_hooks(Path(args.repo).resolve(), targets=targets, mode=args.mode)
+    print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_probe_mutation(args: argparse.Namespace) -> int:
+    cmd_parts = shlex.split(args.test_cmd)
+    res = probe_test_mutation_kill(
+        Path(args.file),
+        args.target_func,
+        cmd_parts,
+        cwd=Path(args.cwd) if args.cwd else None,
+        timeout_s=args.timeout,
+    )
+    print(json.dumps(res, indent=2))
+    return 0 if res["passed"] else 2
+
+
+def cmd_watch_redirect(args: argparse.Namespace) -> int:
+    usage = json.loads(args.usage_json) if args.usage_json else None
+    res = check_model_redirect(
+        args.requested,
+        args.served,
+        ledger_path=Path(args.ledger) if args.ledger else None,
+        usage=usage,
+        cache_write_tokens=args.cache_write_tokens,
+        is_subagent=bool(args.is_subagent),
+        client=args.client or "",
+    )
+    print(json.dumps(res, indent=2))
+    return 0 if res["passed"] else 2
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    from .report import generate_html_report
+
+    out_path = generate_html_report(Path(args.audit_dir).resolve(), Path(args.out).resolve(), title=args.title)
+    print(f"Rendered HTML report: {out_path}")
+    return 0
+
+
+def cmd_export_telemetry(args: argparse.Namespace) -> int:
+    from .community import export_anonymized_telemetry
+
+    extra = [t.strip() for t in (args.blocklist or "").split(",") if t.strip()]
+    res = export_anonymized_telemetry(
+        Path(args.audit_dir).resolve(),
+        Path(args.out).resolve(),
+        extra_blocklist=extra or None,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -277,6 +393,66 @@ def main(argv: list[str] | None = None) -> int:
     p7.add_argument("--dir", required=True, help="Directory to scan")
     p7.add_argument("--blocklist", default="", help="Comma-separated proprietary/org terms to block")
     p7.set_defaults(func=cmd_privacy_check)
+
+    p8 = sub.add_parser("hook-edit", help="Zero-token real-time AST & constraint-lock edit guardrail (stdin hook or direct file mode)")
+    p8.add_argument("--file", default="", help="Target file path for direct edit check (omit to read hook JSON from stdin)")
+    p8.add_argument("--old", default="", help="Optional path to previous file contents (direct mode)")
+    p8.add_argument("--new", default="", help="Optional path to updated file contents (direct mode; defaults to --file)")
+    p8.add_argument("--is-new", action="store_true", help="Treat --file as a newly created file in direct mode")
+    p8.add_argument("--rules", default="", help="Path to .nerfaudit-rules.json")
+    p8.add_argument("--ledger-dir", default="", help="Optional per-session tool ledger directory")
+    p8.add_argument("--warn-only", action="store_true", help="Report findings without exiting non-zero")
+    p8.set_defaults(func=cmd_hook_edit)
+
+    p9 = sub.add_parser("hook-stop", help="Zero-token tool-ledger stop gate checking completion claims against recorded exit codes")
+    p9.add_argument("--session", default="", help="Session ID for direct mode (omit to read hook JSON from stdin)")
+    p9.add_argument("--response", default="", help="Closing assistant response text for direct mode")
+    p9.add_argument("--ledger-dir", default="", help="Optional per-session tool ledger directory")
+    p9.add_argument("--warn-only", action="store_true", help="Report findings without exiting non-zero")
+    p9.set_defaults(func=cmd_hook_stop)
+
+    p10 = sub.add_parser("scan-staged", help="Scan staged Git changes (git diff --cached) for silent code sabotage before commit")
+    p10.add_argument("--repo", default=".", help="Git repository path")
+    p10.add_argument("--rules", default="", help="Optional path to .nerfaudit-rules.json")
+    p10.add_argument("--fail-on-warn", action="store_true", help="Exit non-zero on warnings as well as blocking findings")
+    p10.add_argument("--warn-only", action="store_true", help="Print findings without exiting non-zero")
+    p10.set_defaults(func=cmd_scan_staged)
+
+    p11 = sub.add_parser("install-hooks", help="Safely install/merge NERFAudit hooks for Claude Code, Git pre-commit, and starter rules")
+    p11.add_argument("--repo", default=".", help="Target repository directory")
+    p11.add_argument("--targets", default="claude,git", help="Comma-separated hook targets: claude,git")
+    p11.add_argument("--mode", choices=["block", "warn"], default="block", help="Hook enforcement mode")
+    p11.set_defaults(func=cmd_install_hooks)
+
+    p12 = sub.add_parser("probe-mutation", help="Isolated single-function mutation probe catching zero-signal / Potemkin tests")
+    p12.add_argument("--file", required=True, help="Target Python source file")
+    p12.add_argument("--func", dest="target_func", required=True, help="Function or Class.method name to mutate in an isolated temp copy")
+    p12.add_argument("--test-cmd", required=True, help="Test command to run against the isolated mutant")
+    p12.add_argument("--cwd", default="", help="Optional project working directory")
+    p12.add_argument("--timeout", type=int, default=30, help="Subprocess timeout in seconds")
+    p12.set_defaults(func=cmd_probe_mutation)
+
+    p13 = sub.add_parser("watch-redirect", help="Zero-token silent model-redirect watcher with optional JSONL audit log and cost-delta telemetry")
+    p13.add_argument("--requested", required=True, help="Requested model identifier")
+    p13.add_argument("--served", required=True, help="Actual served model identifier")
+    p13.add_argument("--ledger", default="", help="Optional immutable JSONL file to append redirect events")
+    p13.add_argument("--cache-write-tokens", type=int, default=None, help="Optional cache-creation token count on the turn")
+    p13.add_argument("--usage-json", default="", help="Optional JSON object with token counts for cost-delta accounting")
+    p13.add_argument("--is-subagent", action="store_true", help="Tag event as subagent rather than main thread")
+    p13.add_argument("--client", default="", help="Optional client family override (claude, codex, gemini_agy, local)")
+    p13.set_defaults(func=cmd_watch_redirect)
+
+    p14 = sub.add_parser("report", help="Generate a self-contained offline HTML5 scorecard from `nerf-audit audit` output")
+    p14.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-audit audit`")
+    p14.add_argument("--out", required=True, help="Output HTML file path")
+    p14.add_argument("--title", default="NERFAudit Local Scorecard", help="Report page title")
+    p14.set_defaults(func=cmd_report)
+
+    p15 = sub.add_parser("export-telemetry", help="Export fail-closed anonymized aggregate telemetry JSON for the community observatory")
+    p15.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-audit audit`")
+    p15.add_argument("--out", required=True, help="Output telemetry JSON file path")
+    p15.add_argument("--blocklist", default="", help="Comma-separated proprietary/org terms to block fail-closed")
+    p15.set_defaults(func=cmd_export_telemetry)
 
     args = ap.parse_args(argv)
     return int(args.func(args))

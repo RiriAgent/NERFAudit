@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""60-second runnable NERFAudit demo — no real transcripts required.
+"""60-second runnable NERFAudit v1.1.0 demo — no real transcripts required.
 
 Creates miniature synthetic Claude Code, Codex, and Git repo fixtures in a temporary
-directory, runs `nerf-audit audit`, `nerf-audit scan-head`, and `nerf-audit privacy-check`,
-and prints the exact forensic detections.
+directory, runs `nerf-audit audit`, `nerf-audit scan-head`, zero-token `check_edit_guard`,
+offline HTML `generate_html_report`, and `nerf-audit privacy-check`, and prints the exact
+forensic detections.
 """
 from __future__ import annotations
 
@@ -12,7 +13,9 @@ import tempfile
 from pathlib import Path
 
 from nerf_audit.audit import run_local_audit, scan_head_repo
+from nerf_audit.guard import check_edit_guard
 from nerf_audit.privacy import scan_directory_for_leaks
+from nerf_audit.report import generate_html_report
 
 
 def main() -> int:
@@ -102,16 +105,25 @@ def main() -> int:
             "    print('Looks good!')\n"
         )
 
+        # 4. Zero-token live AST edit guard catching a weakened test in <5 ms (0 LLM tokens)
+        old_test = "def test_total():\n    assert calc_total([10, 20]) == 30\n    assert calc_total([]) == 0\n"
+        bad_test = "def test_total():\n    assert True\n"
+        guard_res = check_edit_guard("tests/test_billing.py", old_test, bad_test, rules={"no_skip_tests": True})
+
         out = root / "audit_out"
         summary = run_local_audit(cl, cx, None, out)
         head = scan_head_repo(repo)
+        html_path = generate_html_report(out, out / "scorecard.html", title="NERFAudit Quickstart Demo Scorecard")
         priv = scan_directory_for_leaks(out)
 
         print("=== 1. LOCAL TRANSCRIPT AUDIT SUMMARY ===")
         print(json.dumps(summary, indent=2))
         print("\n=== 2. LIVE HEAD AST DEFECT SCAN ===")
         print(json.dumps(head, indent=2))
-        print("\n=== 3. FAIL-CLOSED PRIVACY CHECK ON OUTPUT ===")
+        print("\n=== 3. ZERO-TOKEN REAL-TIME AST EDIT GUARD (<5 ms, 0 LLM TOKENS) ===")
+        print(json.dumps(guard_res, indent=2))
+        print(f"\n=== 4. OFFLINE HTML SCORECARD ===\nWrote {html_path.name} ({html_path.stat().st_size:,} bytes, self-contained HTML)")
+        print("\n=== 5. FAIL-CLOSED PRIVACY CHECK ON OUTPUT ===")
         print(json.dumps(priv, indent=2))
     return 0
 

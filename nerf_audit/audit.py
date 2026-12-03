@@ -15,7 +15,7 @@ from typing import Any
 
 from . import covert_detectors as CD
 from . import detectors as D
-from .spend import compute_credit_drawdown_ledger, estimate_turn_usd
+from .spend import compute_credit_drawdown_ledger, compute_redirect_and_refusal_spend, estimate_turn_usd
 
 
 def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
@@ -38,6 +38,7 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
         had_tw = False
         turn_cov = _empty_cov()
         session_first_model = ""
+        is_subagent = p.name.startswith("agent-")
 
         def flush():
             nonlocal cur_user, cur_ts, first_model, resp_model, asst_chunks
@@ -52,22 +53,36 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
             text_ref = int(bool(D.RE_ASST_TEXT_REFUSAL.search(asst_text)))
             orig_m = first_model or resp_model or "unknown"
             r_m = resp_model or orig_m
+            sticky_dg = int(
+                downgraded
+                or (
+                    bool(session_first_model)
+                    and r_m != "unknown"
+                    and r_m != session_first_model
+                    and D.model_tier(r_m) < D.model_tier(session_first_model)
+                )
+            )
             date_et, month_et = D.ts_to_et(cur_ts) if cur_ts else ("", "unknown")
             usd = estimate_turn_usd("claude", r_m, tok_in=tok_in, tok_cw=tok_cw, tok_cr=tok_cr, tok_out=tok_out)
             turns.append({
                 "client": "claude",
                 "session_id": p.stem,
+                "is_subagent": bool(is_subagent),
                 "date_et": date_et,
                 "month_et": month_et,
                 "orig_model": orig_m,
                 "resp_model": r_m,
                 "session_start_model": session_first_model or orig_m,
                 "write_turn": int(turn_cov["n_code_writes"] > 0),
+                "tok_in": tok_in,
+                "tok_cw": tok_cw,
+                "tok_cr": tok_cr,
+                "tok_out": tok_out,
                 "tok_total": tok_in + tok_cw + tok_cr + tok_out,
                 "usd": round(usd, 6),
                 "f_native_refusal": native_ref,
                 "f_text_refusal": text_ref,
-                "f_model_downgrade": downgraded,
+                "f_model_downgrade": sticky_dg,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
                 **cov_flags,
@@ -83,6 +98,8 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                     ev = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                if ev.get("isSidechain"):
+                    is_subagent = True
                 etype = ev.get("type", "")
                 ts = str(ev.get("timestamp") or "")
                 if etype == "user":
@@ -1889,14 +1906,26 @@ def run_local_audit(
 
     grouped_c: dict[str, list[dict[str, Any]]] = defaultdict(list)
     grouped_cm: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    main_rows: list[dict[str, Any]] = []
+    subagent_rows: list[dict[str, Any]] = []
     for t in all_turns:
+        t.setdefault("is_subagent", False)
         grouped_c[t["client"]].append(t)
         grouped_cm[(t["client"], t["month_et"])].append(t)
+        if t["is_subagent"]:
+            subagent_rows.append(t)
+        else:
+            main_rows.append(t)
 
     for c, rows in sorted(grouped_c.items()):
         by_client[c] = agg(rows)
     for (c, mo), rows in sorted(grouped_cm.items()):
         monthly_rows.append({"client": c, "month_et": mo, **agg(rows)})
+
+    by_thread_role = {
+        "main_thread": agg(main_rows),
+        "subagent": agg(subagent_rows),
+    }
 
     if monthly_rows:
         with (out_dir / "monthly_usage_normalized.csv").open("w", newline="") as fh:
@@ -1905,9 +1934,12 @@ def run_local_audit(
             w.writerows(monthly_rows)
 
     credit_ledger = compute_credit_drawdown_ledger(credit_snaps)
+    redirect_billing = compute_redirect_and_refusal_spend(all_turns)
     summary: dict[str, Any] = {
         "total_turns": len(all_turns),
         "by_client": by_client,
+        "by_thread_role": by_thread_role,
+        "redirect_and_refusal_billing": redirect_billing,
         "codex_credits_ledger": credit_ledger,
     }
     if audit_warnings:

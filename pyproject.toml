@@ -4,10 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nerf-audit"
-version = "1.0.0"
-description = "Symmetric AST, diff, exit-code, and recall-calibrated forensic auditing toolkit for Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, Grok, and Grok Bot coding agents."
+version = "1.1.0"
+description = "Zero-token AST/hook guardrails, domain- & optimizer-agnostic runtime probes, and symmetric forensic auditing for Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, Grok, and Grok Bot coding agents."
 readme = "README.md"
 license = {text = "MIT"}
+authors = [{name = "Andre Watson"}]
+keywords = [
+    "coding-agents",
+    "ai-audit",
+    "guardrails",
+    "ast-analysis",
+    "mutation-testing",
+    "silent-sabotage",
+    "llm-evaluation",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+]
 requires-python = ">=3.10"
 dependencies = [
     "pandas>=2.0",

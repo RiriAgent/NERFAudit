@@ -1,2 +1,2 @@
-"""NERFAudit open-source forensic auditing package."""
-__version__ = "1.0.0"
+"""NERFAudit open-source forensic auditing and real-time guardrail package."""
+__version__ = "1.1.0"

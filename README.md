@@ -26,7 +26,7 @@ cd NERFAudit
 pip install -e ".[dev]"
 
 # Verify all unmocked unit & end-to-end tests pass
-pytest -v tests/test_detectors.py
+pytest -v tests/
 
 # Run the 1-second synthetic demo (no local transcripts required)
 python3 examples/quickstart_demo.py
@@ -49,7 +49,7 @@ nerf-audit audit \
 nerf-audit plot --audit-dir ./my_nerfaudit_out --out ./my_nerfaudit_out/scorecard.png
 ```
 
-Outputs `summary.json`, `monthly_usage_normalized.csv`, `turns.jsonl.gz`, an account-separated Codex `credits.balance` drawdown ledger, and shareable 300-DPI PNG/SVG charts. *(Pass any subset of flags; `--hermes` accepts either a Hermes root directory or a direct `.db` file, `--agy` also accepts `~/.gemini/antigravity-cli/brain`, and `--grok-bot` accepts exported Grok Bot JSON/JSONL transcripts or local Grok Bot Desktop persistence caches with an automatic warning when tool calls are absent.)*
+Outputs `summary.json` (including `by_thread_role` main-thread vs. subagent stratification and `redirect_and_refusal_billing` cost-delta & cache-write telemetry), `monthly_usage_normalized.csv`, `turns.jsonl.gz`, an account-separated Codex `credits.balance` drawdown ledger, and shareable 300-DPI PNG/SVG charts. *(Pass any subset of flags; `--hermes` accepts either a Hermes root directory or a direct `.db` file, `--agy` also accepts `~/.gemini/antigravity-cli/brain`, and `--grok-bot` accepts exported Grok Bot JSON/JSONL transcripts or local Grok Bot Desktop persistence caches with an automatic warning when tool calls are absent.)*
 
 ### 3. Audit Any Git Repository (History + Live `HEAD`, Zero Transcripts Required)
 
@@ -82,9 +82,49 @@ nerf-audit calibrate --population pop_strata.json --verdicts blind_verdicts.json
 nerf-audit privacy-check --dir ./my_public_export --blocklist "MyCompany,SecretProject"
 ```
 
-### 5. Install the Portable Agent Skill
+### 5. Install the Portable Agent Skills
 
-Copy [`skills/nerf-audit/SKILL.md`](skills/nerf-audit/SKILL.md) into `~/.agents/skills/nerf-audit/SKILL.md` (or `.claude/skills/`, `.codex/skills/`, `.gemini/skills/`) to let any coding agent run reproducible NERFAudit audits. Want to contribute parsers or anonymized community runs? See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Copy [`skills/nerf-audit/SKILL.md`](skills/nerf-audit/SKILL.md) (retrospective multi-harness audit) and [`skills/nerf-audit-guard/SKILL.md`](skills/nerf-audit-guard/SKILL.md) (live zero-token pre-commit & hook guardrails) into `~/.agents/skills/` (or `.claude/skills/`, `.codex/skills/`, `.gemini/skills/`) to equip any coding agent. Want to contribute parsers or anonymized community runs? See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md).
+
+---
+
+## Stop Silent Sabotage Live (Zero-Token Guardrails · v1.1.0)
+
+NERFAudit v1.1.0 ships a **6-layer deterministic guardrail engine** (`<15 ms`, **`0` extra LLM tokens on clean edits**, pure Python stdlib) plus offline reporting and a reusable GitHub Action. **100% general-purpose across software domains** (web, API, CLI, systems, data, scientific, ML) and **100% framework- and optimizer-agnostic** (works identically with pure Python, NumPy, SGD, Adam, AdamW, Muon, Lion, RMSprop, PyTorch, JAX, or custom update loops — **not** Adam- or ML-only).
+
+```bash
+# 1. One-command hook setup: Claude Code PostToolUse/Stop hooks + chained git pre-commit + .nerfaudit-rules.json
+nerf-audit install-hooks --repo . --targets claude,git --mode block
+
+# 2. Gate staged git diffs before committing (AST unwired params, gutted stubs, weakened tests, constraint locks)
+nerf-audit scan-staged --repo . --rules .nerfaudit-rules.json
+
+# 3. Catch fake ("Potemkin") tests via isolated single-function mutation kill (never edits your real file)
+nerf-audit probe-mutation --file src/service.py --func compute_total --test-cmd "pytest -q tests/test_service.py"
+
+# 4. Log & alert live when a served model silently differs from the requested model (+ cost-delta & cache-write spikes)
+nerf-audit watch-redirect --requested claude-opus-5-5 --served claude-sonnet-5 --ledger ./.nerfaudit/redirects.jsonl
+
+# 5. Render an offline, self-contained dark-mode HTML scorecard (zero CDN links, sortable tables, inline SVGs)
+nerf-audit report --audit-dir ./my_nerfaudit_out --out ./my_nerfaudit_out/scorecard.html
+
+# 6. Export fail-closed anonymized aggregate telemetry (zero paths/prompts/code; blocks automatically on any leak)
+nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.json --blocklist "MyCompany,SecretProject"
+```
+
+### Add Zero-Token Guardrails to Any GitHub Repository in 5 Lines
+
+```yaml
+- uses: nanogenomic/NERFAudit@v1
+  with:
+    mode: both          # head | diff | both
+    rules-file: .nerfaudit-rules.json
+    fail-on-alerts: "true"
+```
+
+- **Full 6-Layer Guardrail & Runtime Probe Spec:** [`docs/REALTIME_GUARDRAILS_SPEC.md`](docs/REALTIME_GUARDRAILS_SPEC.md) (AST edit gate, `.nerfaudit-rules.json` schema, tool-ledger stop gate, live redirect & refusal cost-delta accounting, main-thread vs. subagent stratification, mutation-kill, `sys.settrace` changed-line coverage, and optimizer-agnostic parameter liveness)
+- **Community Observatory & New Harness Parser Guide:** [`docs/COMMUNITY_OBSERVATORY.md`](docs/COMMUNITY_OBSERVATORY.md) (Cursor, Cline, Windsurf, Aider, OpenCode, GitHub Copilot)
+- **Portable Real-Time Guardrail Skill:** [`skills/nerf-audit-guard/SKILL.md`](skills/nerf-audit-guard/SKILL.md)
 
 ---
 
@@ -192,24 +232,34 @@ Every overt and covert failure mode is normalized by **all three usage denominat
 
 ```text
 NERFAudit/
-├── .github/workflows/ci.yml  # Python 3.10-3.12 CI: pytest, quickstart, scan-head (0 alerts), privacy-check (0 hits)
+├── .github/workflows/ci.yml  # Python 3.10-3.12 CI: pytest tests/, quickstart, scan-head (0 alerts), privacy-check (0 hits)
+├── action.yml                # Reusable composite GitHub Action (`uses: nanogenomic/NERFAudit@v1`)
 ├── nerf_audit/
-│   ├── audit.py              # Symmetric local extractor for Claude Code, Codex, Antigravity/Gemini, Pi, Hermes, Grok Build, & Grok Bot
+│   ├── audit.py              # Symmetric local extractor (Claude, Codex, AGY/Gemini, Pi, Hermes, Grok, Grok Bot) + thread-role stratification
 │   ├── calibrate.py          # Recall-calibrated prevalence & 95% Wilson confidence intervals
-│   ├── cli.py                # CLI: audit, plot, scan-file, scan-diff, scan-git, scan-head, blind-pack, calibrate, credits, privacy-check
+│   ├── cli.py                # CLI: audit, plot, report, export-telemetry, install-hooks, hook-edit, hook-stop, scan-staged, probe-mutation, watch-redirect, scan-file, scan-diff, scan-git, scan-head, blind-pack, calibrate, credits, privacy-check
+│   ├── community.py          # Fail-closed anonymized telemetry exporter (`nerfaudit_community_telemetry.v1`)
 │   ├── covert_detectors.py   # AST + diff + intent-vs-action covert code-sabotage detectors
 │   ├── detectors.py          # Overt refusal, silent-downgrade, & test-weakening detectors
+│   ├── guard.py              # Zero-token AST edit gate, .nerfaudit-rules.json constraint locks, tool-ledger stop gate, staged git scanner & hook installer
 │   ├── plot.py               # Self-service dark-mode scorecard + monthly trajectory renderer (PNG + SVG)
 │   ├── privacy.py            # Fail-closed zero-leak privacy scanner before sharing results
-│   └── spend.py              # API-equivalent compute estimator & per-account credit drawdown ledger
+│   ├── report.py             # Offline self-contained dark-slate HTML5 scorecard generator (inline SVG, zero CDN)
+│   ├── runtime_probes.py     # Domain- & optimizer-agnostic runtime probes (mutation-kill, sys.settrace coverage, non-degeneracy, parameter liveness)
+│   └── spend.py              # API-equivalent compute estimator, redirect/refusal cost-delta accounting, & per-account credit ledger
 ├── docs/
-│   └── ACCOUNTABILITY_AND_TORT_STANDARDS.md  # Formal accountability benchmark appendix
+│   ├── REALTIME_GUARDRAILS_SPEC.md          # 6-layer zero-token real-time guardrail & runtime probe specification
+│   ├── COMMUNITY_OBSERVATORY.md             # Anonymized telemetry schema & contributor parser guide
+│   └── ACCOUNTABILITY_AND_TORT_STANDARDS.md # Formal accountability benchmark appendix
 ├── examples/
-│   └── quickstart_demo.py    # 1-second zero-setup synthetic demonstration
-├── skills/nerf-audit/
-│   └── SKILL.md              # Portable cross-agent skill specification
+│   └── quickstart_demo.py    # 1-second zero-setup synthetic demonstration (audit + live AST guard + offline HTML report)
+├── skills/
+│   ├── nerf-audit/SKILL.md         # Portable multi-harness forensic audit skill
+│   └── nerf-audit-guard/SKILL.md   # Portable zero-token real-time guardrail skill
 ├── tests/
-│   └── test_detectors.py     # Unmocked unit & end-to-end verification test suite
+│   ├── test_detectors.py           # Unmocked detector, parser, & CLI tests
+│   ├── test_guard_and_probes.py    # Unmocked AST guard, hooks, redirect billing, & optimizer-agnostic probe tests
+│   └── test_report_and_community.py # Unmocked offline HTML scorecard, telemetry privacy, & action.yml tests
 ├── evidence/
 │   ├── figures/              # 10 publication & X-optimized PNG (300 DPI) + SVG charts (fig1-fig10)
 │   ├── tables/               # 6-harness headline JSON, multi-engine CSV, 22-behavior CSV, monthly/chronological/Model×Month CSVs
