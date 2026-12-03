@@ -15,8 +15,16 @@ nerf-audit report \
   --title "Team Q4 Coding-Agent Audit"
 ```
 
-- Automatically reads `summary.json` plus optional `monthly_usage_normalized.csv`, `git_audit.json`, `head_alerts.json`, and `credit_drawdowns.json` (cleanly handles single-harness or `scan-head`-only directories), and renders optional **Redirect & Refusal Cost-Delta** (`redirect_and_refusal_billing`) and **Main-Thread vs. Subagent Stratification** (`by_thread_role`) panels whenever present in `summary.json`.
+- Automatically reads `summary.json` plus optional `monthly_usage_normalized.csv`, `git_audit.json`, `head_alerts.json`, and `credit_drawdowns.json` (cleanly handles single-harness or `scan-head`-only directories), and renders prominent plain-English **Uselessness / Reliability Tax**, **Sabotage**, and **Refusal & Downgrade** composite index cards (`0–100`, higher = worse, with `calibration_mode` and `friction_mode` badges) alongside optional **Redirect & Refusal Cost-Delta** (`redirect_and_refusal_billing`) and **Main-Thread vs. Subagent Stratification** (`by_thread_role`) panels whenever present in `summary.json`.
 - Renders inline `<svg>` bar charts and client-side sortable, HTML-escaped tables using crisp plain-English labels.
+
+### Standalone Composite Index Computation (`nerf-audit indices`)
+
+Compute transparent, reproducible `0–100` composite indices directly from any local audit directory, `summary.json`, or explicit component rates (preserving 100% of raw component rates, weights, ceilings, and `calibration_mode` / `friction_mode` provenance):
+
+```bash
+nerf-audit indices --audit-dir ./my_nerfaudit_out --out ./my_nerfaudit_out/indices.json
+```
 
 ---
 
@@ -38,7 +46,7 @@ Every exported JSON file conforms strictly to `nerfaudit_community_telemetry.v1`
 ```json
 {
   "schema": "nerfaudit_community_telemetry.v1",
-  "tool_version": "1.1.0",
+  "tool_version": "1.2.0",
   "generated_utc": "2026-12-03T00:00:00Z",
   "harnesses": {
     "claude": {
@@ -78,6 +86,17 @@ Every exported JSON file conforms strictly to `nerfaudit_community_telemetry.v1`
     "redirect_cache_write_usd": 115.63,
     "refusal_billed_turns": 176,
     "refusal_billed_usd": 42.80
+  },
+  "composite_indices": {
+    "scale": "0_to_100_higher_is_worse",
+    "claude": {
+      "uselessness_index": 67.59,
+      "sabotage_index": 61.09,
+      "refusal_index": 73.65,
+      "user_friction_score": 75.11,
+      "calibration_mode": "blind_verified",
+      "friction_mode": "full_with_human_friction"
+    }
   },
   "content_sha256": "<64-hex-digest>"
 }

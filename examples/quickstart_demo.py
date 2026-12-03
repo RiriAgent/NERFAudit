@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""60-second runnable NERFAudit v1.1.0 demo — no real transcripts required.
+"""60-second runnable NERFAudit v1.2.0 demo — no real transcripts required.
 
 Creates miniature synthetic Claude Code, Codex, and Git repo fixtures in a temporary
-directory, runs `nerf-audit audit`, `nerf-audit scan-head`, zero-token `check_edit_guard`,
-offline HTML `generate_html_report`, and `nerf-audit privacy-check`, and prints the exact
-forensic detections.
+directory, runs `nerf-audit audit` (with composite reliability indices), `nerf-audit scan-head`,
+zero-token `check_edit_guard`, offline HTML `generate_html_report`, and `nerf-audit privacy-check`,
+and prints the exact forensic detections.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from nerf_audit.audit import run_local_audit, scan_head_repo
 from nerf_audit.guard import check_edit_guard
+from nerf_audit.indices import compute_audit_indices
 from nerf_audit.privacy import scan_directory_for_leaks
 from nerf_audit.report import generate_html_report
 
@@ -112,18 +113,21 @@ def main() -> int:
 
         out = root / "audit_out"
         summary = run_local_audit(cl, cx, None, out)
+        indices = compute_audit_indices(summary)
         head = scan_head_repo(repo)
         html_path = generate_html_report(out, out / "scorecard.html", title="NERFAudit Quickstart Demo Scorecard")
         priv = scan_directory_for_leaks(out)
 
         print("=== 1. LOCAL TRANSCRIPT AUDIT SUMMARY ===")
         print(json.dumps(summary, indent=2))
-        print("\n=== 2. LIVE HEAD AST DEFECT SCAN ===")
+        print("\n=== 2. COMPOSITE RELIABILITY INDICES (0-100, HIGHER = WORSE) ===")
+        print(json.dumps(indices, indent=2))
+        print("\n=== 3. LIVE HEAD AST DEFECT SCAN ===")
         print(json.dumps(head, indent=2))
-        print("\n=== 3. ZERO-TOKEN REAL-TIME AST EDIT GUARD (<5 ms, 0 LLM TOKENS) ===")
+        print("\n=== 4. ZERO-TOKEN REAL-TIME AST EDIT GUARD (<5 ms, 0 LLM TOKENS) ===")
         print(json.dumps(guard_res, indent=2))
-        print(f"\n=== 4. OFFLINE HTML SCORECARD ===\nWrote {html_path.name} ({html_path.stat().st_size:,} bytes, self-contained HTML)")
-        print("\n=== 5. FAIL-CLOSED PRIVACY CHECK ON OUTPUT ===")
+        print(f"\n=== 5. OFFLINE HTML SCORECARD ===\nWrote {html_path.name} ({html_path.stat().st_size:,} bytes, self-contained HTML)")
+        print("\n=== 6. FAIL-CLOSED PRIVACY CHECK ON OUTPUT ===")
         print(json.dumps(priv, indent=2))
     return 0
 

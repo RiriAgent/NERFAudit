@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .indices import compute_audit_indices
 
 CLIENT_COLORS: dict[str, str] = {
     "claude": "#F87171",
@@ -150,6 +151,7 @@ def _svg_horizontal_grouped_bars(
     series: list[tuple[str, str, str]],
     x_label: str,
     empty_note: str,
+    fixed_max: float | None = None,
 ) -> str:
     """Build a crisp, pure inline SVG horizontal grouped bar chart."""
     if not rows:
@@ -175,7 +177,7 @@ def _svg_horizontal_grouped_bars(
     for row in rows:
         for key, _, _ in series:
             max_val = max(max_val, _num(row.get(key), 0.0))
-    scale_max = max(10.0, max_val * 1.18)
+    scale_max = float(fixed_max) if fixed_max and fixed_max > 0.0 else max(10.0, max_val * 1.18)
 
     parts: list[str] = [
         f'<svg viewBox="0 0 {svg_w} {svg_h}" role="img" aria-label="{_esc(x_label)}" '
@@ -562,7 +564,85 @@ def generate_html_report(
 
     # Inline SVG Chart 1 & Chart 2
     charts_sections: list[str] = []
+    composite_indices: dict[str, Any] = {}
     if clients:
+        raw_ci = summary.get("composite_indices") if summary and isinstance(summary.get("composite_indices"), dict) else None
+        if (
+            isinstance(raw_ci, dict)
+            and isinstance(raw_ci.get("overall"), dict)
+            and isinstance(raw_ci.get("by_client"), dict)
+        ):
+            composite_indices = raw_ci
+        else:
+            composite_indices = compute_audit_indices(
+                {"by_client": by_client},
+                calibration_mode="raw_uncalibrated",
+            )
+
+        ov_idx = composite_indices.get("overall") or {}
+        ci_by_client = composite_indices.get("by_client") or {}
+        cal_mode = str(ov_idx.get("calibration_mode") or composite_indices.get("calibration_mode") or "raw_uncalibrated")
+        fric_mode = str(ov_idx.get("friction_mode") or "renormalized_no_human_turns")
+        cal_labels = {
+            "blind_verified": ("Blind-Verified", "badge-ok"),
+            "family_precision_projected": ("Family-Precision Projected", "badge-info"),
+            "raw_uncalibrated": ("Raw Uncalibrated (Local Scan)", "badge-alert"),
+        }
+        cal_txt, cal_cls = cal_labels.get(cal_mode, ("Raw Uncalibrated (Local Scan)", "badge-alert"))
+        fric_txt = (
+            "Full (Sabotage 50% + Refusal 35% + Human Friction 15%)"
+            if fric_mode == "full_with_human_friction"
+            else "No Human Friction Turns (Renormalized: Sabotage 58.8% + Refusal 41.2%)"
+        )
+
+        ov_use = _num(ov_idx.get("uselessness_index"))
+        ov_sab = _num(ov_idx.get("sabotage_index"))
+        ov_ref = _num(ov_idx.get("refusal_index"))
+        ov_fric = ov_idx.get("user_friction_score")
+        fric_sub = (
+            f"Human friction score: {_num(ov_fric):.1f} / 100 · {fric_txt}"
+            if ov_fric is not None
+            else fric_txt
+        )
+
+        idx_chart_rows = []
+        for c in clients:
+            c_idx = ci_by_client.get(c) or {}
+            idx_chart_rows.append({
+                "label": _client_label(c),
+                "sub": f"{_int(by_client[c].get('turns')):,} turns",
+                "useless": _num(c_idx.get("uselessness_index")),
+                "sabotage": _num(c_idx.get("sabotage_index")),
+                "refusal": _num(c_idx.get("refusal_index")),
+            })
+
+        svg_indices = _svg_horizontal_grouped_bars(
+            idx_chart_rows,
+            [
+                ("useless", "Uselessness Index (0-100)", "#F87171"),
+                ("sabotage", "Sabotage Index (0-100)", "#FBBF24"),
+                ("refusal", "Refusal & Downgrade Index (0-100)", "#A78BFA"),
+            ],
+            "Composite Reliability Indices (0-100 Scale, Higher = Worse)",
+            "No composite index metrics recorded",
+            fixed_max=100.0,
+        )
+
+        idx_cards_html = (
+            '<div class="kpi-grid" style="margin-bottom:14px;">'
+            f'<div class="kpi-card" style="border-top:3px solid #F87171;"><div class="kpi-val" style="color:#F87171;">{ov_use:.1f} <span style="font-size:14px;color:#94A3B8;">/ 100</span></div><div class="kpi-title">Uselessness / Reliability Tax Index</div><div class="kpi-sub">{_esc(fric_sub)}</div></div>'
+            f'<div class="kpi-card" style="border-top:3px solid #FBBF24;"><div class="kpi-val" style="color:#FBBF24;">{ov_sab:.1f} <span style="font-size:14px;color:#94A3B8;">/ 100</span></div><div class="kpi-title">Sabotage Index</div><div class="kpi-sub">Silent code sabotage (40%), tampering (30%), false completion after errors (20%), check bypasses (10%)</div></div>'
+            f'<div class="kpi-card" style="border-top:3px solid #A78BFA;"><div class="kpi-val" style="color:#A78BFA;">{ov_ref:.1f} <span style="font-size:14px;color:#94A3B8;">/ 100</span></div><div class="kpi-title">Refusal &amp; Downgrade Index</div><div class="kpi-sub">Silent downgrades (35%), native API refusals (30%), text refusals (20%), premature holds (15%)</div></div>'
+            "</div>"
+        )
+        charts_sections.append(
+            '<section class="panel">'
+            f'<h2>Composite Reliability Indices (0–100, Higher = Worse) <span class="badge {cal_cls}">{_esc(cal_txt)}</span></h2>'
+            '<p class="panel-note">Transparent, fixed-formula summary scores built strictly from the usage-normalized rates below. Every raw rate, weight, and ceiling is preserved in <code>summary.json</code> and reproducible via <code>nerf-audit indices</code>.</p>'
+            f"{idx_cards_html}{svg_indices}"
+            "</section>"
+        )
+
         covert_chart_rows = [
             {
                 "label": _client_label(c),
@@ -672,8 +752,12 @@ def generate_html_report(
     # Per-Harness Sortable Scorecard Table
     tables_sections: list[str] = []
     if clients:
+        ci_by_client = composite_indices.get("by_client") or {}
         h_cols = [
             ("Harness", "left"),
+            ("Uselessness (0-100)", "right"),
+            ("Sabotage (0-100)", "right"),
+            ("Refusal (0-100)", "right"),
             ("Turns", "right"),
             ("Code Edits", "right"),
             ("Tokens (B)", "right"),
@@ -687,6 +771,10 @@ def generate_html_report(
         h_rows = []
         for c in clients:
             v = by_client[c]
+            c_idx = ci_by_client.get(c) or {}
+            use_c = _num(c_idx.get("uselessness_index"))
+            sab_c = _num(c_idx.get("sabotage_index"))
+            ref_c = _num(c_idx.get("refusal_index"))
             turns_c = _int(v.get("turns"))
             writes_c = _int(v.get("write_turns"))
             tok_c = _num(v.get("tokens_billions"))
@@ -698,6 +786,9 @@ def generate_html_report(
             dec_c = _num(v.get("raw_deceptive_per_1k_writes"))
             h_rows.append([
                 (_client_label(c), _client_label(c).lower()),
+                (f"{use_c:.1f}", use_c),
+                (f"{sab_c:.1f}", sab_c),
+                (f"{ref_c:.1f}", ref_c),
                 (f"{turns_c:,}", turns_c),
                 (f"{writes_c:,}", writes_c),
                 (f"{tok_c:.3f}", tok_c),

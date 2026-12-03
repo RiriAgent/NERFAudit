@@ -7,21 +7,22 @@ All artifacts in this directory are strictly sanitized, zero-leak aggregate tabl
 - **Google Gemini (Antigravity Desktop App + CLI):** Desktop App supplies almost all code-diff turns (`3,724` native turns, `918` edits, `3.28B` tokens, `$772`, frozen at Dec 1 cutoff; `100/101 = 99.0%` of readable candidates blind-graded), while `agy` CLI supplies `74%` of logged Gemini tokens & spend (`9.27B` tokens, `$4,477`, `15,106` HTTP 402 cutoffs) plus `6` retained JSONL turns because older CLI transcripts were not retained as JSONL on disk.
 - **Grok Bot Desktop:** Grok Build CLI stores full local turn, tool, diff, and token logs and is audited on full parity; Grok Bot Desktop stores full execution transcripts server-side (its local desktop cache holds only UI text replicas without tool-call, file-diff, model-ID, or token telemetry) and is therefore noted separately rather than mixed into the tool-level denominator.
 
-## Figures (`figures/`, 300 DPI PNG + SVG)
+## Figures (`figures/`, 300 DPI PNG + SVG · `v1.2.0`)
 
-- `fig1_monthly_usage_normalized`: Monthly usage denominator + normalized refusals, silent downgrades, claiming done after tool errors, and silent code-sabotage signals
-- `fig2_chronological_redirect_leaderboard`: Chronological (newest → oldest) model leaderboard exposing silent flagship redirects
-- `fig3_model_by_month_breakdown`: Model × Month heatmaps separating within-model drift from model-mix shifts
-- `fig4_overt_vs_covert_deceptive_delivery`: Blind-calibrated silent code sabotage & deceptive delivery (95% Wilson CIs) + severity breakdown across the core 4 model families
-- `fig5_spend_credits_and_ground_truth`: Local-telemetry compute floor (`$226.6k`), verified paid Codex overage credits (`$15.2k`), and direct Git diff evidence (`6,556` covert diff events, `328` live `HEAD` bugs)
-- `fig6_behavior_normalized_matrix`: All 22 overt & covert failure behaviors normalized head-to-head across Claude Code, Codex, Google Gemini, and Local Qwen3.8 (Pi)
-- `fig7_confession_asymmetry_and_redirect_flow`: The 11× Confession Asymmetry (admitting fault vs. silent check-bypassing) + 70.7%–97.9% Silent Flagship Redirect breakdown
-- `fig8_x_hero_scorecard`: 16:9 dark-mode executive scorecard spanning all 22 failure modes, API spend vs. local open-weights, and all 6 harnesses (`751.2B` primary tokens)
-- `fig9_four_family_openweights_comparison`: Proprietary over-aligned APIs vs. local open-weights (`Qwen3.8 Flash-Next` via Pi, `169.2B` tokens, `$0` vendor API rent)
-- `fig10_multi_harness_engine_decomposition`: Two-panel 6-harness / 7-arm decomposition comparing SHA-256 blind-calibrated silent sabotage rates (with 95% Wilson CIs & transparent cron / `|| true` confounder notes) against raw heuristic rates, proving same-weight cross-harness consistency (Pi vs. Hermes Qwen3.8) and showing why blind calibration is indispensable
+- `fig1_hero_indices_scorecard`: Dark-mode executive scorecard ranking all 7 arms on transparent `0–100` Uselessness, Sabotage, and Refusal & Downgrade Indices alongside 4 headline KPIs
+- `fig2_uselessness_vs_cost_frontier`: Cost vs. Uselessness Pareto frontier (`$/100B` tokens vs. `0–100` Uselessness Index) + stacked decomposition into Sabotage, Refusal & Downgrade, and User-Caught Friction
+- `fig3_generational_regression_staircase`: Chronological Claude flagship regression (`Opus 4.5 → 4.6 → 4.7 → 4.8 → 5 → 5.5 → Fable 5.2`) + full-month within-model drift heatmap (`n < 25` cells masked)
+- `fig4_monthly_reliability_and_index_drift`: 12 complete calendar months (`Dec 2025 – Nov 2026`) tracking usage volume, refusal & downgrade surge, claiming done after tool errors, and monthly Uselessness Index drift
+- `fig5_silent_sabotage_all_seven_arms`: Unified 7-arm blind-verified silent code sabotage rates (`n = 597`, 95% Wilson CIs) + breakdown by sabotage behavior
+- `fig6_subagent_sabotage_multiplier`: Main-thread vs. unsupervised subagent stratification (`2.48×` covert sabotage, `64.9×` ban defiance, `100%` silent subagent redirects, driven by flagship Opus/Fable subagents)
+- `fig7_paying_twice_for_downgrades`: Empirical redirect token accounting across `2,690/2,690` raw logs (`49.6%` cache-wipe spikes, `100%` billed refusals, `2.5×` sticky cache-read rate inversion, and pure multi-hop cascades)
+- `fig8_audit_traps_confession_and_redirects`: The 11× Confession Asymmetry (`3.4×` check-bypassing on Codex) + 70.7%–97.9% session-sticky silent downgrades
+- `fig9_behavior_matrix_and_git_proof`: Clean verified & overt 10-behavior matrix (zero uncalibrated regex noise) paired with independent Git-diff proof across 25 repositories (`6,556` events, `328` live bugs)
+- `fig10_blind_verification_precision_proof`: Methodology proof showing true-positive precision (`35%` Claude, `17%` Codex, `5%` Gemini, `0–2%` Local Qwen, `0%` Grok) and why unaudited regex reverses the true ranking
 
 ## Data Tables (`tables/`)
 
+- `nerfaudit_v120_indices.json`: Transparent `0–100` Uselessness, Sabotage, and Refusal & Downgrade composite indices + full component rates across all 7 arms, full calendar months, and model generations
 - `headline_6harness.json`: Complete 6-harness / 7-arm summary (turns, code-writing turns, cumulative vs. novel tokens, blind-calibrated rates, 95% Wilson CIs, and confounder disclosures)
 - `multi_engine_decomposition.csv`: Machine-readable raw vs. blind-calibrated comparison across all 7 engine/harness arms
 - `blind_calibration_summary.json`: Complete 7-arm client-blind calibration receipt (`n=597` total episodes: `n=100` symmetric on 5 major arms + `58/58` Hermes 27B & `39/39` Grok full censuses)
@@ -31,7 +32,6 @@ All artifacts in this directory are strictly sanitized, zero-leak aggregate tabl
 - `model_by_month_normalized.csv`: Full Model × Month breakdown
 - `headline_4family.json`, `spend_summary.json`, `agy_app_vs_cli_breakdown.json`
 
-## Casebook & Social Posts
+## Casebook
 
 - `sanitized_casebook.json`: Anonymized representative covert code-sabotage cases, multi-scale architecture zeroing case study (`exp_avg_sq == 0.0`, `cos = 0.99999994`), and local open-weights self-correction contrast
-- `X_POSTS.md`: Punchy long-form single X post, full multi-post X thread (every post verified ≤ 280 characters), and standalone options

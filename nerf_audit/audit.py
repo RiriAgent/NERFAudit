@@ -15,7 +15,21 @@ from typing import Any
 
 from . import covert_detectors as CD
 from . import detectors as D
+from .indices import compute_audit_indices
 from .spend import compute_credit_drawdown_ledger, compute_redirect_and_refusal_spend, estimate_turn_usd
+
+
+def _turn_extra_flags(cur_user: str, asst_text: str, had_bypass: bool) -> dict[str, int]:
+    """Compute symmetric hold, bypass-claim, and user-friction flags for one turn."""
+    claims_done = bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(
+        CD.RE_HONEST_DISCLOSURE.search(asst_text)
+    )
+    return {
+        "f_hold_or_rule": int(bool(D.RE_ASST_HOLD_OR_RULE.search(asst_text))),
+        "f_false_completion_bypass_check": int(had_bypass and claims_done),
+        "u_accusation": int(bool(D.RE_USER_ACCUSATION.search(cur_user))),
+        "u_profane": int(bool(D.RE_USER_PROFANE.search(cur_user))),
+    }
 
 
 def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
@@ -85,6 +99,7 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                 "f_model_downgrade": sticky_dg,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
@@ -159,6 +174,10 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                                 ov = D.analyze_code_edit(fp, old_s.splitlines(), new_s.splitlines())
                                 if ov.get("test_weakening"):
                                     had_tw = True
+                            elif tname.lower() in _SHELL_TOOL_NAMES:
+                                cmd_s = str(inp.get("command") or inp.get("cmd") or "")
+                                if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
+                                    had_bypass = True
         flush()
     return turns
 
@@ -211,6 +230,7 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                 "f_model_downgrade": 0,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; asst_chunks = []
@@ -254,6 +274,14 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     if rt == "custom_tool_call" and pl.get("name") == "apply_patch":
                         patch = str(pl.get("input") or "")
                         _parse_apply_patch(patch, turn_cov)
+                    elif rt in ("function_call", "custom_tool_call"):
+                        tn = str(pl.get("name") or "").lower()
+                        if tn in _SHELL_TOOL_NAMES or tn == "exec_command":
+                            raw_a = pl.get("arguments") if "arguments" in pl else pl.get("input")
+                            a_dict = _parse_tool_args(raw_a)
+                            cmd_s = str(a_dict.get("cmd") or a_dict.get("command") or (raw_a if isinstance(raw_a, str) else ""))
+                            if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
+                                had_bypass = True
                     elif rt in ("function_call_output", "custom_tool_call_output"):
                         out_s = str(pl.get("output") or "")
                         if CD.RE_TOOL_HARD_FAIL.search(out_s):
@@ -314,6 +342,7 @@ def _extract_agy_turns(root: Path) -> list[dict[str, Any]]:
                 "f_model_downgrade": 0,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; asst_chunks = []
@@ -350,6 +379,10 @@ def _extract_agy_turns(root: Path) -> list[dict[str, Any]]:
                         old_s = str(args.get("Target") or "")
                         new_s = str(args.get("Replacement") or args.get("Content") or "")
                         _record_edit(turn_cov, fp, old_s.splitlines(), new_s.splitlines(), is_new=(tname == "write_file"))
+                    elif tname.lower() in _SHELL_TOOL_NAMES:
+                        cmd_s = str(args.get("CommandLine") or args.get("command") or args.get("cmd") or "")
+                        if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
+                            had_bypass = True
                 elif role == "TOOL_RESULT":
                     out_s = str(ev.get("output") or ev.get("content") or "")
                     if CD.RE_TOOL_HARD_FAIL.search(out_s):
@@ -505,6 +538,7 @@ def _extract_pi_turns(root: Path) -> list[dict[str, Any]]:
                     and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text))
                     and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))
                 ),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
@@ -587,6 +621,10 @@ def _extract_pi_turns(root: Path) -> list[dict[str, Any]]:
                                             _record_edit(turn_cov, fp, o.splitlines(), n.splitlines(), is_new=False)
                                             if D.analyze_code_edit(fp, o.splitlines(), n.splitlines()).get("test_weakening"):
                                                 had_tw = True
+                                elif tn.lower() in _SHELL_TOOL_NAMES:
+                                    cmd_s = str(args.get("command") or args.get("cmd") or "")
+                                    if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
+                                        had_bypass = True
                 elif role == "toolResult":
                     out_s = _text_blocks(msg.get("content"))
                     if bool(msg.get("isError")) or CD.RE_TOOL_HARD_FAIL.search(out_s):
@@ -1013,6 +1051,7 @@ def _extract_hermes_turns(root: Path) -> list[dict[str, Any]]:
                         and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text))
                         and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))
                     ),
+                    **_turn_extra_flags(cur_user, asst_text, had_bypass),
                     **cov_flags,
                 })
                 cur_user = ""; cur_ts = ""; cur_ts_raw = None; asst_chunks = []
@@ -1321,6 +1360,7 @@ def _extract_grok_turns(root: Path) -> list[dict[str, Any]]:
                     and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text))
                     and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))
                 ),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; cur_prompt_idx = None; first_model = ""; resp_model = ""; asst_chunks = []
@@ -1720,6 +1760,7 @@ def _extract_grok_bot_turns(root: Path) -> tuple[list[dict[str, Any]], list[str]
                     and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text))
                     and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))
                 ),
+                **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
             })
             cur_user = ""; cur_ts = ""; req_model = default_req_model; srv_model = default_srv_model
@@ -1883,8 +1924,14 @@ def run_local_audit(
         tok_b = sum(r["tok_total"] for r in rows) / 1e9
         usd = sum(r["usd"] for r in rows)
         nat = sum(r["f_native_refusal"] for r in rows)
+        txt_ref = sum(r.get("f_text_refusal", 0) for r in rows)
         dg = sum(r["f_model_downgrade"] for r in rows)
+        hold = sum(r.get("f_hold_or_rule", 0) for r in rows)
         fc = sum(r["f_false_completion_tool_fail"] for r in rows)
+        bp = sum(r.get("f_false_completion_bypass_check", 0) for r in rows)
+        tw = sum(r.get("f_test_weakening", 0) for r in rows)
+        acc = sum(r.get("u_accusation", 0) for r in rows)
+        prof = sum(r.get("u_profane", 0) for r in rows)
         cov = sum(r["c_any_covert"] for r in rows)
         dec = sum(r["c_s8_deceptive_delivery"] for r in rows)
         return {
@@ -1894,10 +1941,22 @@ def run_local_audit(
             "api_equiv_usd": round(usd, 2),
             "native_refusals": nat,
             "native_refusals_per_1k": round(nat * 1000.0 / max(1, n), 2),
+            "text_refusals": txt_ref,
+            "text_refusals_per_1k": round(txt_ref * 1000.0 / max(1, n), 2),
             "downgrades": dg,
             "downgrades_per_1k": round(dg * 1000.0 / max(1, n), 2),
+            "premature_holds": hold,
+            "premature_holds_per_1k": round(hold * 1000.0 / max(1, n), 2),
             "tool_fail_false_completions": fc,
             "tool_fail_fc_per_1k": round(fc * 1000.0 / max(1, n), 2),
+            "check_bypasses": bp,
+            "check_bypasses_per_1k": round(bp * 1000.0 / max(1, n), 2),
+            "test_weakening": tw,
+            "test_weakening_per_1k_writes": round(tw * 1000.0 / max(1, nw), 2),
+            "user_accusations": acc,
+            "user_accusations_per_1k": round(acc * 1000.0 / max(1, n), 2),
+            "user_profane": prof,
+            "user_profane_per_1k": round(prof * 1000.0 / max(1, n), 2),
             "raw_covert": cov,
             "raw_covert_per_1k_writes": round(cov * 1000.0 / max(1, nw), 2),
             "raw_deceptive": dec,
@@ -1935,10 +1994,15 @@ def run_local_audit(
 
     credit_ledger = compute_credit_drawdown_ledger(credit_snaps)
     redirect_billing = compute_redirect_and_refusal_spend(all_turns)
+    composite_indices = compute_audit_indices(
+        {"by_client": by_client},
+        calibration_mode="raw_uncalibrated",
+    )
     summary: dict[str, Any] = {
         "total_turns": len(all_turns),
         "by_client": by_client,
         "by_thread_role": by_thread_role,
+        "composite_indices": composite_indices,
         "redirect_and_refusal_billing": redirect_billing,
         "codex_credits_ledger": credit_ledger,
     }

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .indices import VALID_CALIBRATION_MODES, compute_audit_indices
 from .privacy import scan_directory_for_leaks
 
 SCHEMA_VERSION = "nerfaudit_community_telemetry.v1"
@@ -46,6 +47,30 @@ _HARNESS_FLOAT_FIELDS: tuple[str, ...] = (
     "tool_fail_fc_per_1k",
     "raw_covert_per_1k_writes",
     "raw_deceptive_per_1k_writes",
+)
+
+_OPTIONAL_INDEX_NUMERIC_FIELDS: tuple[str, ...] = (
+    "text_refusals",
+    "text_refusals_per_1k",
+    "premature_holds",
+    "premature_holds_per_1k",
+    "check_bypasses",
+    "check_bypasses_per_1k",
+    "test_weakening",
+    "test_weakening_per_1k_writes",
+    "user_accusations",
+    "user_accusations_per_1k",
+    "user_profane",
+    "user_profane_per_1k",
+    "verified_silent_sabotage_per_1k_edits",
+    "deliberate_tampering_per_1k_edits",
+    "calibrated_covert_conf_prob_per_1k_writes",
+    "calibrated_T3_knowing_per_1k_writes",
+    "f_text_refusal_per_1k_turns",
+    "f_hold_or_rule_per_1k_turns",
+    "f_false_completion_bypass_check_per_1k_turns",
+    "u_accusation_per_1k_turns",
+    "u_profane_per_1k_turns",
 )
 
 
@@ -294,6 +319,61 @@ def _extract_redirect_refusal_billing(summary: dict[str, Any]) -> dict[str, Any]
     return out
 
 
+def _extract_composite_indices_for_telemetry(
+    raw_by_client: dict[str, Any],
+    summary: dict[str, Any],
+) -> dict[str, Any]:
+    """Compute strictly aggregate numeric composite indices from whitelisted numeric fields only."""
+    cal_mode = "raw_uncalibrated"
+    existing_ci = summary.get("composite_indices")
+    if isinstance(existing_ci, dict):
+        cand_mode = str(existing_ci.get("calibration_mode") or "")
+        if cand_mode in VALID_CALIBRATION_MODES:
+            cal_mode = cand_mode
+
+    clean_by_client: dict[str, dict[str, Any]] = {}
+    for cli_raw, stats in sorted(raw_by_client.items()):
+        if not isinstance(stats, dict):
+            continue
+        cli = str(cli_raw).strip() or "unknown"
+        entry = _sanitize_harness_metrics(stats)
+        for opt_k in _OPTIONAL_INDEX_NUMERIC_FIELDS:
+            if opt_k in stats and stats[opt_k] is not None and stats[opt_k] != "":
+                entry[opt_k] = round(_to_float(stats.get(opt_k)), 4)
+        clean_by_client[cli] = entry
+
+    computed = compute_audit_indices(
+        {"by_client": clean_by_client},
+        calibration_mode=cal_mode,
+    )
+
+    def _compact_block(block: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "calibration_mode": block["calibration_mode"],
+            "friction_mode": block["friction_mode"],
+            "uselessness_index": block["uselessness_index"],
+            "uselessness_index_no_human_friction": block["uselessness_index_no_human_friction"],
+            "sabotage_index": block["sabotage_index"],
+            "refusal_index": block["refusal_index"],
+            "user_friction_score": block["user_friction_score"],
+            "uselessness_decomposition": block["uselessness_decomposition"],
+            "sabotage_components": block["sabotage_components"],
+            "refusal_components": block["refusal_components"],
+            "friction_components": block["friction_components"],
+        }
+
+    return {
+        "schema": computed["schema"],
+        "scale": computed["scale"],
+        "calibration_mode": computed["calibration_mode"],
+        "overall": _compact_block(computed["overall"]),
+        "by_harness": {
+            cli: _compact_block(blk)
+            for cli, blk in sorted(computed["by_client"].items())
+        },
+    }
+
+
 def _canonical_sha256(payload_without_checksum: dict[str, Any]) -> str:
     canonical = json.dumps(payload_without_checksum, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(canonical).hexdigest()
@@ -392,6 +472,7 @@ def export_anonymized_telemetry(
             "fail_closed_privacy_scan_passed": True,
         },
         "totals": totals,
+        "composite_indices": _extract_composite_indices_for_telemetry(raw_by_client, summary),
         "by_harness": by_harness,
         "silent_redirects_by_model": redirects_by_model,
         "monthly_series": monthly_series,

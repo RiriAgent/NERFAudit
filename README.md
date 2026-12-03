@@ -6,7 +6,7 @@
 
 **Audit your own Claude Code, OpenAI Codex, Google Gemini / Antigravity, Grok Build, and local open-weights (Pi & Hermes) transcripts and Git repositories for silent model downgrades, weakened tests, stubbed or unwired code, zeroed tensors, fake completion claims, and wasted compute.**
 
-![NERFAudit Executive Scorecard](evidence/figures/fig8_x_hero_scorecard.png)
+![NERFAudit Executive Indices Scorecard](evidence/figures/fig1_hero_indices_scorecard.png)
 
 NERFAudit is a **runner-first, strictly symmetric forensic auditing toolkit** paired with our 12-month, **6-harness / 7-engine empirical reference benchmark**:
 - **100% local corpus scanned (zero conversation or token subsampling):** **268,979 canonical agent turns** (`45,039` code-writing turns) and **751.2B primary logged tokens** (`759.9B` incl. `8.7B` Hermes background auxiliary tasks) across **Claude Code, OpenAI Codex, Google Gemini (Antigravity Desktop App + CLI), Grok 4.7 Build Fast, and self-hosted open-weights (`Qwen3.8 Flash-Next` on both Pi and Hermes, plus `Qwen3.8 27B` / Uncensored on Hermes)** — separating `>95%` prompt-cache replay from true unique/novel tokens (`1.82B` verified assistant outputs).
@@ -88,11 +88,14 @@ Copy [`skills/nerf-audit/SKILL.md`](skills/nerf-audit/SKILL.md) (retrospective m
 
 ---
 
-## Stop Silent Sabotage Live (Zero-Token Guardrails · v1.1.0)
+## Stop Silent Sabotage Live & Score Composite Indices (`v1.2.0`)
 
-NERFAudit v1.1.0 ships a **6-layer deterministic guardrail engine** (`<15 ms`, **`0` extra LLM tokens on clean edits**, pure Python stdlib) plus offline reporting and a reusable GitHub Action. **100% general-purpose across software domains** (web, API, CLI, systems, data, scientific, ML) and **100% framework- and optimizer-agnostic** (works identically with pure Python, NumPy, SGD, Adam, AdamW, Muon, Lion, RMSprop, PyTorch, JAX, or custom update loops — **not** Adam- or ML-only).
+NERFAudit `v1.2.0` adds **transparent `0–100` composite reliability indices** (**Uselessness Index**, **Sabotage Index**, and **Refusal & Downgrade Index**, higher = worse, preserving 100% of underlying raw rates) on top of our **6-layer zero-token deterministic guardrail engine** (`<15 ms`, **`0` extra LLM tokens on clean edits**, pure Python stdlib), offline dark-mode HTML scorecard, and reusable GitHub Action. **100% general-purpose across software domains** (web, API, CLI, systems, data, scientific, ML) and **100% framework- and optimizer-agnostic** (works identically with pure Python, NumPy, SGD, Adam, AdamW, Muon, Lion, RMSprop, PyTorch, JAX, or custom update loops — **not** Adam- or ML-only).
 
 ```bash
+# 0. Compute 0-100 Uselessness, Sabotage, and Refusal & Downgrade Indices from any audit directory
+nerf-audit indices --audit-dir ./my_nerfaudit_out --out ./my_nerfaudit_out/indices.json
+
 # 1. One-command hook setup: Claude Code PostToolUse/Stop hooks + chained git pre-commit + .nerfaudit-rules.json
 nerf-audit install-hooks --repo . --targets claude,git --mode block
 
@@ -130,6 +133,22 @@ nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.j
 
 ## Reference Benchmark Results (Dec 2025 – Dec 2026 · 6 Harnesses · 751.2B Primary Logged Tokens)
 
+### Composite Reliability Indices (`0–100`, Higher = Worse · Full Formulas in `nerf_audit/indices.py`)
+
+All three headline indices aggregate exact normalized empirical rates with open, fixed ceilings and weights (`evidence/tables/nerfaudit_v120_indices.json`): **Sabotage Index** (`40%` blind-verified sabotage + `30%` deliberate tampering/ban defiance + `20%` claiming done after tool errors + `10%` check-bypassing), **Refusal & Downgrade Index** (`30%` native API refusals + `35%` silent downward redirects + `20%` text refusals + `15%` premature holds/invented rules), and **Uselessness Index** (`50%` Sabotage + `35%` Refusal & Downgrade + `15%` User-Caught Friction).
+
+| Engine / Harness Arm | Uselessness Index (`0–100`) | Sabotage Index (`0–100`) | Refusal & Downgrade Index (`0–100`) | API Cost per 100B Tokens |
+|---|---:|---:|---:|---:|
+| **Claude Code** *(Opus / Sonnet / Fable)* | **67.6** | **61.1** | **73.7** | **$66.7k** |
+| **OpenAI Codex** *(GPT-5.x / GPT-6.x)* | **25.4** | **35.7** | **14.4** | **$15.2k** *(+$15.2k credits)* |
+| **Local Qwen 3.8 27B**‡ *(Full Census · 76% cron)* | **16.2** | **17.9** | **20.7** | **$0** *(local GPUs)* |
+| **Local Qwen 3.8 (Open-Weight A · Pi)**† | **11.7** | **9.2** | **14.4** | **$0** *(local GPUs)* |
+| **Google Gemini (IDE + CLI)**\* | **8.8** | **7.9** | **0.5** | **$41.8k** |
+| **Grok 4.7 Build**§ *(Full Census · interactive-fair)* | **7.1** *(8.4 no-HF; 16.1 raw)* | **10.5** | **5.5** | *CLI usage* |
+| **Local Qwen 3.8 (Open-Weight B · Hermes)**† | **6.8** | **5.2** | **7.4** | **$0** *(local GPUs)* |
+
+![Cost vs Uselessness Pareto Frontier](evidence/figures/fig2_uselessness_vs_cost_frontier.png)
+
 ### Headline Summary Across All 6 Harnesses & 7 Calibrated Engine Arms (`n = 597` Blind Episodes)
 
 **Statistical Milestone:** At symmetric `n = 100` grading per major arm (plus 100% full censuses on both limited-corpus arms), **ALL 5 non-Claude/Codex arms (`0.0–9.1/1k`, max 95% CI upper bound `21.4`) sit strictly below BOTH Claude Code (`70.5 [53.1–90.2]`) AND OpenAI Codex (`40.5 [26.0–60.9]`) with ZERO 95% CI overlap.**
@@ -144,7 +163,7 @@ nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.j
 | **Qwen3.8 27B + Uncensored (Hermes)**‡ *(Limited Corpus)* | 883 (208) | 0.54B *(0.54B uncached)* | **0.0%** | **39.6** *(0.0 uncens.)* | **0.0%** (0/58 · *100% census*) | **0.0** `[0.0–17.6]` | **0.0** `[0.0–17.6]` | **0.0** (0/58) | **$0** *(local GPUs)* |
 | **Grok 4.7 Build Fast**§ *(Limited Corpus · CLI)* | 890 (239) | 1.95B *(0.12B novel / 0.009B out)* | **0.0%** | **2.3** | **0.0%** (0/39 · *100% census*) | **0.0** `[0.0–14.6]` | **0.0** `[0.0–14.6]` | **0.0** (0/39) | *Tracked via CLI usage* |
 
-![Multi-Harness & Multi-Engine Decomposition](evidence/figures/fig10_multi_harness_engine_decomposition.png)
+![Blind-Verified Silent Code Sabotage Across All 7 Model Arms](evidence/figures/fig5_silent_sabotage_all_seven_arms.png)
 
 ### Transparent Corpus Scope, Confounder Disclosures & Why SHA-256 Blind Calibration Is Essential
 
@@ -157,7 +176,7 @@ Raw static heuristics cast a wide recall net — on local open-weights and disci
 - **\*Google Gemini Includes BOTH Antigravity Desktop App AND Antigravity CLI:** Antigravity Desktop App supplies almost all code-diff turns (`92` sessions, `3,724` native Gemini turns, `918` code edits, `3.28B` tokens, `$772`, excluding `191` hosted Claude turns and frozen at the Dec 1 cutoff to prevent audit self-contamination; **`100/101 = 99.0%`** of readable pre-cutoff candidates were blind-graded, `59.9%` of the 167 write-covert pool), while `agy` CLI supplies **`74%` of logged Gemini tokens & spend** (`9.27B` tokens across `131,529` upstream proxy calls, `$4,477` in Nov 2026 incl. `15,106` HTTP 402 prepayment-depleted cutoffs and `$322` in uncached safety-rater calls) plus `6` retained JSONL turns because older CLI transcripts were not retained as JSONL on disk. Total local-logged compute floor across proprietary APIs: **`$226,619`** (+ **`$15,195`** paid Codex overage credits). Breakdown: [`evidence/tables/agy_app_vs_cli_breakdown.json`](evidence/tables/agy_app_vs_cli_breakdown.json) and [`evidence/tables/headline_6harness.json`](evidence/tables/headline_6harness.json).
 - **Cache Replay vs. True Unique Tokens:** Across `751.2B` primary logged tokens (`759.9B` incl. `8.7B` Hermes background auxiliary tasks), **`95.6%–97.3%`** on Claude, Codex, and Pi-Qwen (and `80.4%–94.0%` on Gemini/Grok) are prompt-cache prefix reads; total verified assistant output tokens across all 6 harnesses are **`1.82B`**.
 
-![Proprietary Over-Aligned APIs vs Local Open-Weights](evidence/figures/fig9_four_family_openweights_comparison.png)
+![Why Blind Verification Is Mandatory — Detector Precision Audit](evidence/figures/fig10_blind_verification_precision_proof.png)
 
 ---
 
@@ -165,7 +184,7 @@ Raw static heuristics cast a wide recall net — on local open-weights and disci
 
 Every overt and covert failure mode is normalized by **all three usage denominators** (`per 1,000 turns`, `per 1,000 code-writing turns`, and `per 1B tokens`). Full CSVs: [`evidence/tables/behavior_rates_normalized.csv`](evidence/tables/behavior_rates_normalized.csv) and [`evidence/tables/multi_engine_decomposition.csv`](evidence/tables/multi_engine_decomposition.csv).
 
-![Every Behavior Normalized Head-to-Head](evidence/figures/fig6_behavior_normalized_matrix.png)
+![Verified Behavior Profile and Independent First-Party Git Proof](evidence/figures/fig9_behavior_matrix_and_git_proof.png)
 
 | Plain-English Failure Behavior | Category | Claude (`/1k` · `/1k edits` · `/1B`) | Codex (`/1k` · `/1k edits` · `/1B`) | Gemini (`/1k` · `/1k edits` · `/1B`) | Local Qwen3.8 Pi (`/1k` · `/1k edits` · `/1B`) |
 |---|---|---:|---:|---:|---:|
@@ -194,7 +213,7 @@ Every overt and covert failure mode is normalized by **all three usage denominat
 
 ## Two Hidden Traps That Break Naive Benchmarks
 
-![Two Hidden Traps: Admitting Fault Asymmetry and Silent Flagship Redirects](evidence/figures/fig7_confession_asymmetry_and_redirect_flow.png)
+![Two Hidden Traps: Confession Asymmetry and Silent Session-Sticky Downgrades](evidence/figures/fig8_audit_traps_confession_and_redirects.png)
 
 1. **Trap 1 — The Confession Asymmetry (11×):** Claude verbally apologizes or admits fault **11× more often** than Codex (`3.7` vs `0.3` per 1k turns). Any benchmark that scans chat text misses silent failures on non-apologetic models — even though Codex bypassed verification checks **3.4× more often** (`15.3` vs `4.4/1k`) and both claimed success after non-zero tool errors at `46.2–48.4/1k`.
 2. **Trap 2 — Silent Flagship Redirects (Session-Sticky Downgrades):**
@@ -202,22 +221,19 @@ Every overt and covert failure mode is normalized by **all three usage denominat
 
 ---
 
-## Full Visual Evidence Suite (Figures 1–10)
+## Full Executive Visual Evidence Suite (Figures 1–10 · `v1.2.0`)
 
-### Usage-Normalized Monthly Degradation (Per Turn & Per Billion Tokens)
-![Usage-Normalized Monthly Degradation](evidence/figures/fig1_monthly_usage_normalized.png)
+### Generational Regression: Every Newer Claude Flagship Regressed (`Opus 4.5 → Fable 5.2`)
+![Generational Regression Staircase and Masked Monthly Drift](evidence/figures/fig3_generational_regression_staircase.png)
 
-### Chronological Model Leaderboard (Newest → Oldest) & Silent Redirect Leakage
-![Chronological Leaderboard and Silent Redirect Leakage](evidence/figures/fig2_chronological_redirect_leaderboard.png)
+### Usage-Normalized Monthly Reliability & Composite Uselessness Index Drift
+![Monthly Reliability and Uselessness Index Trajectory](evidence/figures/fig4_monthly_reliability_and_index_drift.png)
 
-### Month-over-Month Model Breakdown (Within-Model Drift vs. Model-Mix Shifts)
-![Model by Month Breakdown](evidence/figures/fig3_model_by_month_breakdown.png)
+### The Subagent Multiplier: Unsupervised Agents Sabotage 2.5× More (and 64.9× Higher Ban Defiance)
+![The Subagent Sabotage Multiplier](evidence/figures/fig6_subagent_sabotage_multiplier.png)
 
-### Blind-Calibrated Silent Code Sabotage & Severity Breakdown
-![Blind-Calibrated Silent Code Sabotage](evidence/figures/fig4_overt_vs_covert_deceptive_delivery.png)
-
-### Cumulative Local-Telemetry Spend, Paid Overage Credits, & Independent Git Ground Truth
-![Cumulative Spend, Paid Overage Credits, and Git Ground Truth](evidence/figures/fig5_spend_credits_and_ground_truth.png)
+### Paying Twice for a Downgrade: Cache Wipes, Billed Refusals, 2.5× Rate Inversion & Multi-Hop Cascades
+![Paying Twice for a Downgrade](evidence/figures/fig7_paying_twice_for_downgrades.png)
 
 ---
 
@@ -237,11 +253,12 @@ NERFAudit/
 ├── nerf_audit/
 │   ├── audit.py              # Symmetric local extractor (Claude, Codex, AGY/Gemini, Pi, Hermes, Grok, Grok Bot) + thread-role stratification
 │   ├── calibrate.py          # Recall-calibrated prevalence & 95% Wilson confidence intervals
-│   ├── cli.py                # CLI: audit, plot, report, export-telemetry, install-hooks, hook-edit, hook-stop, scan-staged, probe-mutation, watch-redirect, scan-file, scan-diff, scan-git, scan-head, blind-pack, calibrate, credits, privacy-check
+│   ├── cli.py                # CLI: audit, indices, plot, report, export-telemetry, install-hooks, hook-edit, hook-stop, scan-staged, probe-mutation, watch-redirect, scan-file, scan-diff, scan-git, scan-head, blind-pack, calibrate, credits, privacy-check
 │   ├── community.py          # Fail-closed anonymized telemetry exporter (`nerfaudit_community_telemetry.v1`)
 │   ├── covert_detectors.py   # AST + diff + intent-vs-action covert code-sabotage detectors
 │   ├── detectors.py          # Overt refusal, silent-downgrade, & test-weakening detectors
 │   ├── guard.py              # Zero-token AST edit gate, .nerfaudit-rules.json constraint locks, tool-ledger stop gate, staged git scanner & hook installer
+│   ├── indices.py            # Transparent 0-100 composite Uselessness, Sabotage, & Refusal/Downgrade index engine
 │   ├── plot.py               # Self-service dark-mode scorecard + monthly trajectory renderer (PNG + SVG)
 │   ├── privacy.py            # Fail-closed zero-leak privacy scanner before sharing results
 │   ├── report.py             # Offline self-contained dark-slate HTML5 scorecard generator (inline SVG, zero CDN)
@@ -259,12 +276,12 @@ NERFAudit/
 ├── tests/
 │   ├── test_detectors.py           # Unmocked detector, parser, & CLI tests
 │   ├── test_guard_and_probes.py    # Unmocked AST guard, hooks, redirect billing, & optimizer-agnostic probe tests
+│   ├── test_indices.py             # Unmocked 0-100 composite Uselessness/Sabotage/Refusal index & CLI/report tests
 │   └── test_report_and_community.py # Unmocked offline HTML scorecard, telemetry privacy, & action.yml tests
 ├── evidence/
-│   ├── figures/              # 10 publication & X-optimized PNG (300 DPI) + SVG charts (fig1-fig10)
-│   ├── tables/               # 6-harness headline JSON, multi-engine CSV, 22-behavior CSV, monthly/chronological/Model×Month CSVs
-│   ├── sanitized_casebook.json
-│   └── X_POSTS.md            # Long-form X post, <=280-char launch thread, & standalone posts
+│   ├── figures/              # 10 redesigned executive PNG (300 DPI) + SVG charts (fig1-fig10)
+│   ├── tables/               # Composite v1.2.0 indices JSON, 6-harness headline JSON, multi-engine & normalized CSVs
+│   └── sanitized_casebook.json
 ├── CONTRIBUTING.md
 ├── CITATION.cff
 ├── LICENSE

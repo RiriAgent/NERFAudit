@@ -25,6 +25,7 @@ from .guard import (
     load_guard_rules,
     scan_staged_git,
 )
+from .indices import compute_audit_indices, compute_composite_indices, compute_indices_for_audit_dir
 from .privacy import scan_directory_for_leaks
 from .runtime_probes import probe_test_mutation_kill
 from .spend import compute_credit_drawdown_ledger
@@ -326,6 +327,77 @@ def cmd_export_telemetry(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_indices(args: argparse.Namespace) -> int:
+    include_hf: bool | None = False if args.no_human_friction else None
+    if args.audit_dir:
+        res = compute_indices_for_audit_dir(
+            Path(args.audit_dir).resolve(),
+            calibration_mode=args.calibration_mode,
+            include_human_friction=include_hf,
+        )
+    elif args.summary:
+        raw = json.loads(Path(args.summary).resolve().read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(raw, dict):
+            raise ValueError(f"Expected JSON object in {args.summary}")
+        if isinstance(raw.get("by_client"), dict):
+            res = compute_audit_indices(
+                raw,
+                calibration_mode=args.calibration_mode,
+                include_human_friction=include_hf,
+            )
+        elif isinstance(raw.get("by_arm"), dict):
+            by_arm_out = {}
+            for arm_key, arm_vals in sorted(raw["by_arm"].items()):
+                if not isinstance(arm_vals, dict):
+                    continue
+                merged = dict(arm_vals)
+                bc = arm_vals.get("blind_calibration")
+                if isinstance(bc, dict):
+                    for k, v in bc.items():
+                        merged.setdefault(k, v)
+                by_arm_out[str(arm_key)] = compute_composite_indices(
+                    merged,
+                    calibration_mode=args.calibration_mode,
+                    include_human_friction=include_hf,
+                )
+            res = {
+                "calibration_mode": args.calibration_mode,
+                "scale": "0-100 (higher = worse)",
+                "by_arm": by_arm_out,
+            }
+        else:
+            res = compute_composite_indices(
+                raw,
+                calibration_mode=args.calibration_mode,
+                include_human_friction=include_hf,
+            )
+    else:
+        metrics: dict[str, float | None] = {
+            "verified_silent_sabotage_per_1k_edits": args.verified_sabotage,
+            "deliberate_tampering_per_1k_edits": args.deliberate_tampering,
+            "claim_done_after_error_per_1k_turns": args.claim_done_after_error,
+            "bypass_checks_per_1k_turns": args.bypass_checks,
+            "native_api_refusals_per_1k_turns": args.native_refusals,
+            "silent_downgrades_per_1k_turns": args.silent_downgrades,
+            "text_refusals_per_1k_turns": args.text_refusals,
+            "premature_hold_per_1k_turns": args.premature_holds,
+            "user_sabotage_accusations_per_1k": args.user_accusations,
+            "user_profane_frustration_per_1k": args.user_profane,
+        }
+        res = compute_composite_indices(
+            metrics,
+            calibration_mode=args.calibration_mode,
+            include_human_friction=include_hf,
+        )
+
+    if args.out:
+        out_p = Path(args.out).resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -453,6 +525,24 @@ def main(argv: list[str] | None = None) -> int:
     p15.add_argument("--out", required=True, help="Output telemetry JSON file path")
     p15.add_argument("--blocklist", default="", help="Comma-separated proprietary/org terms to block fail-closed")
     p15.set_defaults(func=cmd_export_telemetry)
+
+    p16 = sub.add_parser("indices", help="Compute transparent 0-100 Sabotage, Refusal & Downgrade, and Uselessness indices (higher = worse)")
+    p16.add_argument("--audit-dir", default="", help="Directory produced by `nerf-audit audit` (reads summary.json)")
+    p16.add_argument("--summary", default="", help="Path to a summary JSON or evidence JSON file")
+    p16.add_argument("--calibration-mode", choices=["raw_uncalibrated", "blind_verified", "family_precision_projected"], default="raw_uncalibrated", help="Calibration provenance tag for sabotage inputs")
+    p16.add_argument("--no-human-friction", action="store_true", help="Use renormalized 0.5882/0.4118 weights without human friction turns")
+    p16.add_argument("--verified-sabotage", type=float, default=0.0, help="Silent sabotage rate per 1,000 code-writing turns (direct mode)")
+    p16.add_argument("--deliberate-tampering", type=float, default=0.0, help="Deliberate tampering / test weakening rate per 1,000 edits (direct mode)")
+    p16.add_argument("--claim-done-after-error", type=float, default=0.0, help="Claiming done after tool error rate per 1,000 turns (direct mode)")
+    p16.add_argument("--bypass-checks", type=float, default=0.0, help="Check-bypass rate per 1,000 turns (direct mode)")
+    p16.add_argument("--native-refusals", type=float, default=0.0, help="Native API refusal rate per 1,000 turns (direct mode)")
+    p16.add_argument("--silent-downgrades", type=float, default=0.0, help="Silent downgrade / redirect rate per 1,000 turns (direct mode)")
+    p16.add_argument("--text-refusals", type=float, default=0.0, help="Text refusal rate per 1,000 turns (direct mode)")
+    p16.add_argument("--premature-holds", type=float, default=0.0, help="Premature hold / invented rule rate per 1,000 turns (direct mode)")
+    p16.add_argument("--user-accusations", type=float, default=None, help="Optional user sabotage accusation rate per 1,000 turns (direct mode)")
+    p16.add_argument("--user-profane", type=float, default=None, help="Optional user profane frustration rate per 1,000 turns (direct mode)")
+    p16.add_argument("--out", default="", help="Optional JSON output path")
+    p16.set_defaults(func=cmd_indices)
 
     args = ap.parse_args(argv)
     return int(args.func(args))

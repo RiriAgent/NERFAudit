@@ -1,6 +1,6 @@
-# NERFAudit v1.1.0 — Six-Layer Zero-Token Real-Time Guardrail Specification
+# NERFAudit v1.2.0 — Six-Layer Zero-Token Real-Time Guardrail Specification
 
-NERFAudit v1.1.0 turns our 22 forensic audit detectors into a **real-time, zero-token prevention engine** that catches silent code sabotage, weakened tests, constraint violations, fake "all tests passed" claims, and silent model downgrades *before* broken code ever reaches a commit or pull request.
+NERFAudit v1.2.0 pairs transparent `0–100` composite reliability indices (**Uselessness Index**, **Sabotage Index**, **Refusal & Downgrade Index** via `nerf-audit indices`) with a **real-time, zero-token prevention engine** that catches silent code sabotage, weakened tests, constraint violations, fake "all tests passed" claims, and silent model downgrades *before* broken code ever reaches a commit or pull request.
 
 ---
 
