@@ -1,11 +1,14 @@
-name: Deploy nerfaudit.com (GitHub Pages)
+name: Crawl Forks & Deploy nerfaudit.com (GitHub Pages)
 
 on:
+  schedule:
+    - cron: "0 */6 * * *"
   push:
     branches: [main]
     paths:
       - "site/**"
       - "community_submissions/**"
+      - "benchmarks/**"
       - "nerf_audit/**"
       - ".github/workflows/deploy-site.yml"
   workflow_dispatch:
@@ -20,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  crawl-verify-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -41,11 +44,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install NERFAudit & rebuild site/data/observatory.json
+      - name: Install NERFAudit & verify live sandbox baseline receipts
         run: |
           pip install -e .
-          nerf-audit build-observatory --submissions community_submissions --out site/data/observatory.json
-          nerf-audit privacy-check --dir site
+          python3 benchmarks/verify_baseline_receipts.py
+
+      - name: Crawl opted-in GitHub forks (zero-hosting federated verification)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          nerf-audit crawl-forks \
+            --upstream "${GITHUB_REPOSITORY}" \
+            --base-branch main \
+            --local-submissions community_submissions \
+            --out site/data/observatory.json \
+            --max-forks 500
+
+      - name: Fail-closed privacy scan on site/ before deploy
+        run: nerf-audit privacy-check --dir site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -26,6 +26,7 @@ from .guard import (
     load_guard_rules,
     scan_staged_git,
 )
+from .fork_crawler import crawl_github_forks
 from .indices import compute_audit_indices, compute_composite_indices, compute_indices_for_audit_dir
 from .observatory import (
     VALID_AFFILIATIONS,
@@ -508,9 +509,27 @@ def cmd_submit_prep(args: argparse.Namespace) -> int:
         include_scrubbed_traces=bool(args.include_scrubbed_traces),
         max_traces=args.max_traces,
         render_charts=not bool(args.no_charts),
+        observatory_opt_in=bool(args.opt_in_observatory),
         submission_slug=args.slug or "",
     )
     print(json.dumps(res, indent=2))
+    return 0
+
+
+def cmd_crawl_forks(args: argparse.Namespace) -> int:
+    res = crawl_github_forks(
+        upstream=args.upstream,
+        base_branch=args.base_branch,
+        local_submissions_dir=Path(args.local_submissions).resolve() if args.local_submissions else None,
+        out_path=Path(args.out).resolve() if args.out else None,
+        max_forks=args.max_forks,
+    )
+    print(json.dumps({
+        "schema": res["schema"],
+        "out": str(Path(args.out).resolve()) if args.out else None,
+        "fork_crawl": res["fork_crawl"],
+        "summary": res["summary"],
+    }, indent=2))
     return 0
 
 
@@ -768,8 +787,20 @@ def main(argv: list[str] | None = None) -> int:
     p19.add_argument("--include-scrubbed-traces", action="store_true", help="Opt in to attach fail-closed scrubbed sample traces (upgrades to Tier 2)")
     p19.add_argument("--max-traces", type=int, default=10, help="Maximum scrubbed sample traces to attach when --include-scrubbed-traces is set")
     p19.add_argument("--no-charts", action="store_true", help="Skip rendering PNG/SVG/HTML charts inside the submission bundle")
+    p19.add_argument("--opt-in-observatory", action="store_true", help="Explicitly opt in for nerfaudit.com federated fork crawler indexing")
     p19.add_argument("--slug", default="", help="Optional custom submission folder slug")
     p19.set_defaults(func=cmd_submit_prep)
+
+    p23 = sub.add_parser(
+        "crawl-forks",
+        help="Zero-hosting federated GitHub fork crawler verifying opted-in forks via GitHub compare API & building observatory.json",
+    )
+    p23.add_argument("--upstream", default="nanogenomic/NERFAudit", help="Upstream GitHub owner/repo")
+    p23.add_argument("--base-branch", default="main", help="Upstream base branch to compare forks against")
+    p23.add_argument("--local-submissions", default="community_submissions", help="Optional local baseline submissions dir")
+    p23.add_argument("--out", default="site/data/observatory.json", help="Output aggregate observatory JSON path")
+    p23.add_argument("--max-forks", type=int, default=500, help="Maximum public forks to inspect per crawl")
+    p23.set_defaults(func=cmd_crawl_forks)
 
     p20 = sub.add_parser(
         "verify-submission",

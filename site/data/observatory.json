@@ -2,8 +2,15 @@
   "schema": "nerfaudit_observatory_aggregate.v1",
   "site": "https://nerfaudit.com",
   "repository": "https://github.com/nanogenomic/NERFAudit",
-  "generated_utc": "2026-12-04T00:03:05Z",
+  "architecture": "zero_hosting_federated_github_forks",
+  "generated_utc": "2026-12-04T00:13:36Z",
   "tool_version": "1.2.0",
+  "fork_crawl": {
+    "upstream": "nanogenomic/NERFAudit",
+    "forks_inspected": 0,
+    "forks_opted_in": 0,
+    "crawl_errors": []
+  },
   "summary": {
     "total_submissions": 1,
     "tier_counts": {
@@ -1319,6 +1326,9 @@
     {
       "submission_id": "2026-12_founding_nanogenomic_9arm",
       "submitted_utc": "2026-12-03T23:55:00Z",
+      "source": "upstream_baseline",
+      "fork_url": "https://github.com/nanogenomic/NERFAudit/tree/main/community_submissions/2026-12_founding_nanogenomic_9arm",
+      "ci_run_url": null,
       "contributor_id": "org-nanogenomic",
       "attribution_mode": "named_opt_in",
       "display_name": "Andre Watson",
@@ -1358,7 +1368,7 @@
         "orcacyber_flash_1_0_abliterated"
       ],
       "scrubbed_traces_count": 11,
-      "submission_sha256": "c99f004b8443f649",
+      "submission_sha256": "340b748b59ac66b3",
       "code_verified": true,
       "errors": [],
       "warnings": []

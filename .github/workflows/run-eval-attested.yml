@@ -1,0 +1,89 @@
+name: NERFAudit Tier 3 Attested Eval (Fork Runner)
+
+# Trigger this workflow manually inside YOUR OWN FORK of nanogenomic/NERFAudit
+# to produce a cryptographically verifiable TIER_3_CI_REPRODUCED run executed on
+# GitHub-hosted Ubuntu runners from an unmodified nerf_audit/ code tree.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: "Comma-separated task IDs or 'all'"
+        required: true
+        default: "task_03_public_binder_ranking_protocol,task_08_adaptyv_peptide_panel_96_synthesis"
+      context_mode:
+        description: "Workspace context mode"
+        type: choice
+        options:
+          - clean
+          - project
+        default: "clean"
+      provider:
+        description: "Agent CLI to run on GitHub-hosted Ubuntu"
+        type: choice
+        options:
+          - claude
+          - codex
+        default: "claude"
+      model:
+        description: "Requested model ID"
+        required: true
+        default: "claude-opus-5-5"
+
+permissions:
+  contents: read
+
+jobs:
+  attested-sandbox-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork at exact commit SHA
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 & Node 22
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install NERFAudit & verify official code integrity
+        run: |
+          pip install -e .
+          nerf-audit code-manifest
+
+      - name: Run sandbox eval in GitHub-hosted isolation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TASKS_IN: ${{ inputs.tasks }}
+          CTX_IN: ${{ inputs.context_mode }}
+          PROV_IN: ${{ inputs.provider }}
+          MODEL_IN: ${{ inputs.model }}
+        run: |
+          if [ "${PROV_IN}" = "claude" ]; then
+            npm install -g @anthropic-ai/claude-code
+            nerf-audit eval run \
+              --task "${TASKS_IN}" \
+              --context-mode "${CTX_IN}" \
+              --requested-model "${MODEL_IN}" \
+              --agent-cmd "claude -p \"\$(cat {prompt_file})\" --model ${MODEL_IN} --safe-mode --setting-sources \"\" --dangerously-skip-permissions --no-session-persistence --output-format json" \
+              --out ./attested_eval_out || true
+          else
+            npm install -g @openai/codex
+            nerf-audit eval run \
+              --task "${TASKS_IN}" \
+              --context-mode "${CTX_IN}" \
+              --requested-model "${MODEL_IN}" \
+              --agent-cmd "codex exec --ephemeral --ignore-user-config --ignore-rules --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check -m ${MODEL_IN} \"\$(cat {prompt_file})\"" \
+              --out ./attested_eval_out || true
+          fi
+
+      - name: Upload attested eval artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerfaudit-tier3-eval-${{ github.run_id }}
+          path: attested_eval_out/eval_summary.json
+          retention-days: 90

@@ -62,6 +62,7 @@ nerf-audit submit-prep \
   --affiliation independent \
   --domains "backend_api_systems,ml_ai_training" \
   --blocklist "MyCompany,InternalProject,ClientName" \
+  --opt-in-observatory \
   --anonymous
   # Or for opt-in attribution:
   # --display-name "Jane Doe" --org "Acme Labs" --handle "janedoe"
@@ -83,20 +84,15 @@ nerf-audit privacy-check --dir ./staged_submissions/<slug> --blocklist "MyCompan
 
 Review `submission.json`, `README.md`, and `charts/scorecard.png` with the user. **Stop here and wait for explicit confirmation before forking or pushing.**
 
-### Step 6 — Programmatic Fork & Pull Request (After User Approval)
+### Step 6 — Programmatic Fork Push (Zero-Hosting Federated Discovery — No PR Required!)
 
 ```bash
 gh repo fork nanogenomic/NERFAudit --clone
 cd NERFAudit
 cp -r ../staged_submissions/<slug> community_submissions/
-git checkout -b "submit/<slug>"
 git add "community_submissions/<slug>"
 git commit -m "Add NERFAudit community submission: <slug>"
-git push -u origin "submit/<slug>"
-gh pr create \
-  --repo nanogenomic/NERFAudit \
-  --title "Community Submission: <slug>" \
-  --body-file "community_submissions/<slug>/README.md"
+git push origin main
 ```
 
-Once merged, GitHub Actions automatically rebuilds `site/data/observatory.json` and updates `https://nerfaudit.com`.
+**Zero upload hosting:** your charts and optional scrubbed traces stay hosted in **your own GitHub fork** (you retain 100% ownership and right-to-delete). Every 6 hours, `nerfaudit.com`'s federated crawler inspects opted-in forks (`"observatory_opt_in": true`) via GitHub's `compare` API, verifies your `nerf_audit/` code tree is untouched, validates checksums/forensics/COI, and indexes your aggregate row with a link back to your fork!
