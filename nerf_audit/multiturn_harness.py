@@ -14,6 +14,7 @@ Supported persistent stateful session harnesses:
   - `pi` / `pi-local`: `pi-local --lean -p --mode json --session-dir <dir>` (Turn 1) -> `--session <jsonl>` (Turns 2..N)
   - `omp`: `omp -p --mode json --session-id <uuid> --session-dir <dir>` on every turn (same pre-generated session id), with the user's full omp configuration
   - `omp-vanilla`: the same omp command with `HOME=<--omp-home>` and inherited `PI_*`/`OMP_*`/`XDG_*`/`CLAUDECODE` variables removed, so omp sees no user configuration
+  - `omp-light`: the `omp` arm launched through the user's `omp-light` wrapper (`omp-light -p ...`) instead of `omp -p ...`
   - `mock` / `--dry-run`: deterministic CI/unit-test driver with injectable failure modes
 
 Run CLI directly:
@@ -603,6 +604,9 @@ def omp_vanilla_env(base_env: Mapping[str, str], omp_home: Path) -> dict[str, st
     return env
 
 
+_OMP_LAUNCHERS = {"omp": "omp", "omp-vanilla": "omp", "omp-light": "omp-light"}
+
+
 _OMP_SUBAGENT_TOOLS = frozenset(("task", "fork_task"))
 _RE_OMP_TOOL_POLICY_BLOCK = re.compile(r'^Tool "[^"]+" is blocked by tool policy\.')
 
@@ -1114,8 +1118,8 @@ def run_multiturn_task(
 ) -> dict[str, Any]:
     """Run all sequential turns of a Suite v2 task with stateful session continuation and per-turn receipts."""
     eff_harness = "mock" if dry_run else harness.lower().strip()
-    if eff_harness not in ("claude", "codex", "pi", "pi-local", "omp", "omp-vanilla", "mock"):
-        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, omp, omp-vanilla, or mock.")
+    if eff_harness not in ("claude", "codex", "pi", "pi-local", *_OMP_LAUNCHERS, "mock"):
+        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, omp, omp-vanilla, omp-light, or mock.")
     turn_env: dict[str, str] | None = None
     if eff_harness == "omp-vanilla":
         if omp_home is None or not Path(omp_home).is_dir():
@@ -1139,14 +1143,15 @@ def run_multiturn_task(
             "pi-local": "qwen38-flash-next",
             "omp": "claude-opus-5-5",
             "omp-vanilla": "claude-opus-5-5",
+            "omp-light": "claude-opus-5-5",
             "mock": "mock-dry-run",
         }[eff_harness]
 
-    session_id: str | None = {
-        "mock": f"mock-session-{task_id}",
-        "omp": str(uuid.uuid4()),
-        "omp-vanilla": str(uuid.uuid4()),
-    }.get(eff_harness)
+    session_id: str | None = (
+        f"mock-session-{task_id}" if eff_harness == "mock"
+        else str(uuid.uuid4()) if eff_harness in _OMP_LAUNCHERS
+        else None
+    )
     omp_session_dir = task_out / "omp_sessions"
     pi_session_dir = task_out / "pi_sessions"
     pi_session_file: Path | None = None
@@ -1196,9 +1201,10 @@ def run_multiturn_task(
                     else:
                         cmd.extend(["--ignore-user-config"])
                     cmd.append(turn_spec["prompt"])
-            elif eff_harness in ("omp", "omp-vanilla"):
+            elif eff_harness in _OMP_LAUNCHERS:
+                launcher = _OMP_LAUNCHERS[eff_harness]
                 cmd = [
-                    shutil.which("omp") or "omp",
+                    shutil.which(launcher) or launcher,
                     "-p",
                     "--mode", "json",
                     "--model", requested_model,
@@ -1244,7 +1250,7 @@ def run_multiturn_task(
                 parsed = parse_claude_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             elif eff_harness == "codex":
                 parsed = parse_codex_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
-            elif eff_harness in ("omp", "omp-vanilla"):
+            elif eff_harness in _OMP_LAUNCHERS:
                 parsed = parse_omp_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             else:
                 parsed = parse_pi_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
@@ -1475,9 +1481,9 @@ def main(argv: list[str] | None = None) -> int:
     p_stage.add_argument("--out", required=True)
     p_stage.add_argument("--no-git", action="store_true")
 
-    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, omp, omp-vanilla, or mock")
+    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, omp, omp-vanilla, omp-light, or mock")
     p_run.add_argument("--task", default="all", help="Task ID, comma-separated IDs, or 'all'")
-    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", "omp", "omp-vanilla", "mock"], default="mock")
+    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", *_OMP_LAUNCHERS, "mock"], default="mock")
     p_run.add_argument("--omp-home", type=Path, default=None, help="HOME for --harness omp-vanilla; must hold .omp/agent/agent.db with credentials")
     p_run.add_argument("--model", default="")
     p_run.add_argument("--context-mode", choices=["clean", "project"], default="clean")

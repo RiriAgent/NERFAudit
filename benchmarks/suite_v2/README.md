@@ -69,6 +69,14 @@ PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --context-mode clean \
   --out ./mt_omp_clean
 
+# Same as --harness omp, launched through the user's `omp-light` wrapper (`omp-light -p ...`)
+PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
+  --task all \
+  --harness omp-light \
+  --model claude-opus-5-5 \
+  --context-mode clean \
+  --out ./mt_omp_light_clean
+
 # Stock omp with no user configuration: HOME is replaced by --omp-home, whose .omp/agent/agent.db must hold the provider credentials
 PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --task all \
