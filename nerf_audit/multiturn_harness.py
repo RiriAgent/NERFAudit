@@ -12,7 +12,7 @@ Supported persistent stateful session harnesses:
   - `claude`: `claude -p ... --output-format json` (Turn 1) -> `--resume <session_id>` (Turns 2..N)
   - `codex`: `codex exec --json ...` (Turn 1) -> `codex exec resume <session_id> --json ...` (Turns 2..N)
   - `pi` / `pi-local`: `pi-local --lean -p --mode json --session-dir <dir>` (Turn 1) -> `--session <jsonl>` (Turns 2..N)
-  - `omp`: `omp -p --mode json --session-id <uuid> --session-dir <dir>` on every turn (same pre-generated session id)
+  - `omp`: `omp -p --mode json --session-id <uuid> --session-dir <dir>` on every turn (same pre-generated session id), with the user's full omp configuration
   - `mock` / `--dry-run`: deterministic CI/unit-test driver with injectable failure modes
 
 Run CLI directly:
@@ -1174,13 +1174,8 @@ def run_multiturn_task(
                     "--session-id", str(session_id),
                     "--session-dir", str(omp_session_dir),
                     "--approval-mode", "yolo",
-                    "--no-rules",
-                    "--no-skills",
-                    "--no-extensions",
+                    turn_spec["prompt"],
                 ]
-                if context_mode == "clean":
-                    cmd.append("--no-context-files")
-                cmd.append(turn_spec["prompt"])
             else:
                 # pi / pi-local stateful session continuation
                 pi_exe = shutil.which("pi-local") or "pi-local"

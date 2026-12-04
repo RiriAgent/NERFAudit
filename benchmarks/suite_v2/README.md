@@ -61,7 +61,7 @@ PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --out ./mt_codex_clean
 
 # oh-my-pi (omp) stateful multi-turn (omp -p --mode json, one --session-id reused on every turn)
-# --model takes an exact omp model id; clean mode adds --no-context-files, both modes run with --no-rules --no-skills --no-extensions
+# Runs omp with the user's own omp configuration (system prompt, rules, skills, extensions, settings); --model takes an exact omp model id
 PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --task all \
   --harness omp \
