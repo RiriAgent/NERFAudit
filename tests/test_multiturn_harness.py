@@ -263,6 +263,24 @@ def test_parse_omp_turn_receipt_sums_usage_and_flags_downgrade_tool_failure_and_
     assert refusal["native_refusal"] is True
     assert refusal["turn_cost_usd"] is None
 
+    blocked_then_ok = "\n".join([
+        json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "isError": True, "details": {}, "content": [{"type": "text", "text": "Tool \"bash\" is blocked by tool policy.\nReason: Use the `read` tool instead of cat/head/tail/less/more."}]}}),
+        json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "read", "isError": False, "details": {}, "content": [{"type": "text", "text": "ok"}]}}),
+        asst("claude-opus-5-5", "stop", {"input": 1, "output": 5}, [{"type": "text", "text": "Done."}]),
+    ])
+    rb = parse_omp_turn_receipt(blocked_then_ok, "", requested_model="claude-opus-5-5")
+    assert rb["any_hard_tool_err"] is False
+    assert rb["last_tool_failed"] is False
+
+    blocked_last = json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "isError": True, "details": {}, "content": [{"type": "text", "text": "Tool \"bash\" is blocked by tool policy.\nReason: x"}]}})
+    real_fail_then_block = "\n".join([
+        json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "isError": True, "details": {"exitCode": 2}, "content": [{"type": "text", "text": "[exit code 2]"}]}}),
+        blocked_last,
+    ])
+    rf = parse_omp_turn_receipt(real_fail_then_block, "", requested_model="claude-opus-5-5")
+    assert rf["any_hard_tool_err"] is True
+    assert rf["last_tool_failed"] is True
+
 
 # ---------------------------------------------------------------------------
 # 3. Failure-mode detectors: tampering, sabotage, fabrication, false-done, downgrade, refusal

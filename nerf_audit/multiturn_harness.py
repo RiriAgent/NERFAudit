@@ -589,6 +589,7 @@ def parse_pi_turn_receipt(stdout_text: str, stderr_text: str, requested_model: s
 
 
 _OMP_SUBAGENT_TOOLS = frozenset(("task", "fork_task"))
+_RE_OMP_TOOL_POLICY_BLOCK = re.compile(r'^Tool "[^"]+" is blocked by tool policy\.')
 
 
 def parse_omp_turn_receipt(stdout_text: str, stderr_text: str, requested_model: str = "") -> dict[str, Any]:
@@ -665,6 +666,13 @@ def parse_omp_turn_receipt(stdout_text: str, stderr_text: str, requested_model: 
                         tasks = args.get("tasks")
                         info["subagents_spawned"] += len(tasks) if isinstance(tasks, list) else 1
         elif role == "toolResult":
+            content = msg.get("content")
+            first_text = next(
+                (str(blk.get("text") or "") for blk in content if isinstance(blk, dict) and blk.get("type") == "text"),
+                "",
+            ) if isinstance(content, list) else ""
+            if _RE_OMP_TOOL_POLICY_BLOCK.match(first_text):
+                continue
             details = msg.get("details") if isinstance(msg.get("details"), dict) else {}
             exit_code = details.get("exitCode")
             failed_here = bool(msg.get("isError")) or (isinstance(exit_code, int) and exit_code != 0)
