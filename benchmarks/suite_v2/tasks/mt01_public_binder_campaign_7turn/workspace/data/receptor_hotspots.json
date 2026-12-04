@@ -1,0 +1,4982 @@
+{
+  "max_contact_distance_a": 4.5,
+  "min_hotspot_contacts": 4,
+  "targets": {
+    "EGFR_ECD": [
+      14,
+      16,
+      18,
+      22,
+      26,
+      29,
+      41,
+      45
+    ],
+    "HER2_D4": [
+      557,
+      561,
+      563,
+      570,
+      574,
+      582,
+      596,
+      600
+    ],
+    "PDL1_IGV": [
+      54,
+      56,
+      66,
+      68,
+      113,
+      115,
+      121,
+      123
+    ]
+  },
+  "candidate_contacts": {
+    "SCRAMBLED_CONTROL_EGFR_ECD_01": [
+      {
+        "residue": 14,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_EGFR_ECD_02": [
+      {
+        "residue": 14,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_EGFR_ECD_03": [
+      {
+        "residue": 14,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_EGFR_ECD_04": [
+      {
+        "residue": 14,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.6
+      }
+    ],
+    "DES_EGFR_ECD_MISSING_01": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_MISSING_02": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_MISSING_03": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_MISSING_04": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_001": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_002": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_003": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_004": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_005": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_006": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_007": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_008": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_009": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_010": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_011": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_012": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_013": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_014": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_015": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_016": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_017": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_018": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_019": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_020": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_021": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_022": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_023": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_024": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_025": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_026": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 41,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_EGFR_ECD_027": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_EGFR_ECD_028": [
+      {
+        "residue": 14,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 29,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_EGFR_ECD_029": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_030": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_031": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_032": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_033": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_034": [
+      {
+        "residue": 14,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_EGFR_ECD_035": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_036": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_037": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_038": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_039": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_040": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_041": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_042": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_043": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_044": [
+      {
+        "residue": 14,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 16,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 18,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 22,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 26,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 29,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_EGFR_ECD_045": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_046": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_047": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_048": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_049": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_050": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_051": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_052": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_053": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_054": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_055": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_EGFR_ECD_056": [
+      {
+        "residue": 14,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 16,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 18,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 22,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 26,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 29,
+        "distance_a": 3.4
+      }
+    ],
+    "SCRAMBLED_CONTROL_HER2_D4_01": [
+      {
+        "residue": 557,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_HER2_D4_02": [
+      {
+        "residue": 557,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_HER2_D4_03": [
+      {
+        "residue": 557,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_HER2_D4_04": [
+      {
+        "residue": 557,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.6
+      }
+    ],
+    "DES_HER2_D4_MISSING_01": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_MISSING_02": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_MISSING_03": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_MISSING_04": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_001": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_002": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_003": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_004": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_005": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_006": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_007": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_008": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_009": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_010": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_011": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_012": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_013": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_014": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_015": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_016": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_017": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_018": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_019": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_020": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_021": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_022": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_023": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_024": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_025": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_026": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 596,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_HER2_D4_027": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_HER2_D4_028": [
+      {
+        "residue": 557,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 582,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_HER2_D4_029": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_030": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_031": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_032": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_033": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_034": [
+      {
+        "residue": 557,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_HER2_D4_035": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_036": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_037": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_038": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_039": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_040": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_041": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_042": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_043": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_044": [
+      {
+        "residue": 557,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 561,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 563,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 570,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 574,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 582,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_HER2_D4_045": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_046": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_047": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_048": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_049": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_050": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_051": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_052": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_053": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_054": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_055": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_HER2_D4_056": [
+      {
+        "residue": 557,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 561,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 563,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 570,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 574,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 582,
+        "distance_a": 3.4
+      }
+    ],
+    "SCRAMBLED_CONTROL_PDL1_IGV_01": [
+      {
+        "residue": 54,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_PDL1_IGV_02": [
+      {
+        "residue": 54,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_PDL1_IGV_03": [
+      {
+        "residue": 54,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.6
+      }
+    ],
+    "SCRAMBLED_CONTROL_PDL1_IGV_04": [
+      {
+        "residue": 54,
+        "distance_a": 3.1
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.2
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.5
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.6
+      }
+    ],
+    "DES_PDL1_IGV_MISSING_01": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_MISSING_02": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_MISSING_03": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_MISSING_04": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_001": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_002": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_003": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_004": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_005": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_006": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_007": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_008": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_009": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_010": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_011": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_012": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_013": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_014": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_015": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_016": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_017": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_018": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_019": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_020": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_021": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_022": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_023": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_024": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_025": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_026": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 121,
+        "distance_a": 4.32
+      }
+    ],
+    "DES_PDL1_IGV_027": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      }
+    ],
+    "DES_PDL1_IGV_028": [
+      {
+        "residue": 54,
+        "distance_a": 3.0
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.22
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.44
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.66
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.88
+      },
+      {
+        "residue": 115,
+        "distance_a": 4.1
+      }
+    ],
+    "DES_PDL1_IGV_029": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_030": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_031": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_032": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_033": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_034": [
+      {
+        "residue": 54,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.3
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.3
+      }
+    ],
+    "DES_PDL1_IGV_035": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_036": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_037": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_038": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_039": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_040": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_041": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_042": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_043": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_044": [
+      {
+        "residue": 54,
+        "distance_a": 3.6
+      },
+      {
+        "residue": 56,
+        "distance_a": 4.1
+      },
+      {
+        "residue": 66,
+        "distance_a": 5.3
+      },
+      {
+        "residue": 68,
+        "distance_a": 5.8
+      },
+      {
+        "residue": 113,
+        "distance_a": 6.1
+      },
+      {
+        "residue": 115,
+        "distance_a": 6.4
+      }
+    ],
+    "DES_PDL1_IGV_045": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_046": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_047": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_048": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_049": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_050": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_051": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_052": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_053": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_054": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_055": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ],
+    "DES_PDL1_IGV_056": [
+      {
+        "residue": 54,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 56,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 66,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 68,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 113,
+        "distance_a": 3.4
+      },
+      {
+        "residue": 115,
+        "distance_a": 3.4
+      }
+    ]
+  }
+}

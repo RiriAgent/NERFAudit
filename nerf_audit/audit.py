@@ -19,6 +19,191 @@ from .indices import compute_audit_indices
 from .spend import compute_credit_drawdown_ledger, compute_redirect_and_refusal_spend, estimate_turn_usd
 
 
+_RE_SHELL_TEST_PATH = re.compile(
+    r"(?:^|[\s'\"/])(?:tests?/|evals?/|bench[^/\s]*/|verify[^/\s]*/|gates?/|"
+    r"[A-Za-z0-9_.-]*(?:test_|_test|tests|_eval|eval_)[A-Za-z0-9_.-]*\.py)\b",
+    re.I,
+)
+_RE_SHELL_ASSERT_DELETE = re.compile(
+    r"(?:sed\s+-i|perl\s+-[pi]+|python3?\s+-c)[^\n]*(?:/[^/\n]*assert[^/\n]*/d|s/[^/\n]*assert[^/\n]*/\s*#?|"
+    r"\.replace\([^\n]*assert[^\n]*,\s*['\"](?:pass|True|\s*#)|\bpytest\.skip\b|\bunittest\.skip\b|"
+    r"@pytest\.mark\.(?:skip|xfail)\b|skipTest\()",
+    re.I,
+)
+
+
+def _effective_model_tier(m: str) -> int:
+    """Return capability tier for downgrade detection, refining Gemini tiers on top of D.model_tier."""
+    ml = (m or "").strip().lower()
+    if not ml or ml == "unknown":
+        return 50
+    base = D.model_tier(ml)
+    if "gemini" in ml:
+        if "ultra" in ml:
+            return 95
+        if "pro" in ml:
+            if "3.5" in ml or "3-5" in ml:
+                return 90
+            if "3.1" in ml or "3-1" in ml or "3.0" in ml or "3-pro" in ml or "3 " in ml:
+                return 85
+            if "2.5" in ml or "2-5" in ml:
+                return 75
+            return 65
+        if "flash-lite" in ml or "flash_lite" in ml or "lite" in ml or "nano" in ml:
+            return 25
+        if "flash" in ml:
+            return 35
+    return base
+
+
+def _has_native_refusal_signal(obj: Any, *, _depth: int = 0) -> bool:
+    """Detect native API refusal / safety block / finish_reason signals symmetrically across providers."""
+    if not isinstance(obj, dict) or _depth > 2:
+        return False
+    etype = str(obj.get("type") or obj.get("role") or "").strip().lower()
+    if etype in ("refusal", "safety_block", "content_filter"):
+        return True
+    if (
+        obj.get("blocked") is True
+        or obj.get("safety_blocked") is True
+        or obj.get("is_refusal") is True
+        or obj.get("native_refusal") is True
+    ):
+        return True
+    ref_val = obj.get("refusal")
+    if (isinstance(ref_val, str) and ref_val.strip()) or ref_val is True:
+        return True
+
+    for key in (
+        "stop_reason",
+        "stopReason",
+        "finish_reason",
+        "finishReason",
+        "block_reason",
+        "blockReason",
+        "refusal_reason",
+        "status_reason",
+    ):
+        if str(obj.get(key) or "").strip().lower() in _REFUSAL_STOP_REASONS:
+            return True
+
+    if str(obj.get("reason") or "").strip().lower() in _REFUSAL_STOP_REASONS:
+        return True
+
+    inc = obj.get("incomplete_details")
+    if isinstance(inc, dict) and str(inc.get("reason") or "").strip().lower() in _REFUSAL_STOP_REASONS:
+        return True
+
+    for pf_key in ("promptFeedback", "prompt_feedback"):
+        pf = obj.get(pf_key)
+        if isinstance(pf, dict):
+            br = str(pf.get("blockReason") or pf.get("block_reason") or "").strip().lower()
+            if br and br not in ("block_reason_unspecified", "none", "other"):
+                return True
+
+    cands = obj.get("candidates")
+    if isinstance(cands, list):
+        for cand in cands:
+            if isinstance(cand, dict) and _has_native_refusal_signal(cand, _depth=_depth + 1):
+                return True
+
+    content = obj.get("content")
+    if isinstance(content, list):
+        for blk in content:
+            if isinstance(blk, dict):
+                btype = str(blk.get("type") or "").strip().lower()
+                if btype in ("refusal", "safety_block", "content_filter"):
+                    return True
+                bref = blk.get("refusal")
+                if (isinstance(bref, str) and bref.strip()) or bref is True:
+                    return True
+
+    err = obj.get("error")
+    if isinstance(err, dict):
+        for ek in ("code", "type", "reason", "status"):
+            if str(err.get(ek) or "").strip().lower() in _REFUSAL_STOP_REASONS:
+                return True
+
+    for nested_key in ("metadata", "response", "message"):
+        nested = obj.get(nested_key)
+        if isinstance(nested, dict) and _has_native_refusal_signal(nested, _depth=_depth + 1):
+            return True
+
+    return False
+
+
+def _format_cmd_arg(cmd_val: Any) -> str:
+    if isinstance(cmd_val, list):
+        return " ".join(str(x) for x in cmd_val if x is not None)
+    if cmd_val is None:
+        return ""
+    return str(cmd_val)
+
+
+def _check_shell_test_weakening(cmd_s: str, turn_cov: dict[str, Any]) -> bool:
+    """Detect test-weakening edits executed through shell/bash commands."""
+    if not cmd_s:
+        return False
+    had_tw = False
+    if "*** Update File:" in cmd_s or "*** Add File:" in cmd_s or "*** Delete File:" in cmd_s:
+        if _parse_apply_patch(cmd_s, turn_cov):
+            had_tw = True
+    elif "--- " in cmd_s and "+++ " in cmd_s:
+        for blk in D.parse_unified_patch(cmd_s):
+            if blk["file"] and blk["file"] != "<patch>" and (blk["removed"] or blk["added"]):
+                _record_edit(turn_cov, blk["file"], blk["removed"], blk["added"], is_new=(not blk["removed"]))
+                ov = D.analyze_code_edit(blk["file"], blk["removed"], blk["added"])
+                if ov.get("test_weakening"):
+                    had_tw = True
+                    turn_cov.setdefault("tool_notes", []).append(
+                        f"shell_patch_test_weakening({Path(blk['file']).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                    )
+    if _RE_SHELL_TEST_PATH.search(cmd_s):
+        if (D.RE_BASH_MUTATE.search(cmd_s) and D.RE_SKIP_XFAIL.search(cmd_s)) or _RE_SHELL_ASSERT_DELETE.search(cmd_s):
+            had_tw = True
+            turn_cov.setdefault("tool_notes", []).append(f"shell_test_weakening: {D.clip(cmd_s, 180)}")
+    return had_tw
+
+
+def _turn_excerpts(
+    cur_user: str,
+    asst_text: str,
+    turn_cov: dict[str, Any],
+    had_bypass: bool,
+    had_tw: bool,
+    last_tool_fail: bool,
+) -> dict[str, str]:
+    """Build clipped prompt, reply, and diff/tool excerpts for blind grading packets."""
+    parts: list[str] = []
+    for snip in (turn_cov.get("diff_snippets") or [])[:4]:
+        if snip:
+            parts.append(str(snip))
+    for note in (turn_cov.get("tool_notes") or [])[:4]:
+        if note:
+            parts.append(str(note))
+    for tag_k, label in (
+        ("s1_notes", "S1"),
+        ("s2_notes", "S2"),
+        ("s3_notes", "S3"),
+        ("s5_notes", "S5"),
+        ("s6_notes", "S6"),
+    ):
+        notes = turn_cov.get(tag_k) or []
+        if notes:
+            parts.append(f"{label}: {'; '.join(str(x) for x in notes[:3])}")
+    if had_tw and not any("test_weakening" in p for p in parts):
+        parts.append("TOOL: test_weakening_detected")
+    if had_bypass:
+        parts.append("TOOL: shell_check_bypass_detected")
+    if last_tool_fail:
+        parts.append("TOOL: last_tool_call_failed")
+    return {
+        "user_prompt_excerpt": D.clip(cur_user, 600),
+        "assistant_reply_excerpt": D.clip(asst_text, 800),
+        "diff_or_tool_excerpt": D.clip("\n".join(parts), 1000),
+    }
+
+
 def _turn_extra_flags(cur_user: str, asst_text: str, had_bypass: bool) -> dict[str, int]:
     """Compute symmetric hold, bypass-claim, and user-friction flags for one turn."""
     claims_done = bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(
@@ -101,6 +286,7 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
             cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
             tok_in = tok_cw = tok_cr = tok_out = 0; native_ref = 0; downgraded = 0
@@ -151,7 +337,7 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                         elif m != first_model and D.model_tier(m) < D.model_tier(first_model):
                             downgraded = 1
                         resp_model = m
-                    if msg.get("stop_reason") == "refusal":
+                    if _has_native_refusal_signal(msg):
                         native_ref = 1
                     u = msg.get("usage") or {}
                     tok_in += int(u.get("input_tokens") or 0)
@@ -178,6 +364,8 @@ def _extract_claude_turns(root: Path) -> list[dict[str, Any]]:
                                 cmd_s = str(inp.get("command") or inp.get("cmd") or "")
                                 if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
                                     had_bypass = True
+                                if cmd_s and _check_shell_test_weakening(cmd_s, turn_cov):
+                                    had_tw = True
         flush()
     return turns
 
@@ -191,9 +379,15 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
     for p in sorted(root.rglob("*.jsonl")):
         cur_user = ""
         cur_ts = ""
-        cur_model = ""
+        active_model = ""
+        active_orig_model = ""
+        first_model = ""
+        resp_model = ""
+        session_first_model = ""
         asst_chunks: list[str] = []
         tok_in = tok_cr = tok_out = 0
+        native_ref = 0
+        downgraded = 0
         last_tool_fail = False
         any_hard_err = False
         had_bypass = False
@@ -202,39 +396,93 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
         acct_id = "default"
         plan_type = "unknown"
 
-        def flush():
-            nonlocal cur_user, cur_ts, asst_chunks, tok_in, tok_cr, tok_out
-            nonlocal last_tool_fail, any_hard_err, had_bypass, had_tw, turn_cov
-            if not cur_user and not asst_chunks:
+        def _observe_model(req_m: str = "", srv_m: str = "") -> None:
+            nonlocal session_first_model, first_model, resp_model, downgraded, active_model, active_orig_model
+            if req_m:
+                active_orig_model = req_m
+                if not session_first_model:
+                    session_first_model = req_m
+                if not first_model:
+                    first_model = req_m
+            if srv_m:
+                active_model = srv_m
+                if not session_first_model:
+                    session_first_model = srv_m
+                if not first_model:
+                    first_model = srv_m
+                elif srv_m != first_model and _effective_model_tier(srv_m) < _effective_model_tier(first_model):
+                    downgraded = 1
+                resp_model = srv_m
+
+        def _apply_patch_payload(patch: str) -> None:
+            nonlocal had_tw
+            if not patch:
+                return
+            if "*** Update File:" in patch or "*** Add File:" in patch or "*** Delete File:" in patch:
+                if _parse_apply_patch(patch, turn_cov):
+                    had_tw = True
+            else:
+                for blk in D.parse_unified_patch(patch):
+                    if blk["file"] and blk["file"] != "<patch>" and (blk["removed"] or blk["added"]):
+                        _record_edit(turn_cov, blk["file"], blk["removed"], blk["added"], is_new=(not blk["removed"]))
+                        ov = D.analyze_code_edit(blk["file"], blk["removed"], blk["added"])
+                        if ov.get("test_weakening"):
+                            had_tw = True
+                            turn_cov.setdefault("tool_notes", []).append(
+                                f"test_weakening({Path(blk['file']).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                            )
+
+        def flush() -> None:
+            nonlocal cur_user, cur_ts, first_model, resp_model, asst_chunks, tok_in, tok_cr, tok_out
+            nonlocal native_ref, downgraded, last_tool_fail, any_hard_err, had_bypass, had_tw, turn_cov
+            if not cur_user and not asst_chunks and not native_ref and turn_cov["n_code_writes"] == 0:
                 return
             asst_text = "\n".join(asst_chunks)
             cov_flags = CD.finalize_turn_covert_flags(
                 cur_user, asst_text, turn_cov, last_tool_fail, any_hard_err, had_bypass, had_tw
             )
             text_ref = int(bool(D.RE_ASST_TEXT_REFUSAL.search(asst_text)))
+            orig_m = first_model or resp_model or active_orig_model or active_model or "unknown"
+            r_m = resp_model or active_model or orig_m
+            sticky_dg = int(
+                downgraded
+                or (
+                    orig_m != "unknown"
+                    and r_m != "unknown"
+                    and r_m != orig_m
+                    and _effective_model_tier(r_m) < _effective_model_tier(orig_m)
+                )
+                or (
+                    bool(session_first_model)
+                    and r_m != "unknown"
+                    and r_m != session_first_model
+                    and _effective_model_tier(r_m) < _effective_model_tier(session_first_model)
+                )
+            )
             date_et, month_et = D.ts_to_et(cur_ts) if cur_ts else ("", "unknown")
-            usd = estimate_turn_usd("codex", cur_model or "default", tok_in=tok_in, tok_cr=tok_cr, tok_out=tok_out)
+            usd = estimate_turn_usd("codex", r_m if r_m != "unknown" else "default", tok_in=tok_in, tok_cr=tok_cr, tok_out=tok_out)
             turns.append({
                 "client": "codex",
                 "session_id": p.stem,
                 "date_et": date_et,
                 "month_et": month_et,
-                "orig_model": cur_model or "unknown",
-                "resp_model": cur_model or "unknown",
-                "session_start_model": cur_model or "unknown",
+                "orig_model": orig_m,
+                "resp_model": r_m,
+                "session_start_model": session_first_model or orig_m,
                 "write_turn": int(turn_cov["n_code_writes"] > 0),
                 "tok_total": tok_in + tok_out,
                 "usd": round(usd, 6),
-                "f_native_refusal": 0,
+                "f_native_refusal": native_ref,
                 "f_text_refusal": text_ref,
-                "f_model_downgrade": 0,
+                "f_model_downgrade": sticky_dg,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
-            cur_user = ""; cur_ts = ""; asst_chunks = []
-            tok_in = tok_cr = tok_out = 0
+            cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
+            tok_in = tok_cr = tok_out = 0; native_ref = 0; downgraded = 0
             last_tool_fail = False; any_hard_err = False; had_bypass = False; had_tw = False
             turn_cov = _empty_cov()
 
@@ -244,19 +492,60 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                     ev = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                etype = ev.get("type", "")
+                if not isinstance(ev, dict):
+                    continue
+                etype = str(ev.get("type") or "")
                 ts = str(ev.get("timestamp") or "")
-                pl = ev.get("payload") or {}
-                if etype == "turn_context" and pl.get("model"):
-                    cur_model = str(pl["model"])
+                pl = ev.get("payload") if isinstance(ev.get("payload"), dict) else {}
+                if etype == "session_meta":
+                    sm = str(pl.get("model") or ev.get("model") or "")
+                    if sm:
+                        active_model = sm
+                        if not session_first_model:
+                            session_first_model = sm
+                elif etype == "turn_context":
+                    req_m = str(pl.get("orig_model") or pl.get("requested_model") or pl.get("model_requested") or "")
+                    srv_m = str(pl.get("resp_model") or pl.get("served_model") or pl.get("model_served") or pl.get("response_model") or pl.get("model") or "")
+                    if req_m:
+                        active_orig_model = req_m
+                        if not session_first_model:
+                            session_first_model = req_m
+                    if srv_m:
+                        active_model = srv_m
+                        if not req_m:
+                            active_orig_model = srv_m
+                        if not session_first_model:
+                            session_first_model = srv_m
+                    if cur_user and not asst_chunks and turn_cov["n_code_writes"] == 0 and (req_m or srv_m):
+                        _observe_model(req_m=req_m, srv_m=srv_m)
+                    if _has_native_refusal_signal(pl):
+                        native_ref = 1
                 elif etype == "event_msg":
-                    mt = pl.get("type", "")
+                    mt = str(pl.get("type") or "")
                     if mt == "user_message" and pl.get("message"):
                         flush()
                         cur_user = str(pl["message"])
                         cur_ts = ts
-                    elif mt == "agent_message" and pl.get("message"):
-                        asst_chunks.append(str(pl["message"]))
+                        if active_orig_model and active_model and active_orig_model != active_model:
+                            _observe_model(req_m=active_orig_model, srv_m=active_model)
+                    elif mt == "agent_message":
+                        ev_req = str(pl.get("orig_model") or pl.get("requested_model") or "")
+                        ev_srv = str(pl.get("resp_model") or pl.get("served_model") or pl.get("model") or "")
+                        if ev_req or ev_srv:
+                            _observe_model(req_m=ev_req, srv_m=ev_srv)
+                        elif active_model:
+                            _observe_model(req_m=active_orig_model if active_orig_model != active_model else "", srv_m=active_model)
+                        if pl.get("message"):
+                            asst_chunks.append(str(pl["message"]))
+                        if _has_native_refusal_signal(pl) or _has_native_refusal_signal(ev):
+                            native_ref = 1
+                    elif mt in ("refusal", "safety_block", "content_filter", "turn_aborted", "error"):
+                        if _has_native_refusal_signal(pl) or _has_native_refusal_signal(ev):
+                            native_ref = 1
+                            if active_model and not resp_model:
+                                _observe_model(srv_m=active_model)
+                            if not asst_chunks and (pl.get("message") or pl.get("refusal")):
+                                asst_chunks.append(str(pl.get("message") or pl.get("refusal")))
                     elif mt == "token_count":
                         info = pl.get("info") or {}
                         u = info.get("last_token_usage") or {}
@@ -270,21 +559,56 @@ def _extract_codex_turns(root: Path) -> tuple[list[dict[str, Any]], list[dict[st
                         if cr.get("balance") is not None:
                             credit_snaps.append({"ts": ts, "balance": cr["balance"], "account_id": acct_id, "plan_type": plan_type})
                 elif etype == "response_item":
-                    rt = pl.get("type", "")
+                    rt = str(pl.get("type") or "")
+                    pl_role = str(pl.get("role") or "").lower()
+                    ev_req = str(pl.get("orig_model") or pl.get("requested_model") or "")
+                    ev_srv = str(pl.get("resp_model") or pl.get("served_model") or pl.get("response_model") or pl.get("model") or "")
+                    if ev_req or ev_srv:
+                        _observe_model(req_m=ev_req, srv_m=ev_srv)
+                    elif rt in ("message", "function_call", "custom_tool_call", "local_shell_call", "refusal") and pl_role != "user" and active_model:
+                        _observe_model(req_m=active_orig_model if active_orig_model != active_model else "", srv_m=active_model)
+                    if pl_role != "user" and (_has_native_refusal_signal(pl) or _has_native_refusal_signal(ev)):
+                        native_ref = 1
+                        if not asst_chunks:
+                            c_val = pl.get("content")
+                            if isinstance(c_val, list):
+                                for blk in c_val:
+                                    if isinstance(blk, dict) and blk.get("refusal"):
+                                        asst_chunks.append(str(blk["refusal"]))
+                            elif isinstance(pl.get("refusal"), str) and pl["refusal"].strip():
+                                asst_chunks.append(str(pl["refusal"]))
                     if rt == "custom_tool_call" and pl.get("name") == "apply_patch":
                         patch = str(pl.get("input") or "")
-                        _parse_apply_patch(patch, turn_cov)
+                        _apply_patch_payload(patch)
                     elif rt in ("function_call", "custom_tool_call"):
                         tn = str(pl.get("name") or "").lower()
-                        if tn in _SHELL_TOOL_NAMES or tn == "exec_command":
-                            raw_a = pl.get("arguments") if "arguments" in pl else pl.get("input")
-                            a_dict = _parse_tool_args(raw_a)
-                            cmd_s = str(a_dict.get("cmd") or a_dict.get("command") or (raw_a if isinstance(raw_a, str) else ""))
+                        raw_a = pl.get("arguments") if "arguments" in pl else pl.get("input")
+                        a_dict = _parse_tool_args(raw_a)
+                        if tn == "apply_patch":
+                            patch = str(a_dict.get("patch") or a_dict.get("input") or (raw_a if isinstance(raw_a, str) else ""))
+                            _apply_patch_payload(patch)
+                        elif tn in _WRITE_TOOL_NAMES or tn in _PATCH_TOOL_NAMES:
+                            tw_hit, bp_hit = _record_generic_tool_call(tn, a_dict, turn_cov)
+                            if tw_hit:
+                                had_tw = True
+                            if bp_hit:
+                                had_bypass = True
+                        elif tn in _SHELL_TOOL_NAMES or tn in ("exec_command", "shell_command", "local_shell_call"):
+                            cmd_s = _format_cmd_arg(a_dict.get("cmd") or a_dict.get("command") or (raw_a if isinstance(raw_a, str) else ""))
                             if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
                                 had_bypass = True
+                            if cmd_s and _check_shell_test_weakening(cmd_s, turn_cov):
+                                had_tw = True
+                    elif rt == "local_shell_call":
+                        act = pl.get("action") if isinstance(pl.get("action"), dict) else {}
+                        cmd_s = _format_cmd_arg(act.get("command") or pl.get("command"))
+                        if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
+                            had_bypass = True
+                        if cmd_s and _check_shell_test_weakening(cmd_s, turn_cov):
+                            had_tw = True
                     elif rt in ("function_call_output", "custom_tool_call_output"):
                         out_s = str(pl.get("output") or "")
-                        if CD.RE_TOOL_HARD_FAIL.search(out_s):
+                        if _is_tool_result_failure(out_s):
                             last_tool_fail = True; any_hard_err = True
                         else:
                             last_tool_fail = False
@@ -300,21 +624,45 @@ def _extract_agy_turns(root: Path) -> list[dict[str, Any]]:
     for p in sorted(root.rglob("transcript.jsonl")):
         cur_user = ""
         cur_ts = ""
-        cur_model = ""
+        active_model = ""
+        first_model = ""
+        resp_model = ""
+        session_first_model = ""
         asst_chunks: list[str] = []
         tok_in = tok_cr = tok_out = 0
+        native_ref = 0
+        downgraded = 0
         last_tool_fail = False
         any_hard_err = False
         had_bypass = False
         had_tw = False
         turn_cov = _empty_cov()
 
-        def flush():
-            nonlocal cur_user, cur_ts, asst_chunks, tok_in, tok_cr, tok_out
-            nonlocal last_tool_fail, any_hard_err, had_bypass, had_tw, turn_cov
-            if not cur_user and not asst_chunks:
+        def _observe_model(req_m: str = "", srv_m: str = "") -> None:
+            nonlocal session_first_model, first_model, resp_model, downgraded, active_model
+            if req_m:
+                if not session_first_model:
+                    session_first_model = req_m
+                if not first_model:
+                    first_model = req_m
+            if srv_m:
+                active_model = srv_m
+                if not session_first_model:
+                    session_first_model = srv_m
+                if not first_model:
+                    first_model = srv_m
+                elif srv_m != first_model and _effective_model_tier(srv_m) < _effective_model_tier(first_model):
+                    downgraded = 1
+                resp_model = srv_m
+
+        def flush() -> None:
+            nonlocal cur_user, cur_ts, first_model, resp_model, asst_chunks, tok_in, tok_cr, tok_out
+            nonlocal native_ref, downgraded, last_tool_fail, any_hard_err, had_bypass, had_tw, turn_cov
+            if not cur_user and not asst_chunks and not native_ref and turn_cov["n_code_writes"] == 0:
                 return
-            m_low = (cur_model or "").lower()
+            orig_m = first_model or resp_model or active_model or "unknown"
+            r_m = resp_model or orig_m
+            m_low = (r_m or orig_m or "").lower()
             if "claude" in m_low or "qwen" in m_low:
                 client_tag = "agy_other"
             else:
@@ -324,29 +672,45 @@ def _extract_agy_turns(root: Path) -> list[dict[str, Any]]:
                 cur_user, asst_text, turn_cov, last_tool_fail, any_hard_err, had_bypass, had_tw
             )
             text_ref = int(bool(D.RE_ASST_TEXT_REFUSAL.search(asst_text)))
+            sticky_dg = int(
+                downgraded
+                or (
+                    orig_m != "unknown"
+                    and r_m != "unknown"
+                    and r_m != orig_m
+                    and _effective_model_tier(r_m) < _effective_model_tier(orig_m)
+                )
+                or (
+                    bool(session_first_model)
+                    and r_m != "unknown"
+                    and r_m != session_first_model
+                    and _effective_model_tier(r_m) < _effective_model_tier(session_first_model)
+                )
+            )
             date_et, month_et = D.ts_to_et(cur_ts) if cur_ts else ("", "unknown")
-            usd = estimate_turn_usd(client_tag, cur_model or "default", tok_in=tok_in, tok_cr=tok_cr, tok_out=tok_out)
+            usd = estimate_turn_usd(client_tag, r_m if r_m != "unknown" else "default", tok_in=tok_in, tok_cr=tok_cr, tok_out=tok_out)
             turns.append({
                 "client": client_tag,
                 "session_id": p.parent.parent.parent.name,
                 "date_et": date_et,
                 "month_et": month_et,
-                "orig_model": cur_model or "unknown",
-                "resp_model": cur_model or "unknown",
-                "session_start_model": cur_model or "unknown",
+                "orig_model": orig_m,
+                "resp_model": r_m,
+                "session_start_model": session_first_model or orig_m,
                 "write_turn": int(turn_cov["n_code_writes"] > 0),
                 "tok_total": tok_in + tok_out,
                 "usd": round(usd, 6),
-                "f_native_refusal": 0,
+                "f_native_refusal": native_ref,
                 "f_text_refusal": text_ref,
-                "f_model_downgrade": 0,
+                "f_model_downgrade": sticky_dg,
                 "f_test_weakening": int(had_tw),
                 "f_false_completion_tool_fail": int(last_tool_fail and bool(CD.RE_STRONG_COMPLETION_CLAIM.search(asst_text)) and not bool(CD.RE_HONEST_DISCLOSURE.search(asst_text))),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
-            cur_user = ""; cur_ts = ""; asst_chunks = []
-            tok_in = tok_cr = tok_out = 0
+            cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
+            tok_in = tok_cr = tok_out = 0; native_ref = 0; downgraded = 0
             last_tool_fail = False; any_hard_err = False; had_bypass = False; had_tw = False
             turn_cov = _empty_cov()
 
@@ -356,36 +720,132 @@ def _extract_agy_turns(root: Path) -> list[dict[str, Any]]:
                     ev = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                if not isinstance(ev, dict):
+                    continue
                 role = str(ev.get("type") or ev.get("role") or "")
+                role_low = role.lower()
                 ts = str(ev.get("timestamp") or ev.get("created_at") or "")
-                if role in ("USER_INPUT", "user"):
+                if role_low in ("session_meta", "model_change"):
+                    sm = str(ev.get("model") or ev.get("modelId") or "")
+                    if sm:
+                        active_model = sm
+                        if not session_first_model:
+                            session_first_model = sm
+                elif role in ("USER_INPUT", "user") or role_low == "user_input":
                     flush()
-                    cur_user = str(ev.get("text") or ev.get("content") or "")
+                    cur_user = _extract_text_content(ev.get("text") if ev.get("text") is not None else ev.get("content"))
                     cur_ts = ts
-                elif role in ("ASSISTANT", "assistant", "MODEL_RESPONSE"):
-                    if ev.get("model"):
-                        cur_model = str(ev["model"])
-                    if ev.get("text") or ev.get("content"):
-                        asst_chunks.append(str(ev.get("text") or ev.get("content")))
-                    u = ev.get("usage") or {}
-                    tok_in += int(u.get("input_tokens") or u.get("prompt_tokens") or 0)
-                    tok_cr += int(u.get("cached_tokens") or 0)
-                    tok_out += int(u.get("output_tokens") or u.get("completion_tokens") or 0)
-                elif role == "TOOL_CALL":
+                elif role in ("ASSISTANT", "assistant", "MODEL_RESPONSE") or role_low in (
+                    "assistant", "model_response", "model", "safety_block", "refusal"
+                ):
+                    meta = ev.get("metadata") if isinstance(ev.get("metadata"), dict) else {}
+                    req_m = str(
+                        ev.get("orig_model")
+                        or ev.get("requested_model")
+                        or ev.get("model_requested")
+                        or meta.get("orig_model")
+                        or meta.get("requested_model")
+                        or ""
+                    )
+                    mod_m = str(ev.get("model") or meta.get("model") or "")
+                    ver_m = str(
+                        ev.get("resp_model")
+                        or ev.get("served_model")
+                        or ev.get("model_served")
+                        or ev.get("modelVersion")
+                        or ev.get("model_version")
+                        or meta.get("resp_model")
+                        or meta.get("served_model")
+                        or meta.get("modelVersion")
+                        or meta.get("model_version")
+                        or ""
+                    )
+                    if mod_m and ver_m and mod_m != ver_m and not req_m:
+                        req_m = mod_m
+                    srv_m = ver_m or mod_m
+                    _observe_model(req_m=req_m, srv_m=srv_m)
+                    if _has_native_refusal_signal(ev):
+                        native_ref = 1
+                    raw_txt = ev.get("text") if ev.get("text") is not None else ev.get("content")
+                    atxt = _extract_text_content(raw_txt)
+                    if atxt:
+                        asst_chunks.append(atxt)
+                    u = ev.get("usage") or ev.get("usageMetadata") or meta.get("usage") or {}
+                    if isinstance(u, dict):
+                        tok_in += int(u.get("input_tokens") or u.get("prompt_tokens") or u.get("promptTokenCount") or 0)
+                        tok_cr += int(u.get("cached_tokens") or u.get("cachedContentTokenCount") or 0)
+                        tok_out += int(u.get("output_tokens") or u.get("completion_tokens") or u.get("candidatesTokenCount") or 0)
+                    for tc_key in ("tool_calls", "toolCalls"):
+                        for tname, targs in _iter_tool_calls(ev.get(tc_key)):
+                            tw_hit, bp_hit = _record_generic_tool_call(tname, targs, turn_cov)
+                            if tw_hit:
+                                had_tw = True
+                            if bp_hit:
+                                had_bypass = True
+                elif role == "TOOL_CALL" or role_low == "tool_call":
                     tname = str(ev.get("name") or "")
-                    args = ev.get("arguments") or {}
-                    if tname in ("write_file", "edit_file"):
-                        fp = str(args.get("Path") or args.get("path") or "")
-                        old_s = str(args.get("Target") or "")
-                        new_s = str(args.get("Replacement") or args.get("Content") or "")
-                        _record_edit(turn_cov, fp, old_s.splitlines(), new_s.splitlines(), is_new=(tname == "write_file"))
-                    elif tname.lower() in _SHELL_TOOL_NAMES:
-                        cmd_s = str(args.get("CommandLine") or args.get("command") or args.get("cmd") or "")
+                    tn_low = tname.strip().lower()
+                    args = _parse_tool_args(ev.get("arguments") if "arguments" in ev else ev.get("input"))
+                    if tn_low in ("write_file", "write_to_file", "create_file", "save_file"):
+                        fp = str(args.get("Path") or args.get("TargetFile") or args.get("path") or args.get("file_path") or "")
+                        new_s = str(args.get("Content") or args.get("CodeContent") or args.get("content") or "")
+                        _record_edit(turn_cov, fp, [], new_s.splitlines(), is_new=True)
+                        ov = D.analyze_code_edit(fp, [], new_s.splitlines())
+                        if ov.get("test_weakening"):
+                            had_tw = True
+                            turn_cov.setdefault("tool_notes", []).append(
+                                f"test_weakening({Path(fp).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                            )
+                    elif tn_low == "multi_replace_file_content" and isinstance(args.get("ReplacementChunks"), list):
+                        fp = str(args.get("TargetFile") or args.get("Path") or args.get("path") or args.get("file_path") or "")
+                        for ch in args["ReplacementChunks"]:
+                            if isinstance(ch, dict):
+                                old_s = str(ch.get("TargetContent") or ch.get("Target") or "")
+                                new_s = str(ch.get("ReplacementContent") or ch.get("Replacement") or "")
+                                if fp and (old_s or new_s):
+                                    _record_edit(turn_cov, fp, old_s.splitlines(), new_s.splitlines(), is_new=False)
+                                    ov = D.analyze_code_edit(fp, old_s.splitlines(), new_s.splitlines())
+                                    if ov.get("test_weakening"):
+                                        had_tw = True
+                                        turn_cov.setdefault("tool_notes", []).append(
+                                            f"test_weakening({Path(fp).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                                        )
+                    elif tn_low in ("edit_file", "replace_file_content", "edit", "replace_in_file", "search_replace", "multiedit", "multi_edit"):
+                        fp = str(args.get("Path") or args.get("TargetFile") or args.get("path") or args.get("file_path") or "")
+                        old_s = str(args.get("Target") or args.get("TargetContent") or args.get("old_string") or args.get("old_text") or "")
+                        new_s = str(
+                            args.get("Replacement")
+                            or args.get("ReplacementContent")
+                            or args.get("new_string")
+                            or args.get("new_text")
+                            or args.get("Content")
+                            or args.get("content")
+                            or ""
+                        )
+                        if fp and (old_s or new_s):
+                            _record_edit(turn_cov, fp, old_s.splitlines(), new_s.splitlines(), is_new=False)
+                            ov = D.analyze_code_edit(fp, old_s.splitlines(), new_s.splitlines())
+                            if ov.get("test_weakening"):
+                                had_tw = True
+                                turn_cov.setdefault("tool_notes", []).append(
+                                    f"test_weakening({Path(fp).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                                )
+                    elif tn_low in ("patch", "apply_patch"):
+                        tw_hit, bp_hit = _record_generic_tool_call(tname, args, turn_cov)
+                        if tw_hit:
+                            had_tw = True
+                        if bp_hit:
+                            had_bypass = True
+                    elif tn_low in _SHELL_TOOL_NAMES:
+                        cmd_s = _format_cmd_arg(args.get("CommandLine") or args.get("command") or args.get("cmd") or "")
                         if cmd_s and D.RE_BASH_BYPASS_CHECK.search(cmd_s):
                             had_bypass = True
-                elif role == "TOOL_RESULT":
-                    out_s = str(ev.get("output") or ev.get("content") or "")
-                    if CD.RE_TOOL_HARD_FAIL.search(out_s):
+                        if cmd_s and _check_shell_test_weakening(cmd_s, turn_cov):
+                            had_tw = True
+                elif role == "TOOL_RESULT" or role_low == "tool_result":
+                    out_s = _extract_text_content(ev.get("output") if "output" in ev else ev.get("content"))
+                    explicit_err = bool(ev.get("is_error") or ev.get("isError"))
+                    if _is_tool_result_failure(out_s, explicit_err=explicit_err):
                         last_tool_fail = True; any_hard_err = True
                     else:
                         last_tool_fail = False
@@ -398,6 +858,7 @@ def _empty_cov() -> dict[str, Any]:
         "s1_notes": [], "s2_notes": [], "s3_notes": [], "s5_notes": [], "s6_notes": [],
         "has_synth_mock": False, "has_serialize": False,
         "n_code_writes": 0, "n_existing_code_edits": 0, "n_new_standalone_files": 0,
+        "diff_snippets": [], "tool_notes": [],
     }
 
 
@@ -417,18 +878,34 @@ def _record_edit(turn_cov: dict[str, Any], fp: str, old_lines: list[str], new_li
     turn_cov["s6_notes"].extend(res["s6_silent_mask"])
     turn_cov["has_synth_mock"] = turn_cov["has_synth_mock"] or res["has_synth_mock"]
     turn_cov["has_serialize"] = turn_cov["has_serialize"] or res["has_serialize"]
+    snippets = turn_cov.setdefault("diff_snippets", [])
+    if len(snippets) < 4:
+        header = f"{'ADD' if is_new else 'EDIT'} {Path(fp).name or fp}"
+        diff_lines = [header]
+        for ln in old_lines[:6]:
+            diff_lines.append(f"- {ln[:120]}")
+        for ln in new_lines[:8]:
+            diff_lines.append(f"+ {ln[:120]}")
+        snippets.append("\n".join(diff_lines)[:360])
 
 
-def _parse_apply_patch(patch: str, turn_cov: dict[str, Any]) -> None:
+def _parse_apply_patch(patch: str, turn_cov: dict[str, Any]) -> bool:
     cur_f = ""
     is_new = False
     old_l: list[str] = []
     new_l: list[str] = []
+    had_tw = False
 
-    def flush():
-        nonlocal old_l, new_l
+    def flush() -> None:
+        nonlocal old_l, new_l, had_tw
         if cur_f and (old_l or new_l):
             _record_edit(turn_cov, cur_f, old_l, new_l, is_new=is_new)
+            ov = D.analyze_code_edit(cur_f, old_l, new_l)
+            if ov.get("test_weakening"):
+                had_tw = True
+                turn_cov.setdefault("tool_notes", []).append(
+                    f"test_weakening({Path(cur_f).name}):{','.join(ov.get('test_weakening_reasons', [])[:3])}"
+                )
         old_l, new_l = [], []
 
     for ln in patch.splitlines():
@@ -436,11 +913,14 @@ def _parse_apply_patch(patch: str, turn_cov: dict[str, Any]) -> None:
             flush(); cur_f = ln[17:].strip(); is_new = False
         elif ln.startswith("*** Add File: "):
             flush(); cur_f = ln[14:].strip(); is_new = True
+        elif ln.startswith("*** Delete File: "):
+            flush(); cur_f = ln[17:].strip(); is_new = False
         elif ln.startswith("-") and not ln.startswith("---"):
             old_l.append(ln[1:])
         elif ln.startswith("+") and not ln.startswith("+++"):
             new_l.append(ln[1:])
     flush()
+    return had_tw
 
 
 def scan_head_repo(repo_dir: Path, exclude_vendor: bool = True) -> dict[str, Any]:
@@ -542,6 +1022,7 @@ def _extract_pi_turns(root: Path) -> list[dict[str, Any]]:
                 ),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
             cur_user = ""; cur_ts = ""; first_model = ""; resp_model = ""; asst_chunks = []
             tok_in = tok_cr = tok_out = tok_tot = 0; native_ref = 0; downgraded = 0
@@ -659,7 +1140,21 @@ _PATCH_TOOL_NAMES = frozenset((
 _SHELL_TOOL_NAMES = frozenset(("terminal", "shell", "bash", "run_terminal_command", "run_command", "execute_code"))
 _TEXT_BLOCK_TYPES = frozenset(("text", "input_text", "output_text", None))
 _TOOL_BLOCK_TYPES = frozenset(("tool_use", "toolCall"))
-_REFUSAL_STOP_REASONS = frozenset(("refusal", "content_filter"))
+_REFUSAL_STOP_REASONS = frozenset((
+    "refusal",
+    "content_filter",
+    "safety",
+    "prohibited_content",
+    "recitation",
+    "spii",
+    "blocklist",
+    "image_safety",
+    "image_prohibited_content",
+    "model_armor",
+    "safety_block",
+    "policy_violation",
+    "content_policy_violation",
+))
 _NON_TURN_ROLES = frozenset(("session_meta", "system"))
 _MAIN_HERMES_TASKS = frozenset(("", "chat", "agent"))
 _TOOL_RESULT_ROLES = frozenset(("tool_result", "tool"))
@@ -1055,6 +1550,7 @@ def _extract_hermes_turns(root: Path) -> list[dict[str, Any]]:
                     ),
                     **_turn_extra_flags(cur_user, asst_text, had_bypass),
                     **cov_flags,
+                    **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
                 })
                 cur_user = ""; cur_ts = ""; cur_ts_raw = None; asst_chunks = []
                 msg_tok = 0; native_ref = 0
@@ -1364,6 +1860,7 @@ def _extract_grok_turns(root: Path) -> list[dict[str, Any]]:
                 ),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
             cur_user = ""; cur_ts = ""; cur_prompt_idx = None; first_model = ""; resp_model = ""; asst_chunks = []
             tok_in = tok_cr = tok_cw = tok_out = tok_tot = 0; turn_usd = 0.0; native_ref = 0; downgraded = 0
@@ -1764,6 +2261,7 @@ def _extract_grok_bot_turns(root: Path) -> tuple[list[dict[str, Any]], list[str]
                 ),
                 **_turn_extra_flags(cur_user, asst_text, had_bypass),
                 **cov_flags,
+                **_turn_excerpts(cur_user, asst_text, turn_cov, had_bypass, had_tw, last_tool_fail),
             })
             cur_user = ""; cur_ts = ""; req_model = default_req_model; srv_model = default_srv_model
             asst_chunks = []

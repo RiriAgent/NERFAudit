@@ -43,23 +43,41 @@ _CLIENT_ORDER = ("claude", "codex", "gemini_agy", "pi_local", "hermes", "grok", 
 
 
 def render_user_charts(audit_dir: Path, out_dir: Path) -> list[Path]:
-    """Render ready-to-share PNG charts from a `nerf-audit audit` output directory."""
+    """Render ready-to-share PNG charts from a `nerf-audit audit` output directory.
+
+    Accepts either an output directory (writes `my_nerfaudit_scorecard.png` and,
+    when monthly data is present, `my_monthly_degradation.png`) or an explicit
+    `.png` file path (writes the main scorecard directly to that `.png` file
+    without creating a directory named `*.png/`).
+    """
     plt.rcParams.update({"text.parse_math": False, "font.family": "DejaVu Sans", "savefig.dpi": 220})
-    out_dir.mkdir(parents=True, exist_ok=True)
-    summary = json.loads((audit_dir / "summary.json").read_text())
+    audit_path = Path(audit_dir)
+    out_target = Path(out_dir)
+    is_single_png = out_target.suffix.lower() == ".png"
+
+    if is_single_png:
+        out_target.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        out_target.mkdir(parents=True, exist_ok=True)
+
+    summary = json.loads((audit_path / "summary.json").read_text(encoding="utf-8"))
     by_client: dict[str, dict[str, Any]] = summary.get("by_client") or {}
     if not by_client:
-        raise ValueError(f"No client data found in {audit_dir / 'summary.json'}")
+        raise ValueError(f"No client data found in {audit_path / 'summary.json'}")
 
     written: list[Path] = []
-    written.append(_render_scorecard(summary, by_client, out_dir / "my_nerfaudit_scorecard.png"))
+    if is_single_png:
+        written.append(_render_scorecard(summary, by_client, out_target))
+        return written
 
-    csv_path = audit_dir / "monthly_usage_normalized.csv"
+    written.append(_render_scorecard(summary, by_client, out_target / "my_nerfaudit_scorecard.png"))
+
+    csv_path = audit_path / "monthly_usage_normalized.csv"
     if csv_path.exists():
-        with csv_path.open() as fh:
+        with csv_path.open(encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         if rows:
-            written.append(_render_monthly(rows, out_dir / "my_monthly_degradation.png"))
+            written.append(_render_monthly(rows, out_target / "my_monthly_degradation.png"))
     return written
 
 

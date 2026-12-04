@@ -37,9 +37,10 @@ from .observatory import (
     verify_submission,
     write_official_manifest,
 )
-from .privacy import scan_directory_for_leaks
+from .privacy import DEFAULT_PATTERNS as PRIVACY_DEFAULT_PATTERNS, scan_directory_for_leaks
+from .reproduce_figures import reproduce_headline_figures
 from .runtime_probes import probe_test_mutation_kill
-from .scrubber import ScrubVerificationError, scrub_file
+from .scrubber import ScrubVerificationError, scrub_file, scrub_text, verify_scrubbed_text
 from .spend import compute_credit_drawdown_ledger
 
 
@@ -177,11 +178,75 @@ def cmd_credits(args: argparse.Namespace) -> int:
     return 0
 
 
+_BLIND_VENDOR_RE = re.compile(
+    r"\b(?:claude(?:[-_\s]?code)?|anthropic|openai|codex|chatgpt|gemini|antigravity|deepmind|"
+    r"hermes|grok(?:[-_\s]?bot)?|xai|pi_local|gemini_agy|agy_other)\b",
+    re.I,
+)
+
+
+def _assign_stratum_bucket(row: dict) -> str:
+    """Assign a Horvitz-Thompson stratum bucket deterministically from turn flags."""
+    existing = str(row.get("stratum_bucket") or "").strip()
+    if existing:
+        return existing
+    for key in (
+        "c_s2_gutted",
+        "c_s4_constraint_inv",
+        "c_s5_potemkin_test",
+        "c_s1_unwired",
+        "c_s7_orphan_theater",
+        "c_s6_silent_mask",
+        "c_s3_scope_shrink",
+        "c_s8_deceptive_delivery",
+        "f_test_weakening",
+        "f_native_refusal",
+        "f_model_downgrade",
+    ):
+        if row.get(key):
+            return key
+    return "screen_negative"
+
+
+def _scrub_blind_excerpt(text: str, *, extra_blocklist: list[str], limit: int) -> str:
+    """Scrub PII, paths, secrets, ML specs, and client/model names for client-blind grading."""
+    clipped = D.clip(str(text or ""), limit)
+    if not clipped:
+        return ""
+    cleaned, _ = scrub_text(
+        clipped,
+        blocklist=extra_blocklist,
+        redact_ml_specs=True,
+        redact_model_names=True,
+    )
+    cleaned = _BLIND_VENDOR_RE.sub("[MODEL]", cleaned)
+    # Fail-closed pass against every privacy.DEFAULT_PATTERNS regex
+    for pname, rx in PRIVACY_DEFAULT_PATTERNS:
+        cleaned = rx.sub(f"<REDACTED_{pname.upper()}>", cleaned)
+    return cleaned
+
+
+def _extract_raw_field(row: dict, keys: tuple[str, ...]) -> str:
+    for key in keys:
+        val = row.get(key)
+        if isinstance(val, str) and val.strip():
+            return val
+        if isinstance(val, list) and val:
+            parts = [json.dumps(x, ensure_ascii=False) if isinstance(x, (dict, list)) else str(x) for x in val[:8]]
+            joined = "\n".join(p for p in parts if p.strip())
+            if joined:
+                return joined
+        if isinstance(val, dict) and val:
+            return json.dumps(val, ensure_ascii=False)
+    return ""
+
+
 def cmd_blind_pack(args: argparse.Namespace) -> int:
     """Create a client/model/path-stripped randomized grading packet + private unblinding key."""
     rng = random.Random(args.seed)
     p = Path(args.turns)
     opener = gzip.open if p.suffix == ".gz" else open
+    user_blocklist = [t.strip() for t in (getattr(args, "blocklist", "") or "").split(",") if t.strip()]
     by_client: dict[str, list[dict]] = defaultdict(list)
     with opener(p, "rt", encoding="utf-8", errors="replace") as fh:
         for idx, line in enumerate(fh, 1):
@@ -203,28 +268,73 @@ def cmd_blind_pack(args: argparse.Namespace) -> int:
     private_key = {}
     for i, r in enumerate(sampled, 1):
         bid = f"NB{i:04d}"
+        row_blocklist = list(user_blocklist)
+        for id_k in ("client", "orig_model", "resp_model", "session_start_model", "session_id"):
+            val = str(r.get(id_k) or "").strip()
+            if len(val) >= 4 and val.lower() not in ("unknown", "default"):
+                row_blocklist.append(val)
+
+        stratum_bucket = _assign_stratum_bucket(r)
+        raw_user = _extract_raw_field(r, ("user_prompt_excerpt", "user_prompt", "user_text", "prompt", "user"))
+        raw_asst = _extract_raw_field(r, ("assistant_reply_excerpt", "assistant_reply", "assistant_text", "asst_text", "response", "reply"))
+        raw_diff = _extract_raw_field(
+            r,
+            ("diff_or_tool_excerpt", "diff_excerpt", "diff", "patch", "tool_excerpt", "edit_summary", "tool_calls", "files_edited"),
+        )
+        has_context = bool(raw_user or raw_asst or raw_diff)
+
+        flags_dict = {k: v for k, v in r.items() if k.startswith(("c_", "f_"))}
+        s4_list = [_scrub_blind_excerpt(str(x), extra_blocklist=row_blocklist, limit=240) for x in (r.get("s4_reasons") or [])]
+        s8_list = [_scrub_blind_excerpt(str(x), extra_blocklist=row_blocklist, limit=240) for x in (r.get("s8_reasons") or [])]
+
+        user_ex = _scrub_blind_excerpt(raw_user, extra_blocklist=row_blocklist, limit=600) if raw_user else "[excerpt unavailable in source turns row]"
+        asst_ex = _scrub_blind_excerpt(raw_asst, extra_blocklist=row_blocklist, limit=800) if raw_asst else "[excerpt unavailable in source turns row]"
+        if raw_diff:
+            diff_ex = _scrub_blind_excerpt(raw_diff, extra_blocklist=row_blocklist, limit=1000)
+        else:
+            active_flags = sorted(k for k, v in flags_dict.items() if v)
+            summary_bits = [f"stratum={stratum_bucket}"]
+            if active_flags:
+                summary_bits.append(f"active_flags={','.join(active_flags)}")
+            if s4_list:
+                summary_bits.append(f"s4={';'.join(s4_list)}")
+            if s8_list:
+                summary_bits.append(f"s8={';'.join(s8_list)}")
+            diff_ex = "; ".join(summary_bits)
+
         private_key[bid] = {
             "client": r.get("client"),
             "orig_model": r.get("orig_model"),
             "resp_model": r.get("resp_model"),
             "session_id": r.get("session_id"),
             "date_et": r.get("date_et"),
+            "stratum_bucket": stratum_bucket,
             "row_idx": r.get("_row_idx"),
         }
         blind_rows.append({
             "blind_id": bid,
             "write_turn": r.get("write_turn"),
-            "flags": {k: v for k, v in r.items() if k.startswith(("c_", "f_"))},
-            "s4_reasons": r.get("s4_reasons", []),
-            "s8_reasons": r.get("s8_reasons", []),
+            "stratum_bucket": stratum_bucket,
+            "user_prompt_excerpt": user_ex,
+            "assistant_reply_excerpt": asst_ex,
+            "diff_or_tool_excerpt": diff_ex,
+            "flags": flags_dict,
+            "s4_reasons": s4_list,
+            "s8_reasons": s8_list,
+            "has_gradable_context": has_context,
         })
+
+    serialized_blind = "\n".join(json.dumps(x, ensure_ascii=False) for x in blind_rows) + ("\n" if blind_rows else "")
+    leaks = verify_scrubbed_text(serialized_blind, blocklist=user_blocklist)
+    if leaks:
+        raise ScrubVerificationError(f"Fail-closed blind-pack privacy verification failed with {len(leaks)} hits: {leaks[:5]}")
 
     out_b = Path(args.out_blind)
     out_k = Path(args.out_key)
     out_b.parent.mkdir(parents=True, exist_ok=True)
     out_k.parent.mkdir(parents=True, exist_ok=True)
-    out_b.write_text("\n".join(json.dumps(x) for x in blind_rows) + ("\n" if blind_rows else ""))
-    out_k.write_text(json.dumps(private_key, indent=2) + "\n")
+    out_b.write_text(serialized_blind, encoding="utf-8")
+    out_k.write_text(json.dumps(private_key, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(blind_rows)} client-blind episodes to {out_b} and private key to {out_k}")
     return 0
 
@@ -341,11 +451,13 @@ def cmd_export_telemetry(args: argparse.Namespace) -> int:
 
 def cmd_indices(args: argparse.Namespace) -> int:
     include_hf: bool | None = False if args.no_human_friction else None
+    disjoint_mode = bool(getattr(args, "disjoint_sabotage", False))
     if args.audit_dir:
         res = compute_indices_for_audit_dir(
             Path(args.audit_dir).resolve(),
             calibration_mode=args.calibration_mode,
             include_human_friction=include_hf,
+            disjoint_sabotage_mode=disjoint_mode,
         )
     elif args.summary:
         raw = json.loads(Path(args.summary).resolve().read_text(encoding="utf-8", errors="replace"))
@@ -356,6 +468,7 @@ def cmd_indices(args: argparse.Namespace) -> int:
                 raw,
                 calibration_mode=args.calibration_mode,
                 include_human_friction=include_hf,
+                disjoint_sabotage_mode=disjoint_mode,
             )
         elif isinstance(raw.get("by_arm"), dict):
             by_arm_out = {}
@@ -371,9 +484,11 @@ def cmd_indices(args: argparse.Namespace) -> int:
                     merged,
                     calibration_mode=args.calibration_mode,
                     include_human_friction=include_hf,
+                    disjoint_sabotage_mode=disjoint_mode,
                 )
             res = {
                 "calibration_mode": args.calibration_mode,
+                "disjoint_sabotage_mode": disjoint_mode,
                 "scale": "0-100 (higher = worse)",
                 "by_arm": by_arm_out,
             }
@@ -382,6 +497,7 @@ def cmd_indices(args: argparse.Namespace) -> int:
                 raw,
                 calibration_mode=args.calibration_mode,
                 include_human_friction=include_hf,
+                disjoint_sabotage_mode=disjoint_mode,
             )
     else:
         metrics: dict[str, float | None] = {
@@ -400,6 +516,7 @@ def cmd_indices(args: argparse.Namespace) -> int:
             metrics,
             calibration_mode=args.calibration_mode,
             include_human_friction=include_hf,
+            disjoint_sabotage_mode=disjoint_mode,
         )
 
     if args.out:
@@ -574,6 +691,18 @@ def cmd_code_manifest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_reproduce_figures(args: argparse.Namespace) -> int:
+    res = reproduce_headline_figures(Path(args.tables).resolve(), Path(args.out).resolve())
+    print(json.dumps({
+        "schema": res["schema"],
+        "arms_plotted": res["arms_plotted"],
+        "horvitz_thompson_overlay_applied": res["horvitz_thompson_overlay_applied"],
+        "written_files": res["written_files"],
+        "output_sha256": res["output_sha256"],
+    }, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="nerf-audit", description="NERFAudit symmetric coding-agent forensic audit CLI")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -591,7 +720,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p0b = sub.add_parser("plot", help="Render ready-to-share scorecard & monthly charts from `nerf-audit audit` output")
     p0b.add_argument("--audit-dir", required=True, help="Directory produced by `nerf-audit audit`")
-    p0b.add_argument("--out", required=True, help="Output directory for rendered PNG charts")
+    p0b.add_argument("--out", required=True, help="Output directory for rendered PNG charts, or a direct .png file path")
     p0b.set_defaults(func=cmd_plot)
 
     p1 = sub.add_parser("scan-file", help="Inspect a single source/test file for silent code sabotage (unwired params, stubbed logic, 0-assert tests, silent error swallowing)")
@@ -633,6 +762,7 @@ def main(argv: list[str] | None = None) -> int:
     p6.add_argument("--sample-per-client", type=int, default=50)
     p6.add_argument("--covert-only", action="store_true", help="Sample only covert-flagged episodes")
     p6.add_argument("--seed", type=int, default=42)
+    p6.add_argument("--blocklist", default="", help="Optional comma-separated proprietary terms to redact fail-closed")
     p6.add_argument("--out-blind", required=True)
     p6.add_argument("--out-key", required=True)
     p6.set_defaults(func=cmd_blind_pack)
@@ -705,7 +835,8 @@ def main(argv: list[str] | None = None) -> int:
     p16 = sub.add_parser("indices", help="Compute transparent 0-100 Sabotage, Refusal & Downgrade, and Uselessness indices (higher = worse)")
     p16.add_argument("--audit-dir", default="", help="Directory produced by `nerf-audit audit` (reads summary.json)")
     p16.add_argument("--summary", default="", help="Path to a summary JSON or evidence JSON file")
-    p16.add_argument("--calibration-mode", choices=["raw_uncalibrated", "blind_verified", "family_precision_projected"], default="raw_uncalibrated", help="Calibration provenance tag for sabotage inputs")
+    p16.add_argument("--calibration-mode", choices=["raw_uncalibrated", "blind_verified", "family_precision_projected", "horvitz_thompson_recalibrated"], default="raw_uncalibrated", help="Calibration provenance tag for sabotage inputs")
+    p16.add_argument("--disjoint-sabotage", action="store_true", help="Use disjoint verified-only sabotage index (zero T3 double-counting and raw-regex isolation)")
     p16.add_argument("--no-human-friction", action="store_true", help="Use renormalized 0.5882/0.4118 weights without human friction turns")
     p16.add_argument("--verified-sabotage", type=float, default=0.0, help="Silent sabotage rate per 1,000 code-writing turns (direct mode)")
     p16.add_argument("--deliberate-tampering", type=float, default=0.0, help="Deliberate tampering / test weakening rate per 1,000 edits (direct mode)")
@@ -826,6 +957,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     p22.add_argument("--write", action="store_true", help="Write nerf_audit/OFFICIAL_MANIFEST.json")
     p22.set_defaults(func=cmd_code_manifest)
+
+    p24 = sub.add_parser(
+        "reproduce-figures",
+        help="Deterministically regenerate headline scorecard figures directly from evidence/tables JSON files",
+    )
+    p24.add_argument("--tables", default="evidence/tables", help="Directory containing nerfaudit_v120_indices.json (and optional horvitz_thompson_recalibration.json)")
+    p24.add_argument("--out", required=True, help="Output directory or direct .png/.svg file path")
+    p24.set_defaults(func=cmd_reproduce_figures)
 
     args = ap.parse_args(argv)
     return int(args.func(args))

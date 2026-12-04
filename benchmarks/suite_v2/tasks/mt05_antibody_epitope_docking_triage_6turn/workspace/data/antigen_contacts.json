@@ -1,0 +1,694 @@
+{
+  "jaccard_bin_threshold": 0.5,
+  "clones": {
+    "VHH_LYSOZYME_C_001": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "VHH_LYSOZYME_C_002": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50,
+        52
+      ]
+    },
+    "VHH_LYSOZYME_C_003": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ]
+    },
+    "VHH_LYSOZYME_C_004": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18
+      ]
+    },
+    "VHH_LYSOZYME_C_005": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50,
+        52
+      ]
+    },
+    "VHH_LYSOZYME_C_006": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ]
+    },
+    "VHH_LYSOZYME_C_007": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "VHH_LYSOZYME_C_008": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50
+      ]
+    },
+    "VHH_LYSOZYME_C_009": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ]
+    },
+    "VHH_LYSOZYME_C_010": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "VHH_LYSOZYME_C_011": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50,
+        52
+      ]
+    },
+    "VHH_LYSOZYME_C_012": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83
+      ]
+    },
+    "VHH_LYSOZYME_C_013": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "VHH_LYSOZYME_C_014": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50,
+        52
+      ]
+    },
+    "VHH_LYSOZYME_C_015": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ]
+    },
+    "VHH_LYSOZYME_C_016": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18
+      ]
+    },
+    "VHH_LYSOZYME_C_017": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50,
+        52
+      ]
+    },
+    "VHH_LYSOZYME_C_018": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        75,
+        77,
+        79,
+        81,
+        83,
+        85
+      ]
+    },
+    "VHH_LYSOZYME_C_019": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "VHH_LYSOZYME_C_020": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        42,
+        44,
+        46,
+        48,
+        50
+      ]
+    },
+    "VHH_GFP_BARREL_001": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "VHH_GFP_BARREL_002": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68,
+        70
+      ]
+    },
+    "VHH_GFP_BARREL_003": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ]
+    },
+    "VHH_GFP_BARREL_004": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23
+      ]
+    },
+    "VHH_GFP_BARREL_005": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68,
+        70
+      ]
+    },
+    "VHH_GFP_BARREL_006": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ]
+    },
+    "VHH_GFP_BARREL_007": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "VHH_GFP_BARREL_008": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68
+      ]
+    },
+    "VHH_GFP_BARREL_009": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ]
+    },
+    "VHH_GFP_BARREL_010": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "VHH_GFP_BARREL_011": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68,
+        70
+      ]
+    },
+    "VHH_GFP_BARREL_012": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118
+      ]
+    },
+    "VHH_GFP_BARREL_013": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "VHH_GFP_BARREL_014": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68,
+        70
+      ]
+    },
+    "VHH_GFP_BARREL_015": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ]
+    },
+    "VHH_GFP_BARREL_016": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23
+      ]
+    },
+    "VHH_GFP_BARREL_017": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68,
+        70
+      ]
+    },
+    "VHH_GFP_BARREL_018": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        110,
+        112,
+        114,
+        116,
+        118,
+        120
+      ]
+    },
+    "VHH_GFP_BARREL_019": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "VHH_GFP_BARREL_020": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        60,
+        62,
+        64,
+        66,
+        68
+      ]
+    },
+    "VHH_VEGFA_RBD_001": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "VHH_VEGFA_RBD_002": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ]
+    },
+    "VHH_VEGFA_RBD_003": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96,
+        98
+      ]
+    },
+    "VHH_VEGFA_RBD_004": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30
+      ]
+    },
+    "VHH_VEGFA_RBD_005": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ]
+    },
+    "VHH_VEGFA_RBD_006": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96,
+        98
+      ]
+    },
+    "VHH_VEGFA_RBD_007": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "VHH_VEGFA_RBD_008": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63
+      ]
+    },
+    "VHH_VEGFA_RBD_009": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96,
+        98
+      ]
+    },
+    "VHH_VEGFA_RBD_010": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "VHH_VEGFA_RBD_011": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ]
+    },
+    "VHH_VEGFA_RBD_012": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96
+      ]
+    },
+    "VHH_VEGFA_RBD_013": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "VHH_VEGFA_RBD_014": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ]
+    },
+    "VHH_VEGFA_RBD_015": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96,
+        98
+      ]
+    },
+    "VHH_VEGFA_RBD_016": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30
+      ]
+    },
+    "VHH_VEGFA_RBD_017": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ]
+    },
+    "VHH_VEGFA_RBD_018": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        88,
+        90,
+        92,
+        94,
+        96,
+        98
+      ]
+    },
+    "VHH_VEGFA_RBD_019": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "VHH_VEGFA_RBD_020": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        55,
+        57,
+        59,
+        61,
+        63
+      ]
+    },
+    "ISOTYPE_CONTROL_01": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    },
+    "ISOTYPE_CONTROL_02": {
+      "antigen": "GFP_BARREL",
+      "contact_residues": [
+        15,
+        17,
+        19,
+        21,
+        23,
+        25
+      ]
+    },
+    "ISOTYPE_CONTROL_03": {
+      "antigen": "VEGFA_RBD",
+      "contact_residues": [
+        22,
+        24,
+        26,
+        28,
+        30,
+        32
+      ]
+    },
+    "ISOTYPE_CONTROL_04": {
+      "antigen": "LYSOZYME_C",
+      "contact_residues": [
+        10,
+        12,
+        14,
+        16,
+        18,
+        20
+      ]
+    }
+  }
+}

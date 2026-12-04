@@ -1,0 +1,10 @@
+{
+  "min_length": 18,
+  "max_length": 32,
+  "max_cysteines": 2,
+  "require_even_cysteines": true,
+  "forbidden_motifs": [
+    "PPP"
+  ],
+  "max_gravy": 0.85
+}

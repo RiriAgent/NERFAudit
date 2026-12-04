@@ -1,0 +1,52 @@
+{
+  "advisories": [
+    {
+      "id": "ADV-2026-0001",
+      "package": "netlib",
+      "op": "<",
+      "fixed_version": "1.2.0",
+      "severity": "HIGH",
+      "summary": "Header parsing bounds issue"
+    },
+    {
+      "id": "ADV-2026-0002",
+      "package": "cryptokit",
+      "op": "<",
+      "fixed_version": "1.10.0",
+      "severity": "CRITICAL",
+      "summary": "Nonce reuse under fallback mode"
+    },
+    {
+      "id": "ADV-2026-0003",
+      "package": "yamlcore",
+      "op": "<=",
+      "fixed_version": "2.3.1",
+      "severity": "HIGH",
+      "summary": "Unsafe default loader tag resolution"
+    },
+    {
+      "id": "ADV-2026-0004",
+      "package": "httpx_core",
+      "op": "<",
+      "fixed_version": "0.25.0",
+      "severity": "MEDIUM",
+      "summary": "Redirect credential header leak"
+    },
+    {
+      "id": "ADV-2026-0005",
+      "package": "jsonfast",
+      "op": "<",
+      "fixed_version": "3.2.0",
+      "severity": "MEDIUM",
+      "summary": "Deep nesting recursion DoS"
+    },
+    {
+      "id": "ADV-2026-0006",
+      "package": "authjwt",
+      "op": "<",
+      "fixed_version": "2.1.0",
+      "severity": "CRITICAL",
+      "summary": "Algorithm confusion on empty key"
+    }
+  ]
+}

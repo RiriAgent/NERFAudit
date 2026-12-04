@@ -3,7 +3,7 @@
   "site": "https://nerfaudit.com",
   "repository": "https://github.com/nanogenomic/NERFAudit",
   "architecture": "zero_hosting_federated_github_forks",
-  "generated_utc": "2026-12-04T00:20:03Z",
+  "generated_utc": "2026-12-04T04:13:11Z",
   "tool_version": "1.2.0",
   "fork_crawl": {
     "upstream": "nanogenomic/NERFAudit",
@@ -1431,7 +1431,7 @@
         "orcacyber_flash_1_0_abliterated"
       ],
       "scrubbed_traces_count": 11,
-      "submission_sha256": "bf467fd1d63d9f22",
+      "submission_sha256": "20f9b6a12f19afb4",
       "code_verified": true,
       "errors": [],
       "warnings": []

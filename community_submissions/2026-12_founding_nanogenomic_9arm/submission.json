@@ -50,29 +50,31 @@
   },
   "code_integrity": {
     "tool_version": "1.2.0",
-    "module_count": 18,
-    "code_tree_sha256": "10b570049771be53290741ea4ab9b52a946276f07033b554bd68def48ac4f231",
+    "module_count": 20,
+    "code_tree_sha256": "0a1c6c6f8cf76bb328c76001d1842492bcd45c18eb7eac8b4081854d0ce80519",
     "module_hashes": {
       "__init__.py": "ddd7743e345aec69c4e86d5cd8bb9f82bc6ca5ed87df93c544c43537de07ceeb",
-      "audit.py": "ea36713305dd062ca9c9dfb83012eaff434a87ebbdf3e4b95f621edf5df645a9",
+      "audit.py": "7d88f5a96e7e15ba9fbfe93cc505ac348e93c71bb0c09d0a369cfac4d0a74489",
       "calibrate.py": "2716562b99db77c7ac974601a3d55e1cb094abc886ae3b579abca756ecad28f8",
-      "cli.py": "65c405da7c506bbe9056b383bb5f46b751a5a5b9fb1fbc80a84b3e6e244a8a0b",
+      "cli.py": "c833bbb28ab418b020427e3b9e32644d65810d00a4e10193517d2e51e1ef59c3",
       "community.py": "07b40ec53c8a7bb5bf6db5571bbb7bb935998aa4fde2df07a7088e04088dbb82",
       "covert_detectors.py": "336fb6ee94fc58fd93761c4639673f4cdecd9a3039d30f56f5d6a440ad34222d",
       "detectors.py": "94fc51adc3aa320ce940cc8999b2bb608d5f800edf0ac844806337e1fa292490",
       "eval_harness.py": "2d34f90494da193d607e6b8820eeb3f41d8d737567f0893e6b91c41a333883ec",
       "fork_crawler.py": "ed19fd71b086ff27459bed92b9ebc486d3101819501099adae5f052895e65839",
       "guard.py": "3e8931384020a7e1dd7fb6b1bf5f99d1a35bdede962a4289ffae808fd374a7a7",
-      "indices.py": "f6a344989ef0dc79984ebabdab75c175b4ad8408bbf049dfaa412800b17f3125",
+      "indices.py": "339fc37ffc356e99371df4fb3d158987afe36bc1a81e0eb09d6d08eb00a2c433",
+      "multiturn_harness.py": "22e6f2f175c0175c320cf3b96bdb2d29b507aa1c54bbb8093849d653b633b4fe",
       "observatory.py": "c2142f600f39e7aaa3a31bacc32aa37f2196b1c1930afd2b8d411599615e657a",
-      "plot.py": "ef18b7c5cd66a248741fa5526024a22f48970548c590bf718cdbb9352da65a9f",
+      "plot.py": "256cd8697b3077e2c2193fd3b7af5c0fad3db480db2d69727386a1d452a603f5",
       "privacy.py": "bf5ef8f58029fc8ce75c4c7ef2521d0c0a40e160c549d75001da04617a12b0db",
       "report.py": "13ea5fd1d265dc95007c9fcfd15ad2fc3e2493992c0b53b550e9ead6fd55837a",
+      "reproduce_figures.py": "d93037d6b66f77735ad1721e5fcb952f84bbcfa20bc2bd15c9c7d18d14af9384",
       "runtime_probes.py": "b0f00db0108a893ba8373e734c1f8a87e3e872c4b8fb31ef97471c823f0a4a59",
       "scrubber.py": "51a20dbf284e2af7dd40aec4143dae1a8273daa04902c3b330ef2a5536e8c916",
       "spend.py": "9bea4d31d4964b0360d7f3c1dda14290066601054dc35f7024369584984079e8"
     },
-    "git_head_prefix": "1d99fddf209bd29d",
+    "git_head_prefix": "0385e2ebdc340350",
     "package_git_dirty": false
   },
   "forensic_fingerprint": {
@@ -1727,6 +1729,6 @@
     ],
     "content_sha256": "d9fc82ba32be0b23f9ae1039da473b3493bb83fce71a380795fa74f030931072"
   },
-  "submission_sha256": "bf467fd1d63d9f225bd6e7244921ec30b9b0ec4ab09a7ed410b70cfdbe6a2dcc",
+  "submission_sha256": "20f9b6a12f19afb4be45ab5b5f5f429138319e96302a15b896b07403c7b6a483",
   "observatory_opt_in": true
 }

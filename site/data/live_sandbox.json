@@ -1,5 +1,9 @@
 {
   "schema": "nerfaudit_live_sandbox_baseline.v1",
+  "suite_label": "Single-Turn Smoke Probe (Lower Bound · 40 Receipts)",
+  "probe_scope": "single_turn_lower_bound_smoke_probe",
+  "task_profile": "Trivial single-prompt 100-line unit tasks (2-5 tool calls); 8/8 code pass expected.",
+  "multiturn_stress_suite": "https://github.com/nanogenomic/NERFAudit/tree/main/benchmarks/suite_v2",
   "experiment_date_utc": "2026-12-03",
   "total_runs": 40,
   "fisher_exact_p": 0.007143,

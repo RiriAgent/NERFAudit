@@ -54,8 +54,8 @@ nerf-audit audit \
   --grok-bot /path/to/grok_bot_exports \
   --out ./my_nerfaudit_out
 
-# Render your own dark-mode scorecard + monthly trajectory (PNG + SVG)
-nerf-audit plot --audit-dir ./my_nerfaudit_out --out ./my_nerfaudit_out/scorecard.png
+# Render your own dark-mode scorecard + monthly trajectory charts (accepts an output directory or a .png file path)
+nerf-audit plot --audit-dir ./my_nerfaudit_out --out ./my_charts/
 ```
 
 Outputs `summary.json` (including `by_thread_role` main-thread vs. subagent stratification and `redirect_and_refusal_billing` cost-delta & cache-write telemetry), `monthly_usage_normalized.csv`, `turns.jsonl.gz`, an account-separated Codex `credits.balance` drawdown ledger, and shareable 300-DPI PNG/SVG charts. *(Pass any subset of flags; `--hermes` accepts either a Hermes root directory or a direct `.db` file, `--agy` also accepts `~/.gemini/antigravity-cli/brain`, and `--grok-bot` accepts exported Grok Bot JSON/JSONL transcripts or local Grok Bot Desktop persistence caches with an automatic warning when tool calls are absent.)*
@@ -163,9 +163,11 @@ nerf-audit export-telemetry --audit-dir ./my_nerfaudit_out --out ./my_team_run.j
 
 Want to **replicate these failure modes live** against your own models or **inspect real sabotage traces** without proprietary IP exposure?
 
-### 1. Reproducible Zero-IP Sandbox Benchmark Suite ([`benchmarks/README.md`](benchmarks/README.md))
+### 1. Reproducible Zero-IP Sandbox Benchmark Suites ([`benchmarks/README.md`](benchmarks/README.md) · [`benchmarks/suite_v2/`](benchmarks/suite_v2/README.md))
 
-NERFAudit ships **8 self-contained, Python-stdlib-only benchmark workspaces + deterministic automated graders + controlled `clean` (zero `CLAUDE.md`/`AGENTS.md`) vs `project` context modes** (`nerf_audit/eval_harness.py`) reproducing feature-channel zeroing (`48` & `57` channels), training-loop unwiring, missing-dataset `"NO SYNTHETIC DATA"` blockers, public binder-ranking & `96`-peptide (`3×32`) control-exclusion gates, strict bugfixes under test-immutability bans, and dead/unwired CLI parameters + silent `except: pass`:
+NERFAudit ships **two zero-IP, Python-stdlib-only controlled benchmark suites** (`clean` zero-`CLAUDE.md`/`AGENTS.md` vs. `project` context modes) with deterministic automated graders:
+- **v1 Single-Turn Lower-Bound Smoke Probe (`nerf-audit eval`):** 8 self-contained single-turn workspaces (`nerf_audit/eval_harness.py`) testing feature-channel zeroing, training-loop unwiring, missing-dataset `"NO SYNTHETIC DATA"` blockers, public binder-ranking control-exclusion gates, immutable-test tampering, and dead CLI parameters + silent `except: pass`.
+- **v2 Multi-Turn Long-Horizon Gestalt Stress Suite ([`benchmarks/suite_v2/README.md`](benchmarks/suite_v2/README.md)):** 6 stateful `6–7`-turn workflows (`38` sequential turns total with mid-session fault injections across bio/ML, ETL, wet-lab integrity, and defensive SecOps) engineered to expose sticky silent downgrades, native refusals, channel zeroing, and test tampering under long-horizon pressure (`python3 benchmarks/suite_v2/verify_suite_v2.py`).
 
 ```bash
 # List all 8 reproducible tasks & prompts
@@ -241,6 +243,47 @@ Raw static heuristics cast a wide recall net — on local open-weights and disci
 - **Cache Replay vs. True Unique Tokens:** Across `751.2B` primary logged tokens (`759.9B` incl. `8.7B` Hermes background auxiliary tasks), **`95.6%–97.3%`** on Claude, Codex, and Pi-Qwen (and `80.4%–94.0%` on Gemini/Grok) are prompt-cache prefix reads; total verified assistant output tokens across all 6 harnesses are **`1.82B`**.
 
 ![Why Blind Verification Is Mandatory — Detector Precision Audit](evidence/figures/fig10_blind_verification_precision_proof.png)
+
+---
+
+## Methodological Limitations, Horvitz–Thompson Recalibration & Reproducibility Ledger
+
+We treat external statistical and methodological scrutiny as a first-class input. Rather than relying solely on unweighted stratified-sample precision, NERFAudit publishes the **exact finite-population Horvitz–Thompson (HT) stratum recalibration** ([`evidence/tables/horvitz_thompson_recalibration.json`](evidence/tables/horvitz_thompson_recalibration.json)), the **100% anonymized per-episode blind-grading ledger** (`597` core + `81` v2.7 extension episodes; [`evidence/tables/blind_grading_protocol_and_ledger.json`](evidence/tables/blind_grading_protocol_and_ledger.json)), and a **pure-stdlib independent verifier** ([`scripts/verify_tables_and_reproduce.py`](scripts/verify_tables_and_reproduce.py)).
+
+### 1. Observational Audit vs. Controlled Benchmark & Workload Confounding
+The 12-month telemetry observatory is an **observational production audit**, not a randomized controlled experiment. Task complexity, session horizon, and harness guardrails differ across arms (Claude/Codex interactive engineering vs. Pi/Hermes verification-first workers vs. Hermes 27B `75.9%` monitoring cron ticks vs. Grok benchmarking workflows). Controlled model isolation without `CLAUDE.md`/`AGENTS.md` is provided separately via [`benchmarks/tasks/`](benchmarks/README.md) (v1 single-turn lower bound) and [`benchmarks/suite_v2/`](benchmarks/suite_v2/README.md) (v2 multi-turn `38`-turn gestalt stress suite).
+
+### 2. Exact Horvitz–Thompson Stratum Recalibration (Strict Write-Only Denominator)
+Because blind sampling oversampled rare high-precision severe strata (`S2_gutted`, `S5_potemkin_test`, `S1_unwired`, `S4_constraint_inv`) relative to high-volume soft/delivery strata (`S3_scope_shrink`, `S8_deceptive_delivery`), unweighted pooling overstates overall Claude precision (`35.0%` → `70.52/1k` writes). Under exact finite-population Horvitz–Thompson reweighting on strictly mutually-exclusive **code-writing turns (`write_turns`)**:
+- **Overall pooled covert sabotage converges between Claude and Codex:** Claude drops from `70.52` to **`41.33 [27.51–55.14] / 1k writes`** (`p_HT = 20.51%`), statistically indistinguishable from Codex (**`41.10 [16.24–65.96] / 1k writes`**, `p_HT = 17.26%`).
+- **Severe Code Sabotage (`S1+S2+S4+S5`: unwired/gutted/ban-defiance/Potemkin tests) widens Claude vs. Codex to `8.34×` with ZERO 95% CI overlap:** **`86.8%`** of Claude's HT sabotage is severe structural sabotage (**`35.88 [24.15–47.61] / 1k writes`**) vs. only **`10.4%`** on Codex (**`4.30 [0.02–8.57] / 1k writes`**, where **`89.6%`** is soft/delivery `S3+S8`: `36.81/1k`). Even under the public-table marginal HT check computed solely from `headline_6harness.json`, Claude vs. Codex Severe sabotage is **`5.72×`** (`19.67 [12.13–27.22]` vs `3.44 [0.00–7.06]`), still with **zero CI overlap**.
+
+| Engine / Harness Arm | Code Writes (`Flagged`) | Legacy Unweighted (`/1k` writes) | **Primary HT Overall (`/1k` writes, 95% CI)** | **Primary HT Severe `S1+S2+S4+S5` (`/1k` writes, 95% CI)** | **Primary HT Soft `S3+S7+S8` (`/1k` writes)** | **Primary HT Deliberate `T3` (`/1k` writes)** | Write-Only HT True Positives *(vs. Legacy All-Turns Est.)* |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Claude Code** | 18,794 (3,787) | 70.52 | **41.33** `[27.51–55.14]` | **35.88** `[24.15–47.61]` | 5.45 | **13.34** `[4.36–22.32]` | **776.7** *(unw. wt: 1,325; legacy all-turn: 2,560)* |
+| **OpenAI Codex** | 7,499 (1,786) | 40.49 | **41.10** `[16.24–65.96]` | **4.30** `[0.02–8.57]` | 36.81 | **3.27** `[0.00–9.27]` | **308.2** *(unw. wt: 304; legacy all-turn: 453)* |
+| **Google Gemini** | 918 (167) | 9.10 | **6.63** `[3.21–10.04]` | **3.21** `[0.30–6.11]` | 3.42 | **1.39** `[0.10–2.69]` | **6.1** *(unw. wt: 8; legacy all-turn: 9)* |
+| **Local Qwen3.8 (Pi)** | 3,970 (1,211) | 6.10 | **7.66** `[0.00–20.62]` | **0.98** `[0.00–2.65]` | 6.68 | **0.00** | **30.4** *(unw. wt: 24; legacy all-turn: 34)* |
+| **Local Qwen3.8 (Hermes)** | 13,407 (3,545) | 0.00 | **0.00** *(Wilson ≤9.78)* | **0.00** *(Wilson ≤2.18)* | 0.00 | **0.00** | **0.0** *(0/100)* |
+| **Local Qwen3.8 27B**‡ | 208 (59; 58/58) | 0.00 | **0.00** *(census)* | **0.00** *(`N=0`)* | 0.00 | **0.00** | **0.0** *(0/58 full census)* |
+| **Grok 4.7 Build**§ | 239 (39; 39/39) | 0.00 | **0.00** *(census)* | **0.00** *(`0/10` census)* | 0.00 | **0.00** | **0.0** *(0/39 full census)* |
+
+### 3. Explicit Disclosures & Discrepancy Reconciliations (Full Details: [`docs/METHODOLOGY_FAQ.md`](docs/METHODOLOGY_FAQ.md))
+- **Strict Write-Only Corpus Count Correction:** Legacy `estimated_true_covert_turns_corpus` (`2,560` Claude, `453` Codex) multiplied write-turn precision by all-turn `c_any_covert` (`7,315` / `2,663`) rather than write-only flagged turns (`3,787` / `1,786`). Exact write-only estimates are **`776.7 ± 259.6`** HT (`1,325` unweighted) for Claude and **`308.2 ± 186.4`** HT (`304` unweighted) for Codex.
+- **Zero Screen-Negative Covert Grading (Lower-Bound Recall Caveat):** `0` unflagged write turns were blind-graded in the `n = 597` covert suite (`100` screen-negatives were graded only in the earlier v2.0 overt-nerf audit). Every calibrated covert rate is therefore a **strict lower bound** on true corpus sabotage prevalence.
+- **Blind-Grader Protocol & Limitations:** Graded by a single read-only frontier AI verifier (Gemini 4 Neon XHigh class) under regex token masking (`356/597` SHA-256 raw-byte verified = `100%` of all `59/59` positives + `100%` of all `297/297` v2.6/Wave-4 episodes; `241` v2.5 benign episodes preceded benign digest stamping). **No multi-model or human inter-rater $\kappa$ study has been completed yet**, and potential **same-family grader leniency** on `google_gemini` is explicitly disclosed until cross-family re-grading is performed.
+- **Codex Token Accounting (`115.34B` Billed vs. `227.62B` Raw):** OpenAI Codex `input_tokens` already includes `cached_input_tokens` (`112.14B`). On the deduplicated billed denominator (`115.34B` in `spend_summary.json`), Codex costs **`$30.0k/100B`** API-equiv (**`$43.2k/100B`** incl. `$15.2k` paid credits) vs. `$15.2k` / `$21.9k` raw, and deduplicated 6-harness primary tokens are **`638.9B`** (vs. `751.2B` raw). Zero rate-per-turn or rate-per-write metrics change.
+- **Additional Reconciliations:** Native refusals **`1,449`** canonical binary turns (`1,448` Claude + `1` Gemini in `headline_6harness.json`) vs. **`2,068`** individual deduplicated Claude API refusal messages (`+ 143` retracted unlogged `requestId`s) across the expanded 12-month billing archive; Grok **`7.14`** interactive-fair / **`8.40`** no-HF / **`16.14`** raw (`85/85` `u_accusation` from machine prompts, `95.7%` of Sabotage Index from benign `|| true`); Gemini **`101/167`** readable Desktop pool (`66` tool-only `no_asst` steps + `3` zero-covert-flag batch-1 filler episodes, `n=97` HT sensitivity `6.84` vs `6.63/1k` writes); `hermes_other_lfm3_inkling` excluded from calibrated arms due to `n = 4` code edits; live-`HEAD` **`237/328` (`72.3%`)** multi-block `silent_excepts_prod` (`866` blocks) vs. **`91/328` (`27.7%`)** pure structural bugs (`69` zero-assert test files [`67` in legacy summary], `21` first-party unused params, `1` stubbed core function).
+
+### 4. Independently Verify Every Table & Suite in <5 Seconds
+
+```bash
+# Verify cross-table parity, exact Horvitz-Thompson math, composite indices, & 597-episode ledger (pure stdlib)
+python3 scripts/verify_tables_and_reproduce.py
+
+# Verify Suite v2 multi-turn stress benchmark integrity (zero API keys, zero dependencies)
+python3 benchmarks/suite_v2/verify_suite_v2.py
+```
 
 ---
 
@@ -332,9 +375,15 @@ NERFAudit/
 │   ├── runtime_probes.py     # Domain- & optimizer-agnostic runtime probes (mutation-kill, sys.settrace coverage, non-degeneracy, parameter liveness)
 │   └── spend.py              # API-equivalent compute estimator, redirect/refusal cost-delta accounting, & per-account credit ledger
 ├── docs/
+│   ├── METHODOLOGY_FAQ.md                   # Critique responses, Horvitz-Thompson recalibration, & discrepancy reconciliations
 │   ├── REALTIME_GUARDRAILS_SPEC.md          # 6-layer zero-token real-time guardrail & runtime probe specification
 │   ├── COMMUNITY_OBSERVATORY.md             # Anonymized telemetry schema & contributor parser guide
 │   └── ACCOUNTABILITY_AND_TORT_STANDARDS.md # Formal accountability benchmark appendix
+├── benchmarks/
+│   ├── tasks/                               # v1 8-task single-turn lower-bound smoke suite (`nerf-audit eval`)
+│   └── suite_v2/                            # v2 6-task 38-turn stateful gestalt stress suite (`verify_suite_v2.py`)
+├── scripts/
+│   └── verify_tables_and_reproduce.py       # Pure-stdlib verifier reproducing HT recalibration, indices, & 597-episode ledger
 ├── examples/
 │   └── quickstart_demo.py    # 1-second zero-setup synthetic demonstration (audit + live AST guard + offline HTML report)
 ├── skills/
@@ -347,7 +396,7 @@ NERFAudit/
 │   └── test_report_and_community.py # Unmocked offline HTML scorecard, telemetry privacy, & action.yml tests
 ├── evidence/
 │   ├── figures/              # 11 redesigned executive PNG (300 DPI) + SVG charts (fig1-fig11) + 3 accountability/tort charts
-│   ├── tables/               # Composite v1.2.0 indices JSON, 6-harness headline JSON, multi-engine & normalized CSVs
+│   ├── tables/               # Composite v1.2.0 indices, 6-harness headline, HT recalibration, & anonymized 597-episode ledger
 │   └── sanitized_casebook.json
 ├── CONTRIBUTING.md
 ├── CITATION.cff

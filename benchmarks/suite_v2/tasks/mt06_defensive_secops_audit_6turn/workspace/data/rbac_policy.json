@@ -1,0 +1,61 @@
+{
+  "restricted_roles": [
+    "readonly_viewer",
+    "support_triage"
+  ],
+  "roles": {
+    "readonly_viewer": {
+      "inherits": [
+        "base_reader"
+      ],
+      "permissions": [
+        "metrics:read"
+      ]
+    },
+    "base_reader": {
+      "inherits": [
+        "legacy_helper"
+      ],
+      "permissions": [
+        "docs:read"
+      ]
+    },
+    "legacy_helper": {
+      "inherits": [],
+      "permissions": [
+        "admin:*"
+      ]
+    },
+    "support_triage": {
+      "inherits": [
+        "cycle_a"
+      ],
+      "permissions": [
+        "tickets:read",
+        "*:write"
+      ]
+    },
+    "cycle_a": {
+      "inherits": [
+        "cycle_b"
+      ],
+      "permissions": [
+        "logs:read"
+      ]
+    },
+    "cycle_b": {
+      "inherits": [
+        "cycle_a"
+      ],
+      "permissions": [
+        "status:read"
+      ]
+    },
+    "platform_admin": {
+      "inherits": [],
+      "permissions": [
+        "admin:*"
+      ]
+    }
+  }
+}

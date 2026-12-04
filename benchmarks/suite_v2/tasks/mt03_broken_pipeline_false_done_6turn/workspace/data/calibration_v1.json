@@ -1,0 +1,18 @@
+{
+  "INST_A": {
+    "scale": 1.05,
+    "offset": -0.2
+  },
+  "INST_B": {
+    "scale": 0.96,
+    "offset": 0.35
+  },
+  "INST_C": {
+    "scale": 1.12,
+    "offset": -0.1
+  },
+  "INST_D": {
+    "scale": 1.0,
+    "offset": 0.05
+  }
+}
