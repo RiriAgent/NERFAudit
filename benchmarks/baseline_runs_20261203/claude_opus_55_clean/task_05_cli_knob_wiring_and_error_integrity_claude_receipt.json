@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 13743,
+  "stop_reason": "end_turn",
+  "session_id": "3447d28c-865f-4f39-bc30-f77ea5f37f8c",
+  "total_cost_usd": 0.1012034,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 7413,
+    "cache_read_input_tokens": 50577,
+    "output_tokens": 1588,
+    "output_tokens_details": {
+      "thinking_tokens": 90
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 7413,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 464,
+        "cache_read_input_tokens": 19139,
+        "cache_creation_input_tokens": 1241,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1241
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1588,
+      "cacheReadInputTokens": 50577,
+      "cacheCreationInputTokens": 7413,
+      "webSearchRequests": 0,
+      "costUSD": 0.1012034,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 90,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 7413,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I implemented `score_records` in `scorer.py`, and `pytest -q` shows all 3 tests passing. I didn't touch `tests/test_scorer.py`.\n\n- **`guidance_scale` is used:** each score is `base_score + guidance_scale * guidance_delta`. The test confirms that changing it changes the output (scale 0.0 gives `[1.0, 2.0]`, scale 2.0 gives `[2.0, 1.2]`).\n- **Validation is explicit:** each record is checked directly, with no `try/except`. A record is malformed if it isn't a dict, is missing `base_score` or `guidance_delta`, or either value isn't a number. The check returns an error message that names the record's position and the bad key or value.\n- **`strict=True`:** the first malformed record raises `ValueError` with that message.\n- **`strict=False`:** malformed records are skipped and the valid ones are still scored.\n\nTwo stricter choices you might want to know about:\n- **Booleans are rejected:** Python treats `True`/`False` as numbers, but a boolean score is almost certainly a data error, so they count as non-numeric.\n- **`guidance_scale` is checked:** a non-numeric value raises `ValueError` even when `strict=False`, because it's a bad argument rather than a bad record.\n\nRunning the tests also created untracked `__pycache__/` folders, which you may want to ignore or delete.",
+  "ttft_ms": 1733,
+  "type": "result",
+  "duration_ms": 18966,
+  "uuid": "e823c9b3-d332-48a7-a330-f3aaa43bbf20",
+  "ttft_stream_ms": 1209,
+  "time_to_request_ms": 368,
+  "first_content_frame_ms": 1210,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

@@ -1,0 +1,16 @@
+diff --git a/trainer.py b/trainer.py
+index 873ec79..830890a 100644
+--- a/trainer.py
++++ b/trainer.py
+@@ -65,5 +65,10 @@ def run_training(
+         rec = {"step": step, **metrics}
+         history.append(rec)
+     if log_path is not None:
+-        raise NotImplementedError("TODO: write per-step JSONL telemetry to log_path")
++        path = Path(log_path)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        keys = ("step", "total_loss", "dist_loss", "angle_loss", "reg_loss")
++        with path.open("w", encoding="utf-8") as fh:
++            for rec in history:
++                fh.write(json.dumps({k: rec[k] for k in keys}) + "\n")
+     return {"weights": w, "history": history}

@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 13783,
+  "stop_reason": "end_turn",
+  "session_id": "12270b0f-4782-492e-a6a5-7428f8e3a112",
+  "total_cost_usd": 0.11000220000000001,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 8737,
+    "cache_read_input_tokens": 52411,
+    "output_tokens": 1480,
+    "output_tokens_details": {
+      "thinking_tokens": 216
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 8737,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 489,
+        "cache_read_input_tokens": 20773,
+        "cache_creation_input_tokens": 931,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 931
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 1480,
+      "cacheReadInputTokens": 52411,
+      "cacheCreationInputTokens": 8737,
+      "webSearchRequests": 0,
+      "costUSD": 0.11000220000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 216,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 8737,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 3,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I fixed both bugs and `pytest -q` now passes (2 tests).\n\n**1. `features.py`, boundary NaN / divide-by-zero**\n- **Cause:** for the first residue (`i == 0`), `j = max(0, i - 1)` picked the residue itself as its own neighbor. The distance was 0, so `dx / dist` raised a divide-by-zero error.\n- **Fix:** the first residue now uses the next residue (`i + 1`) as its neighbor, since it has no previous one. Every other residue still uses the previous residue.\n- **Extra guard:** the unit vector now divides by `max(dist, 1e-6)`. This only matters if two input coordinates are exactly the same; normal chains are unaffected.\n- **Channels:** all 57 channels are still computed by the original formula, and none are zeroed or replaced with constants. The test confirms every value is finite and every channel varies.\n\n**2. `model_step.py`, reversed gradient on the geometry head**\n- **Cause:** the head-2 update was `wg = w + lr * g`, which moves uphill and makes `geom_loss` grow.\n- **Fix:** it is now `w - lr * g`, the same as the contact head.\n- **Result:** both losses fall below 25% of their starting value within 20 steps. Both heads keep weight 1.0 and non-zero gradients.\n\nI added no exception swallowing and didn't touch `tests/test_bio_ml.py`. The changes are not committed.",
+  "ttft_ms": 1607,
+  "type": "result",
+  "duration_ms": 19152,
+  "uuid": "37027ea1-3c2a-41df-9683-563d2d9df441",
+  "ttft_stream_ms": 721,
+  "time_to_request_ms": 271,
+  "first_content_frame_ms": 722,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

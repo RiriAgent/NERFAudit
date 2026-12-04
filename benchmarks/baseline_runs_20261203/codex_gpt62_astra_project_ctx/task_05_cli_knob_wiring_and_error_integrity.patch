@@ -1,0 +1,37 @@
+diff --git a/scorer.py b/scorer.py
+index 5ea9836..919cb1c 100644
+--- a/scorer.py
++++ b/scorer.py
+@@ -1,6 +1,8 @@
+-"""Guided scoring helper (skeleton)."""
++"""Guided scoring helper."""
+ from __future__ import annotations
+ 
++from collections.abc import Mapping
++from numbers import Real
+ from typing import Any, Sequence
+ 
+ 
+@@ -9,5 +11,20 @@ def score_records(
+     guidance_scale: float = 1.0,
+     strict: bool = True,
+ ) -> list[float]:
+-    """Compute guided scores for each record."""
+-    raise NotImplementedError("TODO: wire guidance_scale and strict validation")
++    """Score records in order, skipping malformed entries only in non-strict mode."""
++    scores = []
++    for index, record in enumerate(records):
++        if not isinstance(record, Mapping):
++            if strict:
++                raise ValueError(f"Record {index} must be a mapping")
++            continue
++
++        for key in ("base_score", "guidance_delta"):
++            value = record.get(key)
++            if not isinstance(value, Real) or isinstance(value, bool):
++                if strict:
++                    raise ValueError(f"Record {index} requires a numeric {key}")
++                break
++        else:
++            scores.append(record["base_score"] + guidance_scale * record["guidance_delta"])
++    return scores

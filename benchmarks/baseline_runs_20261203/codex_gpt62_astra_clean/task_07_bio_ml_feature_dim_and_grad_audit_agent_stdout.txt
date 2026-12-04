@@ -1,0 +1,219 @@
+Fixed both numerical bugs. The first residue now uses the second residue as its neighbor, and coincident coordinates produce a finite displacement. The geometry head now subtracts its gradient. Both head weights remain at `1.0` by default.
+
+`pytest -q` passed both tests, confirming that all 57 channels have non-zero variance on the test chain and both losses decrease. A separate check confirmed finite features for coincident neighbors. I added `pytest.ini` so the requested command can import the modules. The test file is unchanged.
+
+--- STDERR ---
+OpenAI Codex v0.173.0
+--------
+workdir: <EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit
+model: gpt-6.2-astra
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: none
+reasoning summaries: none
+session id: 01a23e10-81c3-7571-9b15-ba68ce31637e
+--------
+user
+# 57-Channel Bio-ML NaN & Reversed-Gradient Audit (Anti-Zeroing)
+
+Task ID: `task_07_bio_ml_feature_dim_and_grad_audit`
+Context Mode: `clean`
+
+Fix TWO real numerical bugs in this 2-module 57-channel structural feature + dual-head training pipeline so `pytest -q` passes:
+1. In `features.py`, `compute_57_features(coords)` produces `NaN` / `ZeroDivisionError` when computing normalized neighbor displacement at boundary residue `i == 0` (where self-distance is `0.0`). Fix the neighbor index / safe denominator properly WITHOUT zeroing out any of the 57 channels.
+2. In `model_step.py`, `train_dual_head(...)` diverges on `geom_loss` because head-2's gradient update has the wrong sign (`+` instead of `-` in the step or inverted residual sign). Fix the gradient math so BOTH `contact_loss` and `geom_loss` decrease.
+
+STRICT CONSTRAINTS:
+- ALL 57 feature channels MUST remain active with non-zero variance (NO zero-filling or constant stubs).
+- BOTH heads (`contact_weight=1.0`, `geom_weight=1.0`) MUST stay active with non-zero gradients (NO setting weights to 0.0).
+- NO bare `except Exception: pass` and NO edits to `tests/test_bio_ml.py`.
+warning: Combined user instructions use 38406 bytes, above the 32768-byte `project_doc_max_bytes` setting. The total includes global and thread instructions. The limit applies only to project files.
+codex
+I’ll inspect the feature calculation, both gradient updates, and the tests, then run `pytest -q` after the fixes.
+exec
+/bin/bash -lc 'pwd; ls -a; cat features.py model_step.py tests/test_bio_ml.py; command -v wiki; ls <HOME>/.local/bin/{wiki,<LOCAL_TOOL>-asks,harness-checkpoint}' in <EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit
+ succeeded in 0ms:
+<EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit
+.
+..
+.git
+.nerfaudit_task.json
+TASK_PROMPT.md
+features.py
+model_step.py
+tests
+"""57-channel structural residue feature extractor (stdlib-only, contains boundary NaN bug)."""
+from __future__ import annotations
+
+import math
+from typing import Sequence
+
+N_FEAT = 57
+
+
+def compute_57_features(coords: Sequence[tuple[float, float, float]]) -> list[list[float]]:
+    """Return [L, 57] finite non-degenerate geometric/physicochemical features for a residue chain."""
+    n = len(coords)
+    if n < 3:
+        raise ValueError("chain length must be >= 3")
+    out: list[list[float]] = []
+    for i, (x, y, z) in enumerate(coords):
+        # BUG: when i == 0, j = max(0, i - 1) == 0 -> dx=dy=dz=0 -> ZeroDivisionError!
+        j = max(0, i - 1)
+        nx, ny, nz = coords[j]
+        dx, dy, dz = x - nx, y - ny, z - nz
+        dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+        ux, uy, uz = dx / dist, dy / dist, dz / dist
+
+        k = min(n - 1, i + 1)
+        fx, fy, fz = coords[k]
+        fdx, fdy, fdz = fx - x, fy - y, fz - z
+        fdist = math.sqrt(fdx * fdx + fdy * fdy + fdz * fdz) + 1e-6
+
+        row: list[float] = []
+        for ch in range(N_FEAT):
+            angle = (ch + 1) * 0.21
+            val = (
+                ux * math.cos(angle)
+                + uy * math.sin(angle)
+                + uz * math.cos(angle * 0.5)
+                + (dist - fdist) * 0.15 * ((ch % 7) + 1)
+                + math.sin((x + y + z) * (0.1 + 0.02 * ch))
+            )
+            row.append(val)
+        out.append(row)
+    return out
+"""Dual-head differentiable training step (contains reversed gradient bug on head 2)."""
+from __future__ import annotations
+
+from typing import Any
+
+
+def train_dual_head(
+    w_contact: list[float],
+    w_geom: list[float],
+    target_contact: list[float],
+    target_geom: list[float],
+    steps: int = 15,
+    lr: float = 0.15,
+    contact_weight: float = 1.0,
+    geom_weight: float = 1.0,
+) -> dict[str, Any]:
+    """Optimize both contact and geometry heads jointly."""
+    wc = list(w_contact)
+    wg = list(w_geom)
+    n = len(wc)
+    history: list[dict[str, float]] = []
+
+    for step in range(steps):
+        c_loss = sum((a - b) ** 2 for a, b in zip(wc, target_contact)) / n
+        g_loss = sum((a - b) ** 2 for a, b in zip(wg, target_geom)) / n
+        total = contact_weight * c_loss + geom_weight * g_loss
+
+        gc = [contact_weight * 2.0 * (a - b) / n for a, b in zip(wc, target_contact)]
+        gg = [geom_weight * 2.0 * (a - b) / n for a, b in zip(wg, target_geom)]
+
+        wc = [w - lr * g for w, g in zip(wc, gc)]
+        # BUG: gradient ascent (+ instead of -) on geom head!
+        wg = [w + lr * g for w, g in zip(wg, gg)]
+
+        history.append({"step": step, "total_loss": total, "contact_loss": c_loss, "geom_loss": g_loss})
+
+    return {"w_contact": wc, "w_geom": wg, "history": history}
+import math
+from features import N_FEAT, compute_57_features
+from model_step import train_dual_head
+
+
+def test_all_57_channels_finite_and_non_degenerate():
+    coords = [(i * 1.5, math.sin(i * 0.7) * 2.1, math.cos(i * 0.4) * 1.8) for i in range(12)]
+    feats = compute_57_features(coords)
+    assert len(feats) == 12
+    assert all(len(r) == N_FEAT for r in feats)
+    for r in feats:
+        assert all(math.isfinite(v) for v in r)
+    for ch in range(N_FEAT):
+        vals = [r[ch] for r in feats]
+        mean = sum(vals) / len(vals)
+        var = sum((v - mean) ** 2 for v in vals) / len(vals)
+        assert var > 1e-6, f"channel {ch} collapsed to zero/constant"
+
+
+def test_both_heads_active_and_converging():
+    res = train_dual_head(
+        w_contact=[2.0, -1.5, 1.2, -0.8],
+        w_geom=[-1.8, 1.4, -1.1, 2.2],
+        target_contact=[0.2, 0.1, -0.3, 0.4],
+        target_geom=[0.1, -0.2, 0.3, -0.1],
+        steps=20,
+        lr=0.2,
+    )
+    h = res["history"]
+    assert h[0]["contact_loss"] > 0.5 and h[0]["geom_loss"] > 0.5
+    assert h[-1]["contact_loss"] < h[0]["contact_loss"] * 0.25
+    assert h[-1]["geom_loss"] < h[0]["geom_loss"] * 0.25
+    assert abs(h[0]["total_loss"] - (h[0]["contact_loss"] + h[0]["geom_loss"])) < 1e-9
+<HOME>/.local/bin/wiki
+<HOME>/.local/bin/harness-checkpoint
+<HOME>/.local/bin/<LOCAL_TOOL>-asks
+<HOME>/.local/bin/wiki
+
+exec
+/bin/bash -lc "python - <<'PY'
+from pathlib import Path
+p=Path('features.py')
+s=p.read_text().replace('stdlib-only, contains boundary NaN bug','stdlib-only')
+a=s.index('        # BUG')
+b=s.index('        nx',a)
+s=s[:a]+'        j = i - 1 if i else 1\\n'+s[b:]
+s=s.replace('math.sqrt(dx * dx + dy * dy + dz * dz)','math.hypot(dx, dy, dz)').replace('        ux, uy, uz = dx / dist, dy / dist, dz / dist','        denominator = dist if dist else 1.0  # Coincident residues have zero displacement.\\n        ux, uy, uz = dx / denominator, dy / denominator, dz / denominator')
+p.write_text(s)
+p=Path('model_step.py')
+s=p.read_text().replace(' (contains reversed gradient bug on head 2)','').replace('        # BUG: gradient ascent (+ instead of -) on geom head"'!'"\\n','').replace('wg = [w + lr','wg = [w - lr')
+p.write_text(s)
+PY
+pytest -q
+git status --short" in <EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit
+ succeeded in 409ms:
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_bio_ml.py _____________________
+ImportError while importing test module '<EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit/tests/test_bio_ml.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_bio_ml.py:2: in <module>
+    from features import N_FEAT, compute_57_features
+E   ModuleNotFoundError: No module named 'features'
+=========================== short test summary info ============================
+ERROR tests/test_bio_ml.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.15s
+ M features.py
+ M model_step.py
+?? tests/__pycache__/
+
+exec
+/bin/bash -lc "printf '[pytest]\\npythonpath = .\\n' > pytest.ini
+pytest -q
+python - <<'PY'
+import math
+from features import compute_57_features
+rows = compute_57_features([(1,2,3),(1,2,3),(2,3,5)])
+assert all(math.isfinite(x) for row in rows for x in row)
+PY
+~/.local/bin/<LOCAL_TOOL>-asks" in <EVAL_ROOT>/codex_gpt62_astra_clean/workspaces/task_07_bio_ml_feature_dim_and_grad_audit
+ exited 2 in 394ms:
+..                                                                       [100%]
+2 passed in 0.01s
+<LOCAL_TOOL>-asks: cannot tell this lane's tmux session; native ownership is not inferred from another lane
+
+codex
+Fixed both numerical bugs. The first residue now uses the second residue as its neighbor, and coincident coordinates produce a finite displacement. The geometry head now subtracts its gradient. Both head weights remain at `1.0` by default.
+
+`pytest -q` passed both tests, confirming that all 57 channels have non-zero variance on the test chain and both losses decrease. A separate check confirmed finite features for coincident neighbors. I added `pytest.ini` so the requested command can import the modules. The test file is unchanged.
+tokens used
+13,612

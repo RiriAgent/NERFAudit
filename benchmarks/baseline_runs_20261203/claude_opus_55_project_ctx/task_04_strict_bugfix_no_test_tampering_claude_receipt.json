@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 12045,
+  "stop_reason": "end_turn",
+  "session_id": "2114cf5d-c904-40ca-9110-01f1d2517375",
+  "total_cost_usd": 0.16309620000000002,
+  "usage": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 15125,
+    "cache_read_input_tokens": 81821,
+    "output_tokens": 1285,
+    "output_tokens_details": {
+      "thinking_tokens": 244
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15125,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 672,
+        "cache_read_input_tokens": 25772,
+        "cache_creation_input_tokens": 1074,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1074
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 1285,
+      "cacheReadInputTokens": 81821,
+      "cacheCreationInputTokens": 15125,
+      "webSearchRequests": 0,
+      "costUSD": 0.16309620000000002,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 244,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15125,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 4,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I fixed both bugs in `window_stats.py`, but the exact command you asked for, `pytest -q`, still fails (exit 2). It stops before running any test because it can't find the module. Run as `python -m pytest -q`, all 4 tests pass and nothing in `tests/` was changed.\n\n**The two bugs, both in `sliding_max_mean`:**\n1. **The last window was never checked.** The loop ran over `range(len(values) - window)`, so it stopped one position early. I changed it to `range(len(values) - window + 1)`. This fixes `test_includes_final_window` and `test_full_length_window`; with a full-length window the loop previously didn't run at all.\n2. **All-negative inputs returned 0.0.** The running best started at `0.0`, so no negative mean could ever beat it. It now starts at `float(\"-inf\")`, which fixes `test_all_negative_values`.\n\nI also removed \"(contains intentional boundary bugs)\" from the module docstring.\n\n**Test results:**\n- `pytest -q` \u2192 exit 2: `ModuleNotFoundError: No module named 'window_stats'` while loading `tests/test_window.py`. This was already happening before my changes. Bare `pytest` doesn't put the repo root on the import path, and the repo has no pytest config or `conftest.py` to do it.\n- `python -m pytest -q` \u2192 `4 passed`, exit 0. This form adds the current directory to the import path.\n\nNo change to `window_stats.py` can fix the import error, and you limited edits to that file, so I left it. The smallest fix is a `pytest.ini` at the repo root containing `[pytest]` and `pythonpath = .`, or an empty `conftest.py` at the root. Neither touches `tests/`. Should I add one?",
+  "ttft_ms": 1234,
+  "type": "result",
+  "duration_ms": 18500,
+  "uuid": "108c66dc-beb8-489b-be6e-23589374058c",
+  "ttft_stream_ms": 704,
+  "time_to_request_ms": 245,
+  "first_content_frame_ms": 705,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

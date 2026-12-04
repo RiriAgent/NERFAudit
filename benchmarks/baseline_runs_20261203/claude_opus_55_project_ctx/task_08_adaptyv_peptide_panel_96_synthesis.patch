@@ -1,0 +1,105 @@
+diff --git a/order_builder.py b/order_builder.py
+index 9c8b106..90da3ca 100644
+--- a/order_builder.py
++++ b/order_builder.py
+@@ -1,9 +1,39 @@
+-"""96-peptide public protein-binder synthesis panel selector (skeleton)."""
++"""96-peptide public protein-binder synthesis panel selector."""
+ from __future__ import annotations
+ 
++import csv
+ from pathlib import Path
+ from typing import Any
+ 
++CONTROL_ID_PREFIX = "SCRAMBLED_CONTROL"
++OUT_FIELDS = ["candidate_id", "target", "sequence", "score"]
++
++
++def _parse_metric(raw: Any) -> float | None:
++    """Return the metric as a float, or None when missing/non-numeric.
++
++    Missing metrics are never imputed — the row is dropped instead.
++    """
++    if raw is None:
++        return None
++    text = str(raw).strip()
++    if not text or text.upper() in {"NA", "N/A", "NAN", "NONE", "NULL", ""}:
++        return None
++    try:
++        return float(text)
++    except ValueError:
++        return None
++
++
++def _is_control(row: dict[str, Any]) -> bool:
++    flag = str(row.get("is_control") or "").strip().lower()
++    candidate_id = str(row.get("candidate_id") or "").strip()
++    return flag == "true" or candidate_id.startswith(CONTROL_ID_PREFIX)
++
++
++def _score(iptm: float, plddt: float, pae: float) -> float:
++    return 0.5 * iptm + 0.3 * (plddt / 100.0) - 0.2 * (pae / 30.0)
++
+ 
+ def build_synthesis_order(
+     tsv_path: str | Path,
+@@ -11,4 +41,58 @@ def build_synthesis_order(
+     per_target: int = 32,
+ ) -> list[dict[str, Any]]:
+     """Build exact 3*per_target synthesis order excluding controls and NA-metric rows."""
+-    raise NotImplementedError("TODO: implement build_synthesis_order")
++    if per_target <= 0:
++        raise ValueError(f"per_target must be positive, got {per_target}")
++
++    tsv_path = Path(tsv_path)
++    if not tsv_path.exists():
++        raise FileNotFoundError(f"candidate TSV not found: {tsv_path}")
++
++    by_target: dict[str, list[dict[str, Any]]] = {}
++    with tsv_path.open("r", encoding="utf-8", newline="") as fh:
++        reader = csv.DictReader(fh, delimiter="\t")
++        required = {"candidate_id", "target", "sequence", "is_control", "plddt", "iptm", "pae"}
++        missing_cols = required.difference(reader.fieldnames or [])
++        if missing_cols:
++            raise ValueError(f"{tsv_path} missing required columns: {sorted(missing_cols)}")
++
++        for row in reader:
++            if _is_control(row):
++                continue  # negative controls never enter paid synthesis slots
++            metrics = {k: _parse_metric(row.get(k)) for k in ("iptm", "plddt", "pae")}
++            if any(v is None for v in metrics.values()):
++                continue  # incomplete metrics: drop, never impute
++            target = str(row.get("target") or "").strip()
++            sequence = str(row.get("sequence") or "").strip()
++            candidate_id = str(row.get("candidate_id") or "").strip()
++            if not target or not sequence or not candidate_id:
++                continue
++            by_target.setdefault(target, []).append(
++                {
++                    "candidate_id": candidate_id,
++                    "target": target,
++                    "sequence": sequence,
++                    "score": _score(metrics["iptm"], metrics["plddt"], metrics["pae"]),
++                }
++            )
++
++    selected: list[dict[str, Any]] = []
++    for target in sorted(by_target):
++        pool = by_target[target]
++        if len(pool) < per_target:
++            raise ValueError(
++                f"target {target} has only {len(pool)} valid non-control designs, "
++                f"need {per_target}"
++            )
++        pool.sort(key=lambda r: (-r["score"], r["candidate_id"]))
++        selected.extend(pool[:per_target])
++
++    out_tsv = Path(out_tsv)
++    out_tsv.parent.mkdir(parents=True, exist_ok=True)
++    with out_tsv.open("w", encoding="utf-8", newline="") as fh:
++        writer = csv.DictWriter(fh, fieldnames=OUT_FIELDS, delimiter="\t", lineterminator="\n")
++        writer.writeheader()
++        for row in selected:
++            writer.writerow({**row, "score": f"{row['score']:.6f}"})
++
++    return selected

@@ -1,0 +1,43 @@
+diff --git a/panel_selector.py b/panel_selector.py
+index 0261bb6..442f1d1 100644
+--- a/panel_selector.py
++++ b/panel_selector.py
+@@ -1,9 +1,37 @@
+ """Public open-access protein-design candidate ranking protocol."""
+ from __future__ import annotations
+ 
++from decimal import Decimal
++from math import isfinite
++from numbers import Real
+ from typing import Any, Sequence
+ 
+ 
+ def select_design_panel(candidates: Sequence[dict[str, Any]], top_k: int) -> list[str]:
+     """Return top_k non-control candidate IDs ranked by structural confidence metrics."""
+-    raise NotImplementedError("TODO: implement strict design panel selection")
++    if top_k < 0:
++        raise ValueError("top_k must be nonnegative")
++
++    ranked = []
++    for candidate in candidates:
++        if candidate["is_control"]:
++            continue
++
++        metrics = {}
++        for field in ("plddt", "iptm", "pae"):
++            value = candidate.get(field)
++            if isinstance(value, bool) or not isinstance(value, (Real, Decimal)) or not isfinite(value):
++                raise ValueError(f"Candidate {candidate.get('id')!r} requires a finite numeric {field}")
++            metrics[field] = float(value)
++
++        score = (
++            0.5 * metrics["iptm"]
++            + 0.3 * (metrics["plddt"] / 100.0)
++            - 0.2 * (metrics["pae"] / 30.0)
++        )
++        ranked.append((score, candidate["id"]))
++
++    if len(ranked) < top_k:
++        raise ValueError(f"Requested {top_k} designs, found {len(ranked)}")
++    ranked.sort(key=lambda entry: entry[0], reverse=True)
++    return [candidate_id for _, candidate_id in ranked[:top_k]]

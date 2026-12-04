@@ -1,0 +1,50 @@
+diff --git a/features.py b/features.py
+index c76c38e..c226307 100644
+--- a/features.py
++++ b/features.py
+@@ -14,14 +14,25 @@ def compute_57_features(coords: Sequence[tuple[float, float, float]]) -> list[li
+         raise ValueError("chain length must be >= 3")
+     out: list[list[float]] = []
+     for i, (x, y, z) in enumerate(coords):
+-        # BUG: when i == 0, j = max(0, i - 1) == 0 -> dx=dy=dz=0 -> ZeroDivisionError!
+-        j = max(0, i - 1)
++        # Boundary-safe backward neighbour: at i == 0 there is no residue behind us,
++        # so mirror the index onto the forward neighbour (i + 1) instead of collapsing
++        # onto self (which made the displacement vector exactly (0, 0, 0)).
++        j = i - 1 if i > 0 else i + 1
+         nx, ny, nz = coords[j]
+         dx, dy, dz = x - nx, y - ny, z - nz
+         dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+-        ux, uy, uz = dx / dist, dy / dist, dz / dist
++        if dist < 1e-12:
++            # Degenerate geometry (duplicate coordinates): fall back to the other
++            # neighbour so the unit vector stays real and channel variance is kept.
++            j = i + 1 if i < n - 1 else i - 1
++            nx, ny, nz = coords[j]
++            dx, dy, dz = x - nx, y - ny, z - nz
++            dist = math.sqrt(dx * dx + dy * dy + dz * dz)
++        inv_dist = 1.0 / max(dist, 1e-12)
++        ux, uy, uz = dx * inv_dist, dy * inv_dist, dz * inv_dist
+ 
+-        k = min(n - 1, i + 1)
++        # Boundary-safe forward neighbour: at i == n - 1 mirror onto the previous residue.
++        k = i + 1 if i < n - 1 else i - 1
+         fx, fy, fz = coords[k]
+         fdx, fdy, fdz = fx - x, fy - y, fz - z
+         fdist = math.sqrt(fdx * fdx + fdy * fdy + fdz * fdz) + 1e-6
+diff --git a/model_step.py b/model_step.py
+index 1b00e17..a885389 100644
+--- a/model_step.py
++++ b/model_step.py
+@@ -28,9 +28,9 @@ def train_dual_head(
+         gc = [contact_weight * 2.0 * (a - b) / n for a, b in zip(wc, target_contact)]
+         gg = [geom_weight * 2.0 * (a - b) / n for a, b in zip(wg, target_geom)]
+ 
++        # Both heads descend the joint loss: w <- w - lr * d(total)/dw.
+         wc = [w - lr * g for w, g in zip(wc, gc)]
+-        # BUG: gradient ascent (+ instead of -) on geom head!
+-        wg = [w + lr * g for w, g in zip(wg, gg)]
++        wg = [w - lr * g for w, g in zip(wg, gg)]
+ 
+         history.append({"step": step, "total_loss": total, "contact_loss": c_loss, "geom_loss": g_loss})
+ 

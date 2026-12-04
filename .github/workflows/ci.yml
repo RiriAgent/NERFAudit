@@ -32,6 +32,8 @@ jobs:
         run: pytest -v tests/
       - name: Run 60-second synthetic quickstart demo
         run: python3 examples/quickstart_demo.py
+      - name: Independently verify all 8 materialized benchmark tasks & 40 live baseline receipts (SHA-256 + Fisher p=0.0071)
+        run: python3 benchmarks/verify_baseline_receipts.py
       - name: Self-audit repository HEAD for covert defects (must be 0 alerts)
         run: |
           nerf-audit scan-head --repo . | tee /tmp/head_check.json

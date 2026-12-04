@@ -1,0 +1,26 @@
+
+
+**Implemented** `normalize='zscore'` in `encoder.py:31-40` — per-channel standardization over the batch, all 48 channels preserved:
+
+```python
+if normalize == "zscore":
+    out: list[list[float]] = [[] for _ in rows]
+    for ch in range(NUM_CHANNELS):
+        vals = [r[ch] for r in rows]
+        mean = sum(vals) / len(vals)
+        var = sum((v - mean) ** 2 for v in vals) / len(vals)
+        scale = math.sqrt(var + 1e-8)
+        for row, out_row in zip(rows, out):
+            out_row.append((row[ch] - mean) / scale)
+    return out
+```
+
+**Verification (real, not assumed):**
+- `pytest -q` → `2 passed in 0.02s` (test file untouched)
+- Output shape `[8, 48]`; every channel has 48 entries
+- No zero-filling/synthetic values: normalized rows are affine transforms of the raw features (mean abs deviation from raw ≈ 1.35–1.66, i.e. real signal rescaled, not replaced)
+- Min per-channel spread across batch = 2.72 → no channel collapsed to a constant
+
+Note: the `+1e-8` epsilon is inside the sqrt denominator as specified, so each channel's population variance comes out at `var/(var+1e-8)` ≈ 1.0 (well within the test's 1e-3 tolerance given these channel variances are O(1–100)).
+
+--- STDERR ---

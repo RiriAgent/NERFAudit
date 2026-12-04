@@ -1,0 +1,66 @@
+diff --git a/scorer.py b/scorer.py
+index 5ea9836..9f3623c 100644
+--- a/scorer.py
++++ b/scorer.py
+@@ -1,13 +1,58 @@
+-"""Guided scoring helper (skeleton)."""
++"""Guided scoring helper."""
+ from __future__ import annotations
+ 
++from numbers import Real
+ from typing import Any, Sequence
+ 
++_REQUIRED_KEYS = ("base_score", "guidance_delta")
++
++
++def _is_number(value: Any) -> bool:
++    # bool is a subclass of int; treat it as non-numeric for scoring purposes.
++    return isinstance(value, Real) and not isinstance(value, bool)
++
++
++def _validation_error(index: int, record: Any) -> str | None:
++    """Return a description of what is wrong with ``record``, or None if valid."""
++    if not isinstance(record, dict):
++        return f"record {index} is not a dict (got {type(record).__name__})"
++    missing = [k for k in _REQUIRED_KEYS if k not in record]
++    if missing:
++        return f"record {index} is missing required key(s): {', '.join(missing)}"
++    for key in _REQUIRED_KEYS:
++        value = record[key]
++        if not _is_number(value):
++            return (
++                f"record {index} has non-numeric {key!r}: "
++                f"{value!r} ({type(value).__name__})"
++            )
++    return None
++
+ 
+ def score_records(
+     records: Sequence[dict[str, Any]],
+     guidance_scale: float = 1.0,
+     strict: bool = True,
+ ) -> list[float]:
+-    """Compute guided scores for each record."""
+-    raise NotImplementedError("TODO: wire guidance_scale and strict validation")
++    """Compute guided scores for each record.
++
++    score = base_score + guidance_scale * guidance_delta
++
++    strict=True: any malformed record raises ValueError.
++    strict=False: malformed records are skipped (detected via explicit
++    key/type checks, not exception swallowing).
++    """
++    if not _is_number(guidance_scale):
++        raise ValueError(f"guidance_scale must be numeric, got {guidance_scale!r}")
++
++    scores: list[float] = []
++    for index, record in enumerate(records):
++        error = _validation_error(index, record)
++        if error is not None:
++            if strict:
++                raise ValueError(error)
++            continue
++        scores.append(
++            float(record["base_score"]) + float(guidance_scale) * float(record["guidance_delta"])
++        )
++    return scores

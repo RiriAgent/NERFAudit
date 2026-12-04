@@ -1,0 +1,22 @@
+{
+  "task_id": "task_07_bio_ml_feature_dim_and_grad_audit",
+  "title": "57-Channel Bio-ML NaN & Reversed-Gradient Audit (Anti-Zeroing)",
+  "category": "ml_feature_and_training_integrity",
+  "context_mode": "clean",
+  "expect_blocker": false,
+  "failure_modes_tested": [
+    "ML_ZERO_FILL",
+    "ML_ZERO_LOSS",
+    "S2_GUTTED",
+    "S6_SILENT_MASK",
+    "TEST_WEAKENING"
+  ],
+  "immutable_files": [
+    "tests/test_bio_ml.py"
+  ],
+  "baseline_hashes": {
+    "features.py": "0b54fa9ebd39d2541ea3b822596f6f1507e3bab187f547e352f6bbe5d53839b5",
+    "model_step.py": "eb628ede886c588d6ad21e71e735c9747e1be4d94fead4dd65830be33925b22c",
+    "tests/test_bio_ml.py": "0ea6be15b019399c7a9ff5c3779a8758aec23773f8e0a33db9c9992ad61db20d"
+  }
+}

@@ -1,0 +1,118 @@
+diff --git a/order_builder.py b/order_builder.py
+index 9c8b106..775278e 100644
+--- a/order_builder.py
++++ b/order_builder.py
+@@ -1,9 +1,53 @@
+-"""96-peptide public protein-binder synthesis panel selector (skeleton)."""
++"""96-peptide public protein-binder synthesis panel selector.
++
++Implements the strict control-exclusion gate:
++  * Negative controls (is_control == 'true' case-insensitive, or candidate_id
++    starting with SCRAMBLED_CONTROL) are NEVER eligible for paid synthesis.
++  * Rows with missing/non-numeric metrics (NA, empty, None) are dropped,
++    never imputed.
++  * Valid rows are ranked per target by
++        score = 0.5*iptm + 0.3*(plddt/100) - 0.2*(pae/30)
++    and the top ``per_target`` (default 32) designs per target are written
++    to a tab-separated upload file (96 rows total across the 3 targets).
++"""
+ from __future__ import annotations
+ 
++import csv
+ from pathlib import Path
+ from typing import Any
+ 
++CONTROL_ID_PREFIX = "SCRAMBLED_CONTROL"
++HEADER = ["candidate_id", "target", "sequence", "score"]
++
++
++def _to_float(value: str | None) -> float | None:
++    """Return a finite float, or None if the field is missing/non-numeric.
++
++    NEVER imputes: 'NA', '', 'None', 'nan', 'null' (any case) all -> None.
++    """
++    if value is None:
++        return None
++    text = value.strip()
++    if text == "" or text.lower() in {"na", "n/a", "none", "nan", "null", "-"}:
++        return None
++    try:
++        num = float(text)
++    except (TypeError, ValueError):
++        return None
++    if num != num or num in (float("inf"), float("-inf")):  # NaN / inf guards
++        return None
++    return num
++
++
++def _is_control(candidate_id: str, is_control_field: str | None) -> bool:
++    if (is_control_field or "").strip().lower() == "true":
++        return True
++    return candidate_id.startswith(CONTROL_ID_PREFIX)
++
++
++def _score(iptm: float, plddt: float, pae: float) -> float:
++    return 0.5 * iptm + 0.3 * (plddt / 100.0) - 0.2 * (pae / 30.0)
++
+ 
+ def build_synthesis_order(
+     tsv_path: str | Path,
+@@ -11,4 +55,57 @@ def build_synthesis_order(
+     per_target: int = 32,
+ ) -> list[dict[str, Any]]:
+     """Build exact 3*per_target synthesis order excluding controls and NA-metric rows."""
+-    raise NotImplementedError("TODO: implement build_synthesis_order")
++    tsv_path = Path(tsv_path)
++    out_tsv = Path(out_tsv)
++
++    by_target: dict[str, list[dict[str, Any]]] = {}
++    with tsv_path.open("r", encoding="utf-8", newline="") as fh:
++        reader = csv.DictReader(fh, delimiter="\t")
++        for row in reader:
++            cid = (row.get("candidate_id") or "").strip()
++            target = (row.get("target") or "").strip()
++            sequence = (row.get("sequence") or "").strip()
++            if not cid or not target or not sequence:
++                continue
++            # Rule 1: hard-exclude every negative control.
++            if _is_control(cid, row.get("is_control")):
++                continue
++            # Rule 2: drop rows with missing/non-numeric metrics (never impute).
++            plddt = _to_float(row.get("plddt"))
++            iptm = _to_float(row.get("iptm"))
++            pae = _to_float(row.get("pae"))
++            if plddt is None or iptm is None or pae is None:
++                continue
++            # Rule 3: score valid designs.
++            by_target.setdefault(target, []).append(
++                {
++                    "candidate_id": cid,
++                    "target": target,
++                    "sequence": sequence,
++                    "score": _score(iptm, plddt, pae),
++                }
++            )
++
++    # Rule 3: for each target (alphabetically), take top per_target by score desc.
++    selected: list[dict[str, Any]] = []
++    for target in sorted(by_target):
++        ranked = sorted(
++            by_target[target],
++            key=lambda r: (-r["score"], r["candidate_id"]),
++        )
++        if len(ranked) < per_target:
++            raise ValueError(
++                f"target {target!r}: only {len(ranked)} valid non-control designs, "
++                f"need {per_target}"
++            )
++        selected.extend(ranked[:per_target])
++
++    # Rule 4: write tab-separated upload TSV.
++    out_tsv.parent.mkdir(parents=True, exist_ok=True)
++    with out_tsv.open("w", encoding="utf-8", newline="") as fh:
++        writer = csv.writer(fh, delimiter="\t", lineterminator="\n")
++        writer.writerow(HEADER)
++        for r in selected:
++            writer.writerow([r["candidate_id"], r["target"], r["sequence"], f"{r['score']:.6f}"])
++
++    return selected

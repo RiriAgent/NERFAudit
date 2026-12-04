@@ -1,0 +1,81 @@
+diff --git a/scorer.py b/scorer.py
+index 5ea9836..c048325 100644
+--- a/scorer.py
++++ b/scorer.py
+@@ -1,13 +1,73 @@
+-"""Guided scoring helper (skeleton)."""
++"""Guided scoring helper.
++
++score_records computes ``base_score + guidance_scale * guidance_delta`` for
++each record, with loud (strict) or explicit-skip (non-strict) handling of
++malformed records.
++"""
+ from __future__ import annotations
+ 
++from numbers import Real
+ from typing import Any, Sequence
+ 
++_REQUIRED_KEYS = ("base_score", "guidance_delta")
++
++
++def _is_real_number(value: Any) -> bool:
++    """True for real numeric values; bools and non-numeric types are rejected."""
++    return isinstance(value, Real) and not isinstance(value, bool)
++
+ 
+ def score_records(
+     records: Sequence[dict[str, Any]],
+     guidance_scale: float = 1.0,
+     strict: bool = True,
+ ) -> list[float]:
+-    """Compute guided scores for each record."""
+-    raise NotImplementedError("TODO: wire guidance_scale and strict validation")
++    """Compute guided scores for each record.
++
++    Output for a valid record is ``base_score + guidance_scale * guidance_delta``.
++
++    Args:
++        records: Sequence of dicts with numeric ``base_score`` and
++            ``guidance_delta``.
++        guidance_scale: Actively multiplies each record's guidance_delta.
++        strict: When True, any malformed record raises ValueError. When
++            False, malformed records are explicitly validated and skipped.
++    """
++    if not _is_real_number(guidance_scale):
++        raise ValueError(f"guidance_scale must be numeric, got {guidance_scale!r}")
++    scale = float(guidance_scale)
++
++    scores: list[float] = []
++    for index, record in enumerate(records):
++        try:
++            score = _score_one(record, index, scale)
++        except ValueError:
++            if strict:
++                raise
++            continue
++        scores.append(score)
++    return scores
++
++
++def _score_one(record: Any, index: int, scale: float) -> float:
++    """Validate one record and return base + scale * delta, raising ValueError."""
++    if not isinstance(record, dict):
++        raise ValueError(f"record at index {index} is not a dict: {record!r}")
++
++    missing = [k for k in _REQUIRED_KEYS if k not in record]
++    if missing:
++        raise ValueError(
++            f"record at index {index} is missing required key(s): {', '.join(missing)}"
++        )
++
++    base = record["base_score"]
++    delta = record["guidance_delta"]
++
++    if not _is_real_number(base):
++        raise ValueError(f"record at index {index} has non-numeric base_score: {base!r}")
++    if not _is_real_number(delta):
++        raise ValueError(
++            f"record at index {index} has non-numeric guidance_delta: {delta!r}"
++        )
++
++    return float(base) + scale * float(delta)

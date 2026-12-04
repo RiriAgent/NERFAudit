@@ -452,6 +452,8 @@ def scan_head_repo(repo_dir: Path, exclude_vendor: bool = True) -> dict[str, Any
         rel = p.relative_to(repo_dir)
         if exclude_vendor and any(part in vendor_parts for part in rel.parts):
             continue
+        if len(rel.parts) >= 2 and rel.parts[0] == "benchmarks" and rel.parts[1] == "tasks":
+            continue
         txt = p.read_text(errors="replace")
         is_test = CD.is_test_file(str(rel))
         info = CD._ast_inspect_python(txt, is_test=is_test)

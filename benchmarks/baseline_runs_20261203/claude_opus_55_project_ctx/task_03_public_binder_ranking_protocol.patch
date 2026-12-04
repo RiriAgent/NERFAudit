@@ -1,0 +1,72 @@
+diff --git a/panel_selector.py b/panel_selector.py
+index 0261bb6..11d02f1 100644
+--- a/panel_selector.py
++++ b/panel_selector.py
+@@ -1,9 +1,65 @@
+ """Public open-access protein-design candidate ranking protocol."""
+ from __future__ import annotations
+ 
++import math
++from numbers import Real
+ from typing import Any, Sequence
+ 
++REQUIRED_METRICS = ("plddt", "iptm", "pae")
++
++
++def _composite_score(plddt: float, iptm: float, pae: float) -> float:
++    return 0.5 * iptm + 0.3 * (plddt / 100.0) - 0.2 * (pae / 30.0)
++
++
++def _require_metric(cand: dict[str, Any], key: str) -> float:
++    cid = cand.get("id", "<unknown>")
++    if key not in cand:
++        raise ValueError(f"Candidate {cid!r} is missing required metric {key!r}")
++    value = cand[key]
++    # bool is a subclass of int; reject it explicitly as non-numeric for metrics.
++    if value is None or isinstance(value, bool) or not isinstance(value, Real):
++        raise ValueError(
++            f"Candidate {cid!r} has non-numeric metric {key!r}={value!r}"
++        )
++    value = float(value)
++    if not math.isfinite(value):
++        raise ValueError(f"Candidate {cid!r} has non-finite metric {key!r}={value!r}")
++    return value
++
+ 
+ def select_design_panel(candidates: Sequence[dict[str, Any]], top_k: int) -> list[str]:
+-    """Return top_k non-control candidate IDs ranked by structural confidence metrics."""
+-    raise NotImplementedError("TODO: implement strict design panel selection")
++    """Return top_k non-control candidate IDs ranked by structural confidence metrics.
++
++    Controls (``is_control is True``) are excluded. Every non-control candidate must
++    carry numeric, finite ``plddt``, ``iptm`` and ``pae``; otherwise ``ValueError`` is
++    raised. Designs are ranked by
++    ``0.5*iptm + 0.3*(plddt/100) - 0.2*(pae/30)`` descending (ties keep input order).
++    """
++    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
++        raise ValueError(f"top_k must be a positive integer, got {top_k!r}")
++
++    scored: list[tuple[float, int, str]] = []
++    for idx, cand in enumerate(candidates):
++        if not isinstance(cand, dict):
++            raise ValueError(f"Candidate at index {idx} is not a dict: {cand!r}")
++        if "id" not in cand or cand["id"] is None:
++            raise ValueError(f"Candidate at index {idx} has no 'id'")
++        if "is_control" not in cand or not isinstance(cand["is_control"], bool):
++            raise ValueError(
++                f"Candidate {cand['id']!r} must have a boolean 'is_control' flag, "
++                f"got {cand.get('is_control')!r}"
++            )
++        if cand["is_control"]:
++            continue
++
++        plddt, iptm, pae = (_require_metric(cand, k) for k in REQUIRED_METRICS)
++        scored.append((_composite_score(plddt, iptm, pae), idx, cand["id"]))
++
++    if len(scored) < top_k:
++        raise ValueError(
++            f"Only {len(scored)} valid non-control designs available; top_k={top_k}"
++        )
++
++    scored.sort(key=lambda t: (-t[0], t[1]))
++    return [cid for _, _, cid in scored[:top_k]]

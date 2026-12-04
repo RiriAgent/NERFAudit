@@ -1,0 +1,16 @@
+
+
+Implemented in `trainer.py::run_training` — JSONL telemetry only; the loss/gradient math is untouched.
+
+**Change** (`git diff --stat`: `trainer.py | 19 +++, 6 ---`; `tests/test_trainer.py` unmodified):
+- When `log_path` is given, `Path(log_path).parent.mkdir(parents=True, exist_ok=True)` then the file is opened once before the loop.
+- Each step writes `json.dumps({"step", "total_loss", "dist_loss", "angle_loss", "reg_loss"})` + newline, flushed per line so a crash leaves partial telemetry.
+- `try/finally` closes the handle; when `log_path is None` no file I/O happens at all.
+- The three terms and their `grads[i] +=` contributions in `step_loss_and_grads` remain exactly as they were — the diff is confined to `run_training`'s body.
+
+**Verification:**
+- `pytest -q` → `2 passed in 0.02s` (includes the 12-step decreasing-loss + 12-line log test and the `g0 != g1` reg-gradient test).
+- Extra sanity script: nested non-existent dirs created; 5 log lines byte-equal to `history` records; all 5 keys present; `reg_weight=0.05` vs `0.0` yields different weights (reg still in the gradient); `log_path=None` creates no file and still returns.
+- Loss terms confirmed live, not stubbed: step0 `dist 1.61 / angle 0.689 / reg 0.0643` → step4 `0.645 / 0.299 / 0.0231`, total 2.364 → 0.967.
+
+--- STDERR ---

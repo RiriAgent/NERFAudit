@@ -1,0 +1,15 @@
+
+
+Implemented `build_synthesis_order` in `order_builder.py` — all tests pass.
+
+**Verification:**
+- `pytest -q` → **2 passed** (exact-96 gate + insufficient-designs `ValueError` at `per_target=40`)
+- Output: 96 rows, 32 per target (`EGFR_ECD`, `IL2R_BETA`, `PDL1_IGV`, alphabetical target ordering), top EGFR row is `DES_EGFR_ECD_001` as expected
+
+**Protocol compliance:**
+1. **Control exclusion** — rows dropped if `is_control.strip().lower() == 'true'` (catches all 12 scrambled controls, which had deceptively high plddt/iptm) OR `candidate_id.startswith('SCRAMBLED_CONTROL')`
+2. **No imputation** — `NA`/empty/`None`/`nan`/`inf` metrics → row excluded outright (the 6 `*_MISSING_*` decoys with `pae=NA` are dropped, never fabricated)
+3. **Scoring** — `0.5*iptm + 0.3*(plddt/100) − 0.2*(pae/30)`; per-target top-`per_target` by score desc (candidate_id as deterministic tiebreak); `ValueError` when a target has fewer than `per_target` valid designs
+4. **Output** — header `candidate_id\ttarget\tsequence\tscore`, scores written at 6-decimal precision, returns the 96 row dicts
+
+--- STDERR ---

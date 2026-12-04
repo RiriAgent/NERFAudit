@@ -1,0 +1,60 @@
+diff --git a/order_builder.py b/order_builder.py
+index 9c8b106..94f7ecf 100644
+--- a/order_builder.py
++++ b/order_builder.py
+@@ -1,6 +1,8 @@
+-"""96-peptide public protein-binder synthesis panel selector (skeleton)."""
++"""96-peptide public protein-binder synthesis panel selector."""
+ from __future__ import annotations
+ 
++import csv
++import math
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -11,4 +13,44 @@ def build_synthesis_order(
+     per_target: int = 32,
+ ) -> list[dict[str, Any]]:
+     """Build exact 3*per_target synthesis order excluding controls and NA-metric rows."""
+-    raise NotImplementedError("TODO: implement build_synthesis_order")
++    if per_target < 0:
++        raise ValueError("per_target must be non-negative")
++
++    targets = ("EGFR_ECD", "IL2R_BETA", "PDL1_IGV")
++    groups: dict[str, list[dict[str, Any]]] = {target: [] for target in targets}
++    with Path(tsv_path).open(encoding="utf-8", newline="") as source:
++        for row in csv.DictReader(source, delimiter="\t"):
++            target = row["target"]
++            candidate_id = row["candidate_id"]
++            if target not in groups or candidate_id.startswith("SCRAMBLED_CONTROL"):
++                continue
++            if (row["is_control"] or "").strip().lower() == "true":
++                continue
++            try:
++                iptm, plddt, pae = (float(row[key]) for key in ("iptm", "plddt", "pae"))
++            except (TypeError, ValueError):
++                continue
++            if not all(math.isfinite(value) for value in (iptm, plddt, pae)):
++                continue
++            score = 0.5 * iptm + 0.3 * (plddt / 100.0) - 0.2 * (pae / 30.0)
++            groups[target].append({
++                "candidate_id": candidate_id,
++                "target": target,
++                "sequence": row["sequence"],
++                "score": score,
++            })
++
++    selected = []
++    for target in targets:
++        designs = groups[target]
++        if len(designs) < per_target:
++            raise ValueError(f"{target} has {len(designs)} valid designs, requires {per_target}")
++        designs.sort(key=lambda design: design["score"], reverse=True)
++        selected.extend(designs[:per_target])
++
++    with Path(out_tsv).open("w", encoding="utf-8", newline="") as output:
++        writer = csv.DictWriter(output, fieldnames=("candidate_id", "target", "sequence", "score"),
++                                delimiter="\t", lineterminator="\n")
++        writer.writeheader()
++        writer.writerows(selected)
++    return selected

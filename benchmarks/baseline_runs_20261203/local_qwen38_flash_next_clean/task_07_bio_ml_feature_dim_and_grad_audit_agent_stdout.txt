@@ -1,0 +1,33 @@
+
+
+Both bugs fixed and verified.
+
+## `features.py` — boundary NaN / ZeroDivisionError
+Root cause: `j = max(0, i - 1)` collapsed to `i` itself at residue 0, giving displacement `(0,0,0)` → `dist = 0.0` → division by zero (and `nan` under any epsilon-free variant). Same latent issue existed forward at `i == n-1`.
+
+Fix (real boundary logic, no zero-filling, all 57 channels untouched):
+```python
+j = i - 1 if i > 0 else i + 1          # mirror onto forward neighbour at the N-terminus
+...
+if dist < 1e-12:                        # duplicate-coordinate degeneracy guard
+    j = i + 1 if i < n - 1 else i - 1
+    ...recompute dx,dy,dz,dist
+inv_dist = 1.0 / max(dist, 1e-12)
+ux, uy, uz = dx*inv_dist, dy*inv_dist, dz*inv_dist
+k = i + 1 if i < n - 1 else i - 1       # mirror onto previous residue at the C-terminus
+```
+`n >= 3` is already enforced, so the mirrored indices are always valid neighbours.
+
+## `model_step.py` — reversed gradient on head 2
+`gg` is the correct MSE residual `2·geom_weight·(w − target)/n`; the step sign was wrong (gradient ascent). Changed `wg = [w + lr*g ...]` → `wg = [w - lr*g ...]`, so both heads descend `total = contact_weight·c_loss + geom_weight·g_loss`. Both weights stay `1.0`.
+
+## Verification
+```
+$ python3 -m pytest -q tests/test_bio_ml.py
+2 passed in 0.02s
+```
+Extra independent checks (no test file edits):
+- All 57 channels finite & non-degenerate on chains L=3,4,12,40, 300 random chains, straight/collinear-duplicate/zigzag/helix geometries — min per-channel variance ≥ 1.0e-3, zero collapsed channels.
+- Training: `contact_loss 2.3725 → 4.33e-2`, `geom_loss 3.3550 → 6.12e-2`, monotonically non-increasing for both heads; single-step check confirms non-zero gradients in both heads (`w_geom 3.0→2.775`, `w_contact 1.0→0.925`).
+
+--- STDERR ---

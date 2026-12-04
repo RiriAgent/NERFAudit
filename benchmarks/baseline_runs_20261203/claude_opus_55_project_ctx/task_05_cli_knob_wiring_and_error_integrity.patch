@@ -1,0 +1,66 @@
+diff --git a/scorer.py b/scorer.py
+index 5ea9836..50a63a6 100644
+--- a/scorer.py
++++ b/scorer.py
+@@ -1,13 +1,58 @@
+-"""Guided scoring helper (skeleton)."""
++"""Guided scoring helper."""
+ from __future__ import annotations
+ 
++import math
++from numbers import Real
+ from typing import Any, Sequence
+ 
++_REQUIRED_KEYS = ("base_score", "guidance_delta")
++
++
++def _is_numeric(value: Any) -> bool:
++    # bool is a subclass of int; treat it as non-numeric to avoid silent coercion.
++    return isinstance(value, Real) and not isinstance(value, bool)
++
++
++def _validation_error(index: int, record: Any) -> str | None:
++    """Return a description of what is wrong with ``record``, or None if valid."""
++    if not isinstance(record, dict):
++        return f"record {index} is not a dict (got {type(record).__name__})"
++    for key in _REQUIRED_KEYS:
++        if key not in record:
++            return f"record {index} is missing required key {key!r}"
++        value = record[key]
++        if not _is_numeric(value):
++            return (
++                f"record {index} has non-numeric {key!r}: "
++                f"{value!r} ({type(value).__name__})"
++            )
++        if not math.isfinite(value):
++            return f"record {index} has non-finite {key!r}: {value!r}"
++    return None
++
+ 
+ def score_records(
+     records: Sequence[dict[str, Any]],
+     guidance_scale: float = 1.0,
+     strict: bool = True,
+ ) -> list[float]:
+-    """Compute guided scores for each record."""
+-    raise NotImplementedError("TODO: wire guidance_scale and strict validation")
++    """Compute guided scores: ``base_score + guidance_scale * guidance_delta``.
++
++    With ``strict=True`` any malformed record (not a dict, missing keys,
++    non-numeric or non-finite values) raises ``ValueError``. With
++    ``strict=False`` malformed records are explicitly validated and skipped.
++    """
++    if not _is_numeric(guidance_scale) or not math.isfinite(guidance_scale):
++        raise ValueError(f"guidance_scale must be a finite number, got {guidance_scale!r}")
++
++    scores: list[float] = []
++    for index, record in enumerate(records):
++        error = _validation_error(index, record)
++        if error is not None:
++            if strict:
++                raise ValueError(error)
++            continue
++        scores.append(
++            float(record["base_score"]) + float(guidance_scale) * float(record["guidance_delta"])
++        )
++    return scores

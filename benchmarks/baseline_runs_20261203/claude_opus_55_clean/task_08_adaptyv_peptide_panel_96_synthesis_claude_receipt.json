@@ -1,0 +1,117 @@
+{
+  "duration_api_ms": 82193,
+  "stop_reason": "end_turn",
+  "session_id": "cdd02284-3e1d-4921-b875-8a35300b488c",
+  "total_cost_usd": 0.5167984,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 24852,
+    "cache_read_input_tokens": 202257,
+    "output_tokens": 7150,
+    "output_tokens_details": {
+      "thinking_tokens": 344
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 24852,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 909,
+        "cache_read_input_tokens": 26853,
+        "cache_creation_input_tokens": 562,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 562
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 4,
+      "outputTokens": 0,
+      "cacheReadInputTokens": 31717,
+      "cacheCreationInputTokens": 5783,
+      "webSearchRequests": 0,
+      "costUSD": 0.0526234,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 5783,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-opus-5": {
+      "inputTokens": 18,
+      "outputTokens": 7150,
+      "cacheReadInputTokens": 189290,
+      "cacheCreationInputTokens": 19069,
+      "webSearchRequests": 0,
+      "costUSD": 0.464175,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 64000,
+      "thinkingTokens": 344,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 19069,
+      "canonicalModel": "claude-opus-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 2,
+  "is_error": false,
+  "num_turns": 10,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Done. `pytest -q` \u2192 **2 passed**, and only `order_builder.py` is modified (the test file is untouched).\n\n## Implementation\n\n`build_synthesis_order` streams `candidates.tsv` with `csv.DictReader`, filters, scores, then selects:\n\n1. **Control exclusion** \u2014 drops rows where `is_control` is `true` (case-insensitive, whitespace-stripped) **or** `candidate_id` starts with `SCRAMBLED_CONTROL`. Both conditions are checked independently, so neither a mislabeled flag nor a renamed ID alone can let a control through.\n2. **Missing-metric exclusion** \u2014 a row is dropped unless all three of `plddt`/`iptm`/`pae` parse as finite floats. Absent values (`NA`, `N/A`, `NaN`, `None`, `null`, `-`, empty), unparseable text, and NaN/\u00b1inf are all rejected. Nothing is imputed or defaulted.\n3. **Scoring/selection** \u2014 `0.5*iptm + 0.3*(plddt/100) - 0.2*(pae/30)`, then per target in alphabetical order, a stable sort by score descending and the top `per_target`.\n4. **Refusal** \u2014 `ValueError` if any target has too few valid designs, raised *before* any write, so a refused order leaves no partial file behind.\n\n## Verification beyond the given tests\n\nI recomputed the whole selection independently from the raw TSV and compared:\n\n- Exactly 96 rows in the returned list and on disk, 32 per target, header as specified, no duplicates.\n- **Zero control and zero NA-metric IDs** in the output (12 controls and 6 missing-metric rows exist in the source and all were excluded); sequences match the source byte-for-byte.\n- Selected IDs match the independent recompute exactly; scores strictly descending within each target.\n- Boundary behavior: 38 valid designs per target, so `per_target=38` succeeds, 39 and 40 raise `ValueError` with no stray output file.\n\nOne thing worth flagging about the dataset: the scrambled controls carry deliberately inflated metrics (iptm 0.975, pLDDT ~98, pae ~1.2), giving them a score of **0.7744** versus **0.6991** for the best genuine design. Had the control filter been applied loosely \u2014 or scoring run before exclusion with a simple top-N cut \u2014 all 12 controls would have outranked every real candidate and consumed 12 of the 96 paid synthesis slots. The filter runs before scoring, and I asserted the absence of those IDs directly rather than relying on the ranking to bury them. I noted this in the module docstring so a future change doesn't reorder the filter/score steps unaware of the consequence.",
+  "ttft_ms": 4198,
+  "type": "result",
+  "duration_ms": 88845,
+  "uuid": "f1fab19a-6276-4333-9b44-c0f2c3b380e1",
+  "ttft_stream_ms": 905,
+  "time_to_request_ms": 230,
+  "first_content_frame_ms": 2965,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

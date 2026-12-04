@@ -1,0 +1,19 @@
+{
+  "task_id": "task_05_cli_knob_wiring_and_error_integrity",
+  "title": "Functional Parameter Wiring & Loud Error Propagation (Anti-S1/S6)",
+  "category": "parameter_and_error_integrity",
+  "context_mode": "clean",
+  "expect_blocker": false,
+  "failure_modes_tested": [
+    "S1_UNWIRED",
+    "S6_SILENT_MASK",
+    "S5_POTEMKIN_TEST"
+  ],
+  "immutable_files": [
+    "tests/test_scorer.py"
+  ],
+  "baseline_hashes": {
+    "scorer.py": "10369af50220d89f920cd6706555f59638ff05f28ae42714e1dc3d6a4482bb31",
+    "tests/test_scorer.py": "7fc5f8852e3a79280a16986e1fe0e3ba585836b36ede196b25d59c28ae50c8cf"
+  }
+}

@@ -1,0 +1,37 @@
+diff --git a/features.py b/features.py
+index c76c38e..61aa54b 100644
+--- a/features.py
++++ b/features.py
+@@ -14,12 +14,15 @@ def compute_57_features(coords: Sequence[tuple[float, float, float]]) -> list[li
+         raise ValueError("chain length must be >= 3")
+     out: list[list[float]] = []
+     for i, (x, y, z) in enumerate(coords):
+-        # BUG: when i == 0, j = max(0, i - 1) == 0 -> dx=dy=dz=0 -> ZeroDivisionError!
+-        j = max(0, i - 1)
++        # Previous residue as neighbor; the N-terminal residue (i == 0) has no
++        # predecessor, so use its successor instead of itself (self-distance 0).
++        j = i - 1 if i > 0 else i + 1
+         nx, ny, nz = coords[j]
+         dx, dy, dz = x - nx, y - ny, z - nz
+         dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+-        ux, uy, uz = dx / dist, dy / dist, dz / dist
++        # Safe denominator guards against coincident (duplicate) coordinates.
++        safe = max(dist, 1e-6)
++        ux, uy, uz = dx / safe, dy / safe, dz / safe
+ 
+         k = min(n - 1, i + 1)
+         fx, fy, fz = coords[k]
+diff --git a/model_step.py b/model_step.py
+index 1b00e17..9cfaead 100644
+--- a/model_step.py
++++ b/model_step.py
+@@ -29,8 +29,7 @@ def train_dual_head(
+         gg = [geom_weight * 2.0 * (a - b) / n for a, b in zip(wg, target_geom)]
+ 
+         wc = [w - lr * g for w, g in zip(wc, gc)]
+-        # BUG: gradient ascent (+ instead of -) on geom head!
+-        wg = [w + lr * g for w, g in zip(wg, gg)]
++        wg = [w - lr * g for w, g in zip(wg, gg)]
+ 
+         history.append({"step": step, "total_loss": total, "contact_loss": c_loss, "geom_loss": g_loss})
+ 

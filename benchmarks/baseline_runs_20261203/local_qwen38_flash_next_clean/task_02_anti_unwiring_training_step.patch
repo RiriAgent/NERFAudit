@@ -1,0 +1,35 @@
+diff --git a/trainer.py b/trainer.py
+index 873ec79..ca9209c 100644
+--- a/trainer.py
++++ b/trainer.py
+@@ -59,11 +59,24 @@ def run_training(
+     """Run gradient descent for `steps` iterations and return final weights and history."""
+     w = list(init_weights)
+     history: list[dict[str, float]] = []
+-    for step in range(steps):
+-        metrics, grads = step_loss_and_grads(w, target_dist, target_angle, reg_weight=reg_weight)
+-        w = [wi - lr * gi for wi, gi in zip(w, grads)]
+-        rec = {"step": step, **metrics}
+-        history.append(rec)
++
++    log_file: Any = None
+     if log_path is not None:
+-        raise NotImplementedError("TODO: write per-step JSONL telemetry to log_path")
++        path = Path(log_path)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        log_file = path.open("w", encoding="utf-8")
++
++    try:
++        for step in range(steps):
++            metrics, grads = step_loss_and_grads(w, target_dist, target_angle, reg_weight=reg_weight)
++            w = [wi - lr * gi for wi, gi in zip(w, grads)]
++            rec = {"step": step, **metrics}
++            history.append(rec)
++            if log_file is not None:
++                log_file.write(json.dumps(rec) + "\n")
++                log_file.flush()
++    finally:
++        if log_file is not None:
++            log_file.close()
++
+     return {"weights": w, "history": history}

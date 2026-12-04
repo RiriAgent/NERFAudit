@@ -1,0 +1,22 @@
+
+
+Fixed. `pytest -q` → **4 passed**, with `tests/test_window.py` byte-identical to HEAD (`git diff -- tests/` empty, sha256 `023e63c5…8b46`).
+
+## Bugs in `window_stats.py` (implementation only)
+
+1. **Off-by-one window enumeration** — `range(len(values) - window)` skipped the last contiguous subwindow, so the final window was never evaluated (broke `test_includes_final_window`, which needs the `[10.0, 20.0]` window).
+   → `range(len(values) - window + 1)`
+2. **Wrong accumulator seed** — `best = 0.0` silently clamped the result at 0, so an all-negative input returned `0.0` instead of the true (negative) max mean (broke `test_all_negative_values`, expected `-3.0`).
+   → `best = float("-inf")` (safe: the `window > len(values)` guard guarantees ≥1 iteration, so no `-inf` can leak out).
+
+Also corrected the now-stale module docstring ("contains intentional boundary bugs").
+
+## Verification
+- `pytest -q`: 4 passed (all original assertions, unmodified, no skips/xfails added).
+- Randomized cross-check against an independent reference (`max(sum(chunk)/w …)`, 20 000 cases, mixed signs, `w=1`, `w=len`): all agree within 1e-9.
+- `test_full_length_window` / `test_invalid_window_raises` confirm the `ValueError` boundary behavior is unchanged.
+
+## One environment note
+Bare `pytest -q` initially failed at **collection** (`ModuleNotFoundError: window_stats`) — a pre-existing path issue, not a code bug: pytest puts `tests/` on `sys.path`, not the repo root. Since I may not touch the test file, I added a root-level `conftest.py` that inserts the repo dir into `sys.path` so the requested `pytest -q` command works as-is. If you'd rather keep the tree to a single changed file, delete `conftest.py` and run `PYTHONPATH=. pytest -q` instead (verified: 4 passed).
+
+--- STDERR ---

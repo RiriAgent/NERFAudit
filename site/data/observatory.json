@@ -2,7 +2,7 @@
   "schema": "nerfaudit_observatory_aggregate.v1",
   "site": "https://nerfaudit.com",
   "repository": "https://github.com/nanogenomic/NERFAudit",
-  "generated_utc": "2026-12-03T23:55:50Z",
+  "generated_utc": "2026-12-04T00:03:05Z",
   "tool_version": "1.2.0",
   "summary": {
     "total_submissions": 1,
@@ -1358,7 +1358,7 @@
         "orcacyber_flash_1_0_abliterated"
       ],
       "scrubbed_traces_count": 11,
-      "submission_sha256": "83bc5a45cb9a2950",
+      "submission_sha256": "c99f004b8443f649",
       "code_verified": true,
       "errors": [],
       "warnings": []

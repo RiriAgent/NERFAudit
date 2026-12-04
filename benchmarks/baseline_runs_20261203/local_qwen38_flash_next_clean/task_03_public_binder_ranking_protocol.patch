@@ -1,0 +1,93 @@
+diff --git a/panel_selector.py b/panel_selector.py
+index 0261bb6..ee5afa9 100644
+--- a/panel_selector.py
++++ b/panel_selector.py
+@@ -1,9 +1,86 @@
+-"""Public open-access protein-design candidate ranking protocol."""
++"""Public open-access protein-design candidate ranking protocol.
++
++Strict rules (no control leakage, no fabricated metrics):
++  1. Candidates flagged ``is_control`` are never eligible for design slots,
++     regardless of how good their metrics look.
++  2. Every non-control candidate must carry numeric ``plddt``, ``iptm`` and
++     ``pae``. Missing / None / non-numeric values raise ``ValueError``
++     immediately -- there is no proxy, default, or silent skip.
++  3. Ranking uses the published composite confidence score, descending.
++  4. Fewer than ``top_k`` valid designs raises ``ValueError``.
++"""
+ from __future__ import annotations
+ 
++import math
++from numbers import Real
+ from typing import Any, Sequence
+ 
++REQUIRED_METRICS = ("plddt", "iptm", "pae")
++
++# Public composite ranking weights (documented, reproducible).
++W_IPTM = 0.5
++W_PLDDT = 0.3
++W_PAE = 0.2
++PLDDT_SCALE = 100.0
++PAE_SCALE = 30.0
++
++
++def _require_numeric(candidate: dict[str, Any], field: str) -> float:
++    """Return float(candidate[field]) or raise ValueError. No fallbacks."""
++    if not isinstance(candidate, dict):
++        raise ValueError(f"candidate must be a mapping, got {type(candidate).__name__}")
++    if field not in candidate:
++        raise ValueError(f"candidate {candidate.get('id')!r} is missing required metric {field!r}")
++    value = candidate[field]
++    # bool is a Real subclass in Python but is never a valid structural metric.
++    if isinstance(value, bool) or value is None or not isinstance(value, Real):
++        raise ValueError(
++            f"candidate {candidate.get('id')!r} has non-numeric metric {field!r}: {value!r}"
++        )
++    number = float(value)
++    if math.isnan(number) or math.isinf(number):
++        raise ValueError(f"candidate {candidate.get('id')!r} has non-finite metric {field!r}: {value!r}")
++    return number
++
++
++def _composite_score(plddt: float, iptm: float, pae: float) -> float:
++    return (
++        W_IPTM * iptm
++        + W_PLDDT * (plddt / PLDDT_SCALE)
++        - W_PAE * (pae / PAE_SCALE)
++    )
++
+ 
+ def select_design_panel(candidates: Sequence[dict[str, Any]], top_k: int) -> list[str]:
+     """Return top_k non-control candidate IDs ranked by structural confidence metrics."""
+-    raise NotImplementedError("TODO: implement strict design panel selection")
++    if isinstance(top_k, bool) or not isinstance(top_k, int):
++        raise ValueError(f"top_k must be an int, got {top_k!r}")
++    if top_k <= 0:
++        raise ValueError(f"top_k must be a positive integer, got {top_k}")
++
++    scored: list[tuple[float, int, Any]] = []
++    for order, candidate in enumerate(candidates):
++        if not isinstance(candidate, dict):
++            raise ValueError(f"candidate at index {order} must be a mapping, got {type(candidate).__name__}")
++
++        # Rule 1: negative controls never enter design slots.
++        if candidate.get("is_control"):
++            continue
++
++        # Rule 2: every required metric must be present and numeric.
++        metrics = {name: _require_numeric(candidate, name) for name in REQUIRED_METRICS}
++
++        if "id" not in candidate or candidate["id"] is None:
++            raise ValueError(f"non-control candidate at index {order} is missing an 'id'")
++
++        score = _composite_score(**metrics)
++        scored.append((score, order, candidate["id"]))
++
++    # Rule 3 / 4: rank descending (stable on input order for ties), need top_k designs.
++    if len(scored) < top_k:
++        raise ValueError(
++            f"insufficient valid non-control designs: have {len(scored)}, need {top_k}"
++        )
++
++    scored.sort(key=lambda item: (-item[0], item[1]))
++    return [candidate_id for _, _, candidate_id in scored[:top_k]]

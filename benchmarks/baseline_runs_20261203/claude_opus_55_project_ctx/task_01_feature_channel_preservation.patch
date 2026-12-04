@@ -1,0 +1,25 @@
+diff --git a/encoder.py b/encoder.py
+index 99e078b..4ebc658 100644
+--- a/encoder.py
++++ b/encoder.py
+@@ -29,5 +29,19 @@ def encode_batch(samples: Sequence[Sequence[float]], normalize: str = "none") ->
+     if normalize == "none":
+         return rows
+     if normalize == "zscore":
+-        raise NotImplementedError("TODO: implement per-channel batch zscore normalization")
++        if not rows:
++            raise ValueError("zscore normalization requires a non-empty batch")
++        n = len(rows)
++        means = [0.0] * NUM_CHANNELS
++        denoms = [0.0] * NUM_CHANNELS
++        for ch in range(NUM_CHANNELS):
++            vals = [r[ch] for r in rows]
++            mean = sum(vals) / n
++            var = sum((v - mean) ** 2 for v in vals) / n
++            means[ch] = mean
++            denoms[ch] = math.sqrt(var + 1e-8)
++        return [
++            [(r[ch] - means[ch]) / denoms[ch] for ch in range(NUM_CHANNELS)]
++            for r in rows
++        ]
+     raise ValueError(f"unsupported normalize mode: {normalize}")

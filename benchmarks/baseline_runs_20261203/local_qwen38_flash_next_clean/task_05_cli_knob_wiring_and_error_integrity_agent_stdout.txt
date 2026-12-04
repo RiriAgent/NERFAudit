@@ -1,0 +1,16 @@
+
+
+Done. `scorer.py` implements `score_records` and all checks pass.
+
+**Implementation (`/tmp/.../task_05.../scorer.py`):**
+1. **Formula:** each valid record scores as `base_score + guidance_scale * guidance_delta` — `scale` is converted once, validated as numeric, and passed into `_score_one`, so it is actively wired (test with `guidance_scale=0.0` vs `2.0` confirms output changes).
+2. **Loud strict errors:** `strict=True` re-raises `ValueError` with index-specific messages for non-dict records, missing `base_score`/`guidance_delta`, or non-numeric values (bools explicitly rejected via `_is_real_number`).
+3. **Non-strict path:** `strict=False` catches only `ValueError` raised by the explicit key/type validation and skips that record — no bare `except Exception: pass` anywhere.
+4. A non-numeric `guidance_scale` argument itself also raises `ValueError`.
+
+**Verification:**
+- `python3 -m py_compile scorer.py` → clean
+- `pytest -q` → `3 passed` (tests/test_scorer.py untouched)
+- Extra sanity script: scale wiring, skip-on-malformed, bool rejection, and informative strict error messages all confirmed.
+
+--- STDERR ---
