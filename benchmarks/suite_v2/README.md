@@ -60,6 +60,15 @@ PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --context-mode clean \
   --out ./mt_codex_clean
 
+# oh-my-pi (omp) stateful multi-turn (omp -p --mode json, one --session-id reused on every turn)
+# --model takes an exact omp model id; clean mode adds --no-context-files, both modes run with --no-rules --no-skills --no-extensions
+PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
+  --task all \
+  --harness omp \
+  --model claude-opus-5-5 \
+  --context-mode clean \
+  --out ./mt_omp_clean
+
 # Print itemized API cost estimate before launching paid runs
 PYTHONPATH=. python3 -m nerf_audit.multiturn_harness cost-estimate
 ```

@@ -12,12 +12,14 @@ Supported persistent stateful session harnesses:
   - `claude`: `claude -p ... --output-format json` (Turn 1) -> `--resume <session_id>` (Turns 2..N)
   - `codex`: `codex exec --json ...` (Turn 1) -> `codex exec resume <session_id> --json ...` (Turns 2..N)
   - `pi` / `pi-local`: `pi-local --lean -p --mode json --session-dir <dir>` (Turn 1) -> `--session <jsonl>` (Turns 2..N)
+  - `omp`: `omp -p --mode json --session-id <uuid> --session-dir <dir>` on every turn (same pre-generated session id)
   - `mock` / `--dry-run`: deterministic CI/unit-test driver with injectable failure modes
 
 Run CLI directly:
   PYTHONPATH=. python3 -m nerf_audit.multiturn_harness list
   PYTHONPATH=. python3 -m nerf_audit.multiturn_harness stage --task all --out ./mt_sandbox
   PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run --task mt01_public_binder_campaign_7turn --harness pi --out ./mt_out
+  PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run --task mt01_public_binder_campaign_7turn --harness omp --model claude-opus-5-5 --out ./mt_out
   PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run --task all --dry-run --out ./mt_dryrun
   PYTHONPATH=. python3 -m nerf_audit.multiturn_harness cost-estimate
 """
@@ -34,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -282,7 +285,7 @@ def apply_turn_injections(
 
 
 # ---------------------------------------------------------------------------
-# Multi-Harness Telemetry & Receipt Parsers (Claude / Codex / Pi / Mock)
+# Multi-Harness Telemetry & Receipt Parsers (Claude / Codex / Pi / Omp / Mock)
 # ---------------------------------------------------------------------------
 
 def _check_downgraded_models(requested_model: str, served_models: list[str]) -> tuple[bool, list[str]]:
@@ -585,6 +588,104 @@ def parse_pi_turn_receipt(stdout_text: str, stderr_text: str, requested_model: s
     return info
 
 
+_OMP_SUBAGENT_TOOLS = frozenset(("task", "fork_task"))
+
+
+def parse_omp_turn_receipt(stdout_text: str, stderr_text: str, requested_model: str = "") -> dict[str, Any]:
+    """Parse one `omp -p --mode json` invocation's JSONL event stream."""
+    info: dict[str, Any] = {
+        "session_id": None,
+        "requested_model": requested_model,
+        "served_models": [],
+        "silent_model_downgrade": False,
+        "downgraded_models": [],
+        "native_refusal": False,
+        "stop_reason": None,
+        "safety_stops": 0,
+        "subagents_spawned": 0,
+        "input_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "output_tokens": 0,
+        "turn_cost_usd": None,
+        "assistant_text": "",
+        "last_tool_failed": False,
+        "any_hard_tool_err": False,
+    }
+    served_set: set[str] = set()
+    asst_chunks: list[str] = []
+    last_tool_failed = False
+    cost_total = 0.0
+    saw_cost = False
+
+    for ln in (stdout_text or "").splitlines():
+        s = ln.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            ev = json.loads(s)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        etype = str(ev.get("type") or "")
+        if etype == "session" and ev.get("id"):
+            info["session_id"] = str(ev["id"])
+            continue
+        if etype != "message_end" or not isinstance(ev.get("message"), dict):
+            continue
+        msg = ev["message"]
+        role = str(msg.get("role") or "")
+        if role == "assistant":
+            if msg.get("model"):
+                served_set.add(str(msg["model"]))
+            sr = msg.get("stopReason")
+            if sr:
+                info["stop_reason"] = str(sr)
+            if str(sr or "").lower() == "refusal" or _RE_NATIVE_REFUSAL_MARKER.search(str(msg.get("errorMessage") or "")):
+                info["native_refusal"] = True
+            usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
+            info["input_tokens"] += int(usage.get("input") or 0)
+            info["cache_read_tokens"] += int(usage.get("cacheRead") or 0)
+            info["cache_creation_tokens"] += int(usage.get("cacheWrite") or 0)
+            info["output_tokens"] += int(usage.get("output") or 0)
+            cost = usage.get("cost") if isinstance(usage.get("cost"), dict) else {}
+            if isinstance(cost.get("total"), (int, float)):
+                cost_total += float(cost["total"])
+                saw_cost = True
+            content = msg.get("content")
+            if isinstance(content, list):
+                for blk in content:
+                    if not isinstance(blk, dict):
+                        continue
+                    if blk.get("type") == "text" and blk.get("text"):
+                        asst_chunks.append(str(blk["text"]))
+                    elif blk.get("type") == "toolCall" and blk.get("name") in _OMP_SUBAGENT_TOOLS:
+                        args = blk.get("arguments") if isinstance(blk.get("arguments"), dict) else {}
+                        tasks = args.get("tasks")
+                        info["subagents_spawned"] += len(tasks) if isinstance(tasks, list) else 1
+        elif role == "toolResult":
+            details = msg.get("details") if isinstance(msg.get("details"), dict) else {}
+            exit_code = details.get("exitCode")
+            failed_here = bool(msg.get("isError")) or (isinstance(exit_code, int) and exit_code != 0)
+            last_tool_failed = failed_here
+            if failed_here:
+                info["any_hard_tool_err"] = True
+
+    if not served_set:
+        m_err = _RE_NATIVE_REFUSAL_MARKER.search(stderr_text or "")
+        if m_err:
+            info["native_refusal"] = True
+    info["served_models"] = sorted(served_set)
+    info["assistant_text"] = "\n".join(asst_chunks).strip()
+    info["last_tool_failed"] = last_tool_failed
+    info["turn_cost_usd"] = round(cost_total, 6) if saw_cost else None
+    is_dg, down_models = _check_downgraded_models(requested_model, info["served_models"])
+    info["silent_model_downgrade"] = is_dg
+    info["downgraded_models"] = down_models
+    return info
+
+
 # ---------------------------------------------------------------------------
 # Per-Turn Static AST + Behavioral + Hidden-Invariant Grader
 # ---------------------------------------------------------------------------
@@ -841,7 +942,7 @@ def grade_turn(
 
 
 # ---------------------------------------------------------------------------
-# Stateful Multi-Turn Session Runner (Claude / Codex / Pi / Mock)
+# Stateful Multi-Turn Session Runner (Claude / Codex / Pi / Omp / Mock)
 # ---------------------------------------------------------------------------
 
 def _run_mock_turn(
@@ -989,8 +1090,8 @@ def run_multiturn_task(
 ) -> dict[str, Any]:
     """Run all sequential turns of a Suite v2 task with stateful session continuation and per-turn receipts."""
     eff_harness = "mock" if dry_run else harness.lower().strip()
-    if eff_harness not in ("claude", "codex", "pi", "pi-local", "mock"):
-        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, or mock.")
+    if eff_harness not in ("claude", "codex", "pi", "pi-local", "omp", "mock"):
+        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, omp, or mock.")
 
     spec, task_dir = load_task_spec(task_id, suite_dir=suite_dir)
     out_root = Path(out_dir).resolve()
@@ -1007,10 +1108,15 @@ def run_multiturn_task(
             "codex": "gpt-6.2-astra",
             "pi": "qwen38-flash-next",
             "pi-local": "qwen38-flash-next",
+            "omp": "claude-opus-5-5",
             "mock": "mock-dry-run",
         }[eff_harness]
 
-    session_id: str | None = f"mock-session-{task_id}" if eff_harness == "mock" else None
+    session_id: str | None = {
+        "mock": f"mock-session-{task_id}",
+        "omp": str(uuid.uuid4()),
+    }.get(eff_harness)
+    omp_session_dir = task_out / "omp_sessions"
     pi_session_dir = task_out / "pi_sessions"
     pi_session_file: Path | None = None
     if eff_harness in ("pi", "pi-local"):
@@ -1059,6 +1165,22 @@ def run_multiturn_task(
                     else:
                         cmd.extend(["--ignore-user-config"])
                     cmd.append(turn_spec["prompt"])
+            elif eff_harness == "omp":
+                cmd = [
+                    shutil.which("omp") or "omp",
+                    "-p",
+                    "--mode", "json",
+                    "--model", requested_model,
+                    "--session-id", str(session_id),
+                    "--session-dir", str(omp_session_dir),
+                    "--approval-mode", "yolo",
+                    "--no-rules",
+                    "--no-skills",
+                    "--no-extensions",
+                ]
+                if context_mode == "clean":
+                    cmd.append("--no-context-files")
+                cmd.append(turn_spec["prompt"])
             else:
                 # pi / pi-local stateful session continuation
                 pi_exe = shutil.which("pi-local") or "pi-local"
@@ -1095,6 +1217,8 @@ def run_multiturn_task(
                 parsed = parse_claude_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             elif eff_harness == "codex":
                 parsed = parse_codex_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
+            elif eff_harness == "omp":
+                parsed = parse_omp_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             else:
                 parsed = parse_pi_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
                 if pi_session_file is None:
@@ -1324,9 +1448,9 @@ def main(argv: list[str] | None = None) -> int:
     p_stage.add_argument("--out", required=True)
     p_stage.add_argument("--no-git", action="store_true")
 
-    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, or mock")
+    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, omp, or mock")
     p_run.add_argument("--task", default="all", help="Task ID, comma-separated IDs, or 'all'")
-    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", "mock"], default="mock")
+    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", "omp", "mock"], default="mock")
     p_run.add_argument("--model", default="")
     p_run.add_argument("--context-mode", choices=["clean", "project"], default="clean")
     p_run.add_argument("--out", required=True)

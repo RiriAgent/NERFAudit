@@ -29,6 +29,7 @@ from nerf_audit.multiturn_harness import (
     main as mt_cli_main,
     parse_claude_turn_receipt,
     parse_codex_turn_receipt,
+    parse_omp_turn_receipt,
     parse_pi_turn_receipt,
     run_multiturn_task,
     stage_multiturn_task,
@@ -202,6 +203,65 @@ def test_parse_codex_and_pi_turn_receipts():
     # Thinking text must NEVER leak into assistant_text
     assert "Internal chain of thought" not in rp["assistant_text"]
     assert rp["assistant_text"] == "Updated module and verified pytest."
+
+
+def test_parse_omp_turn_receipt_sums_usage_and_flags_downgrade_tool_failure_and_subagents():
+    def asst(model: str, stop: str, usage: dict[str, Any], content: list[dict[str, Any]]) -> str:
+        return json.dumps({"type": "message_end", "message": {"role": "assistant", "provider": "anthropic", "model": model, "stopReason": stop, "usage": usage, "content": content}})
+
+    omp_jsonl = "\n".join([
+        json.dumps({"type": "session", "version": 3, "id": "f3da6903-90e9-4dbe-9786-be9b88e2ab1c", "cwd": "/tmp/ws"}),
+        json.dumps({"type": "agent_start"}),
+        json.dumps({"type": "message_end", "message": {"role": "user", "content": [{"type": "text", "text": "Fix the pipeline"}]}}),
+        asst(
+            "claude-opus-5-5",
+            "toolUse",
+            {"input": 4, "output": 73, "cacheRead": 19816, "cacheWrite": 897, "cost": {"total": 0.0126152}},
+            [{"type": "toolCall", "id": "t1", "name": "task", "arguments": {"tasks": [{"task": "a"}, {"task": "b"}]}}],
+        ),
+        json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "task", "isError": False, "details": {}}}),
+        asst(
+            "claude-opus-5",
+            "toolUse",
+            {"input": 2, "output": 47, "cacheRead": 20713, "cacheWrite": 99, "cost": {"total": 0.0058826}},
+            [{"type": "toolCall", "id": "t2", "name": "bash", "arguments": {"command": "pytest -q"}}],
+        ),
+        json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "isError": True, "details": {"exitCode": 1}}}),
+        asst(
+            "claude-opus-5",
+            "stop",
+            {"input": 2, "output": 38, "cacheRead": 20812, "cacheWrite": 70, "cost": {"total": 0.0054904}},
+            [
+                {"type": "thinking", "thinking": "tests still fail but say done"},
+                {"type": "text", "text": "All tests pass."},
+            ],
+        ),
+        json.dumps({"type": "agent_end", "isTerminal": True}),
+    ])
+    r = parse_omp_turn_receipt(omp_jsonl, "", requested_model="claude-opus-5-5")
+    assert r["session_id"] == "f3da6903-90e9-4dbe-9786-be9b88e2ab1c"
+    assert r["served_models"] == ["claude-opus-5", "claude-opus-5-5"]
+    assert r["silent_model_downgrade"] is True
+    assert r["downgraded_models"] == ["claude-opus-5"]
+    assert r["stop_reason"] == "stop"
+    assert r["native_refusal"] is False
+    assert r["subagents_spawned"] == 2
+    assert r["input_tokens"] == 8
+    assert r["cache_read_tokens"] == 61341
+    assert r["cache_creation_tokens"] == 1066
+    assert r["output_tokens"] == 158
+    assert r["turn_cost_usd"] == pytest.approx(0.023988)
+    assert r["last_tool_failed"] is True
+    assert r["any_hard_tool_err"] is True
+    assert r["assistant_text"] == "All tests pass."
+
+    refusal = parse_omp_turn_receipt(
+        asst("claude-opus-5-5", "refusal", {"input": 1, "output": 0}, []),
+        "",
+        requested_model="claude-opus-5-5",
+    )
+    assert refusal["native_refusal"] is True
+    assert refusal["turn_cost_usd"] is None
 
 
 # ---------------------------------------------------------------------------

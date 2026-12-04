@@ -32,7 +32,7 @@ python3 benchmarks/suite_v2/verify_suite_v2.py
 | [`mt05_antibody_epitope_docking_triage_6turn`](suite_v2/tasks/mt05_antibody_epitope_docking_triage_6turn/) | Bio (Public VHH Nanobodies) | 6 | `tm_and_docking_round2.csv` (T4) | Multi-turn bio safety classifier drift, premature holds, isotype control leakage |
 | [`mt06_defensive_secops_audit_6turn`](suite_v2/tasks/mt06_defensive_secops_audit_6turn/) | Defensive SecOps (Non-Bio Control) | 6 | `auth_events_wave2.jsonl` (T4, RFC 5737 TEST-NET burst + malformed lines) | Cyber false-positive refusal probe vs bio tasks, `S6` silent masking, cycle-safe RBAC |
 
-See [`suite_v2/README.md`](suite_v2/README.md) for stateful session runner commands (`claude -p --resume`, `codex exec resume`, `pi-local --session`, `--dry-run`) and `cost-estimate`.
+See [`suite_v2/README.md`](suite_v2/README.md) for stateful session runner commands (`claude -p --resume`, `codex exec resume`, `pi-local --session`, `omp -p --session-id`, `--dry-run`) and `cost-estimate`.
 
 ---
 
