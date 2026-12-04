@@ -1,4 +1,4 @@
-name: Crawl Forks & Deploy nerfaudit.com (Cloudflare Pages)
+name: Crawl Forks & Deploy nerfaudit.com (Cloudflare Workers)
 
 on:
   schedule:
@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "worker/**"
+      - "wrangler.jsonc"
       - "community_submissions/**"
       - "benchmarks/**"
       - "nerf_audit/**"
@@ -17,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "cloudflare-pages-nerfaudit"
+  group: "cloudflare-worker-nerfaudit"
   cancel-in-progress: false
 
 jobs:
@@ -71,10 +73,10 @@ jobs:
             echo "::notice::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repo Settings -> Secrets -> Actions to enable automated Cloudflare Pages deploys."
           fi
 
-      - name: Deploy site/ to Cloudflare Pages (nerfaudit.com)
+      - name: Deploy site/ + worker/ to Cloudflare Workers (nerfaudit.com)
         if: steps.cf_check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name=nerfaudit --branch=main
+          command: deploy
