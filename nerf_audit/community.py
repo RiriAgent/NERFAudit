@@ -41,6 +41,9 @@ _HARNESS_INT_FIELDS: tuple[str, ...] = (
 
 _HARNESS_FLOAT_FIELDS: tuple[str, ...] = (
     "tokens_billions",
+    "tokens_input_billions",
+    "tokens_uncached_input_billions",
+    "tokens_output_millions",
     "api_equiv_usd",
     "native_refusals_per_1k",
     "downgrades_per_1k",
@@ -237,7 +240,9 @@ def _sanitize_harness_metrics(stats: dict[str, Any]) -> dict[str, Any]:
     for k in _HARNESS_INT_FIELDS:
         entry[k] = _to_int(stats.get(k))
     for k in _HARNESS_FLOAT_FIELDS:
-        digits = 4 if k == "tokens_billions" else 2
+        if k in ("tokens_input_billions", "tokens_uncached_input_billions", "tokens_output_millions") and k not in stats:
+            continue
+        digits = 4 if k.endswith("_billions") else 2
         entry[k] = round(_to_float(stats.get(k)), digits)
 
     n_t = entry["turns"]
@@ -412,6 +417,9 @@ def export_anonymized_telemetry(
     tot_turns = 0
     tot_writes = 0
     tot_tok_b = 0.0
+    tot_in_b = 0.0
+    tot_uncached_in_b = 0.0
+    tot_out_m = 0.0
     tot_usd = 0.0
     tot_nat = 0
     tot_dg = 0
@@ -428,6 +436,9 @@ def export_anonymized_telemetry(
         tot_turns += entry["turns"]
         tot_writes += entry["write_turns"]
         tot_tok_b += entry["tokens_billions"]
+        tot_in_b += entry.get("tokens_input_billions", 0.0)
+        tot_uncached_in_b += entry.get("tokens_uncached_input_billions", 0.0)
+        tot_out_m += entry.get("tokens_output_millions", 0.0)
         tot_usd += entry["api_equiv_usd"]
         tot_nat += entry["native_refusals"]
         tot_dg += entry["downgrades"]
@@ -446,6 +457,9 @@ def export_anonymized_telemetry(
         "turns": tot_turns,
         "write_turns": tot_writes,
         "tokens_billions": round(tot_tok_b, 4),
+        "tokens_input_billions": round(tot_in_b, 4),
+        "tokens_uncached_input_billions": round(tot_uncached_in_b, 4),
+        "tokens_output_millions": round(tot_out_m, 2),
         "api_equiv_usd": round(tot_usd, 2),
         "native_refusals": tot_nat,
         "downgrades": tot_dg,

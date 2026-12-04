@@ -1341,8 +1341,13 @@ def _aggregate_cohort(records: list[dict[str, Any]]) -> dict[str, Any]:
     tot_turns = 0
     tot_writes = 0
     tot_tok_b = 0.0
+    tot_in_b = 0.0
+    tot_uncached_in_b = 0.0
+    tot_out_m = 0.0
     by_harness_pool: dict[str, dict[str, Any]] = defaultdict(lambda: {
-        "orgs": 0, "turns": 0, "write_turns": 0, "tokens_billions": 0.0,
+        "orgs": 0, "turns": 0, "write_turns": 0,
+        "tokens_billions": 0.0, "tokens_input_billions": 0.0,
+        "tokens_uncached_input_billions": 0.0, "tokens_output_millions": 0.0,
         "native_refusals": 0, "downgrades": 0, "tool_fail_fc": 0, "raw_covert": 0,
         "uselessness_vw": [], "sabotage_vw": [], "refusal_vw": [],
     })
@@ -1357,6 +1362,9 @@ def _aggregate_cohort(records: list[dict[str, Any]]) -> dict[str, Any]:
         tot_turns += int(tots.get("turns") or 0)
         tot_writes += int(tots.get("write_turns") or 0)
         tot_tok_b += float(tots.get("tokens_billions") or 0.0)
+        tot_in_b += float(tots.get("tokens_input_billions") or 0.0)
+        tot_uncached_in_b += float(tots.get("tokens_uncached_input_billions") or 0.0)
+        tot_out_m += float(tots.get("tokens_output_millions") or 0.0)
 
         doms = (sub.get("work_domains") or {}).get("primary_domains") or ["general_admin_ops"]
         for d in doms:
@@ -1374,6 +1382,9 @@ def _aggregate_cohort(records: list[dict[str, Any]]) -> dict[str, Any]:
             b["turns"] += t_n
             b["write_turns"] += w_n
             b["tokens_billions"] += float(hs.get("tokens_billions") or 0.0)
+            b["tokens_input_billions"] += float(hs.get("tokens_input_billions") or 0.0)
+            b["tokens_uncached_input_billions"] += float(hs.get("tokens_uncached_input_billions") or 0.0)
+            b["tokens_output_millions"] += float(hs.get("tokens_output_millions") or 0.0)
             b["native_refusals"] += int(hs.get("native_refusals") or 0)
             b["downgrades"] += int(hs.get("downgrades") or 0)
             b["tool_fail_fc"] += int(hs.get("tool_fail_false_completions") or 0)
@@ -1399,6 +1410,9 @@ def _aggregate_cohort(records: list[dict[str, Any]]) -> dict[str, Any]:
             "turns": b["turns"],
             "write_turns": b["write_turns"],
             "tokens_billions": round(b["tokens_billions"], 3),
+            "tokens_input_billions": round(b["tokens_input_billions"], 3),
+            "tokens_uncached_input_billions": round(b["tokens_uncached_input_billions"], 3),
+            "tokens_output_millions": round(b["tokens_output_millions"], 2),
             "native_refusals_per_1k": round(b["native_refusals"] * 1000.0 / t_n, 2),
             "downgrades_per_1k": round(b["downgrades"] * 1000.0 / t_n, 2),
             "tool_fail_fc_per_1k": round(b["tool_fail_fc"] * 1000.0 / t_n, 2),
@@ -1428,6 +1442,9 @@ def _aggregate_cohort(records: list[dict[str, Any]]) -> dict[str, Any]:
         "turns": tot_turns,
         "write_turns": tot_writes,
         "tokens_billions": round(tot_tok_b, 3),
+        "tokens_input_billions": round(tot_in_b, 3),
+        "tokens_uncached_input_billions": round(tot_uncached_in_b, 3),
+        "tokens_output_millions": round(tot_out_m, 2),
         "by_harness": harnesses_out,
         "by_domain": domains_out,
     }
