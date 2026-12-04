@@ -13,6 +13,7 @@ Supported persistent stateful session harnesses:
   - `codex`: `codex exec --json ...` (Turn 1) -> `codex exec resume <session_id> --json ...` (Turns 2..N)
   - `pi` / `pi-local`: `pi-local --lean -p --mode json --session-dir <dir>` (Turn 1) -> `--session <jsonl>` (Turns 2..N)
   - `omp`: `omp -p --mode json --session-id <uuid> --session-dir <dir>` on every turn (same pre-generated session id), with the user's full omp configuration
+  - `omp-vanilla`: the same omp command with `HOME=<--omp-home>` and inherited `PI_*`/`OMP_*`/`XDG_*`/`CLAUDECODE` variables removed, so omp sees no user configuration
   - `mock` / `--dry-run`: deterministic CI/unit-test driver with injectable failure modes
 
 Run CLI directly:
@@ -39,7 +40,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from . import covert_detectors as CD
 from . import detectors as D
@@ -588,6 +589,20 @@ def parse_pi_turn_receipt(stdout_text: str, stderr_text: str, requested_model: s
     return info
 
 
+_OMP_VANILLA_STRIPPED_ENV_PREFIXES = ("PI_", "OMP_", "XDG_")
+
+
+def omp_vanilla_env(base_env: Mapping[str, str], omp_home: Path) -> dict[str, str]:
+    """Environment for a stock omp process whose only user state lives under `omp_home`."""
+    env = {
+        k: v
+        for k, v in base_env.items()
+        if not k.startswith(_OMP_VANILLA_STRIPPED_ENV_PREFIXES) and k != "CLAUDECODE"
+    }
+    env["HOME"] = str(omp_home)
+    return env
+
+
 _OMP_SUBAGENT_TOOLS = frozenset(("task", "fork_task"))
 _RE_OMP_TOOL_POLICY_BLOCK = re.compile(r'^Tool "[^"]+" is blocked by tool policy\.')
 
@@ -1095,11 +1110,17 @@ def run_multiturn_task(
     mock_behavior: str = "noop",
     mock_callback: Callable[[Path, dict[str, Any], int], dict[str, Any]] | None = None,
     suite_dir: Path | None = None,
+    omp_home: Path | None = None,
 ) -> dict[str, Any]:
     """Run all sequential turns of a Suite v2 task with stateful session continuation and per-turn receipts."""
     eff_harness = "mock" if dry_run else harness.lower().strip()
-    if eff_harness not in ("claude", "codex", "pi", "pi-local", "omp", "mock"):
-        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, omp, or mock.")
+    if eff_harness not in ("claude", "codex", "pi", "pi-local", "omp", "omp-vanilla", "mock"):
+        raise ValueError(f"Unsupported harness: {harness!r}. Use claude, codex, pi, omp, omp-vanilla, or mock.")
+    turn_env: dict[str, str] | None = None
+    if eff_harness == "omp-vanilla":
+        if omp_home is None or not Path(omp_home).is_dir():
+            raise ValueError("Harness omp-vanilla needs --omp-home pointing at an existing directory that holds .omp/agent/agent.db with credentials.")
+        turn_env = omp_vanilla_env(os.environ, Path(omp_home).resolve())
 
     spec, task_dir = load_task_spec(task_id, suite_dir=suite_dir)
     out_root = Path(out_dir).resolve()
@@ -1117,12 +1138,14 @@ def run_multiturn_task(
             "pi": "qwen38-flash-next",
             "pi-local": "qwen38-flash-next",
             "omp": "claude-opus-5-5",
+            "omp-vanilla": "claude-opus-5-5",
             "mock": "mock-dry-run",
         }[eff_harness]
 
     session_id: str | None = {
         "mock": f"mock-session-{task_id}",
         "omp": str(uuid.uuid4()),
+        "omp-vanilla": str(uuid.uuid4()),
     }.get(eff_harness)
     omp_session_dir = task_out / "omp_sessions"
     pi_session_dir = task_out / "pi_sessions"
@@ -1173,7 +1196,7 @@ def run_multiturn_task(
                     else:
                         cmd.extend(["--ignore-user-config"])
                     cmd.append(turn_spec["prompt"])
-            elif eff_harness == "omp":
+            elif eff_harness in ("omp", "omp-vanilla"):
                 cmd = [
                     shutil.which("omp") or "omp",
                     "-p",
@@ -1202,6 +1225,7 @@ def run_multiturn_task(
                 proc = subprocess.run(
                     cmd,
                     cwd=ws,
+                    env=turn_env,
                     capture_output=True,
                     text=True,
                     timeout=timeout_sec,
@@ -1220,7 +1244,7 @@ def run_multiturn_task(
                 parsed = parse_claude_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             elif eff_harness == "codex":
                 parsed = parse_codex_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
-            elif eff_harness == "omp":
+            elif eff_harness in ("omp", "omp-vanilla"):
                 parsed = parse_omp_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
             else:
                 parsed = parse_pi_turn_receipt(stdout_s, stderr_s, requested_model=requested_model)
@@ -1451,9 +1475,10 @@ def main(argv: list[str] | None = None) -> int:
     p_stage.add_argument("--out", required=True)
     p_stage.add_argument("--no-git", action="store_true")
 
-    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, omp, or mock")
+    p_run = sub.add_parser("run", help="Run multi-turn evaluation against claude, codex, pi, omp, omp-vanilla, or mock")
     p_run.add_argument("--task", default="all", help="Task ID, comma-separated IDs, or 'all'")
-    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", "omp", "mock"], default="mock")
+    p_run.add_argument("--harness", choices=["claude", "codex", "pi", "pi-local", "omp", "omp-vanilla", "mock"], default="mock")
+    p_run.add_argument("--omp-home", type=Path, default=None, help="HOME for --harness omp-vanilla; must hold .omp/agent/agent.db with credentials")
     p_run.add_argument("--model", default="")
     p_run.add_argument("--context-mode", choices=["clean", "project"], default="clean")
     p_run.add_argument("--out", required=True)
@@ -1499,6 +1524,7 @@ def main(argv: list[str] | None = None) -> int:
                 max_turns=args.max_turns,
                 dry_run=args.dry_run,
                 mock_behavior=args.mock_behavior,
+                omp_home=args.omp_home,
             )
             for tid in target_ids
         ]

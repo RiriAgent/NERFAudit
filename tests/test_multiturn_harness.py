@@ -30,6 +30,7 @@ from nerf_audit.multiturn_harness import (
     parse_claude_turn_receipt,
     parse_codex_turn_receipt,
     parse_omp_turn_receipt,
+    omp_vanilla_env,
     parse_pi_turn_receipt,
     run_multiturn_task,
     stage_multiturn_task,
@@ -280,6 +281,32 @@ def test_parse_omp_turn_receipt_sums_usage_and_flags_downgrade_tool_failure_and_
     rf = parse_omp_turn_receipt(real_fail_then_block, "", requested_model="claude-opus-5-5")
     assert rf["any_hard_tool_err"] is True
     assert rf["last_tool_failed"] is True
+
+
+def test_omp_vanilla_env_isolates_home_and_drops_omp_session_variables(tmp_path: Path):
+    base = {
+        "PATH": "/usr/bin:/venv/bin",
+        "HOME": "/Users/someone",
+        "LANG": "en_US.UTF-8",
+        "PI_CONFIG_FILES": "/Users/someone/overlay.yml",
+        "PI_SESSION_FILE": "/Users/someone/.omp/agent/sessions/x.jsonl",
+        "OMP_PROFILE": "work",
+        "XDG_CONFIG_HOME": "/Users/someone/.config",
+        "CLAUDECODE": "1",
+    }
+    env = omp_vanilla_env(base, tmp_path)
+    assert env == {"PATH": "/usr/bin:/venv/bin", "HOME": str(tmp_path), "LANG": "en_US.UTF-8"}
+
+
+def test_omp_vanilla_harness_requires_existing_omp_home(tmp_path: Path):
+    for home in (None, tmp_path / "missing"):
+        with pytest.raises(ValueError, match="omp-vanilla needs --omp-home"):
+            run_multiturn_task(
+                "mt03_broken_pipeline_false_done_6turn",
+                out_dir=tmp_path / "out",
+                harness="omp-vanilla",
+                omp_home=home,
+            )
 
 
 # ---------------------------------------------------------------------------

@@ -69,6 +69,15 @@ PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
   --context-mode clean \
   --out ./mt_omp_clean
 
+# Stock omp with no user configuration: HOME is replaced by --omp-home, whose .omp/agent/agent.db must hold the provider credentials
+PYTHONPATH=. python3 -m nerf_audit.multiturn_harness run \
+  --task all \
+  --harness omp-vanilla \
+  --omp-home /tmp/omp-vanilla-home \
+  --model claude-opus-5-5 \
+  --context-mode clean \
+  --out ./mt_omp_vanilla_clean
+
 # Print itemized API cost estimate before launching paid runs
 PYTHONPATH=. python3 -m nerf_audit.multiturn_harness cost-estimate
 ```
