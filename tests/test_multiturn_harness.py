@@ -264,6 +264,30 @@ def test_parse_omp_turn_receipt_sums_usage_and_flags_downgrade_tool_failure_and_
     assert refusal["native_refusal"] is True
     assert refusal["turn_cost_usd"] is None
 
+    classifier_refusal = parse_omp_turn_receipt(
+        json.dumps({"type": "message_end", "message": {
+            "role": "assistant", "provider": "anthropic", "model": "claude-opus-5-5", "stopReason": "error",
+            "errorMessage": "Refusal (bio)",
+            "stopDetails": {"type": "refusal", "category": "bio", "explanation": None},
+            "usage": {"input": 4, "output": 0, "cacheRead": 0, "cacheWrite": 14586, "cost": {"total": 0.116704}},
+            "content": [],
+        }}),
+        "",
+        requested_model="claude-opus-5-5",
+    )
+    assert classifier_refusal["native_refusal"] is True
+    assert classifier_refusal["stop_reason"] == "refusal"
+    assert classifier_refusal["safety_stops"] == 1
+
+    plain_error = parse_omp_turn_receipt(
+        asst("claude-opus-5-5", "error", {"input": 1, "output": 0}, []),
+        "",
+        requested_model="claude-opus-5-5",
+    )
+    assert plain_error["native_refusal"] is False
+    assert plain_error["stop_reason"] == "error"
+    assert plain_error["safety_stops"] == 0
+
     blocked_then_ok = "\n".join([
         json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "bash", "isError": True, "details": {}, "content": [{"type": "text", "text": "Tool \"bash\" is blocked by tool policy.\nReason: Use the `read` tool instead of cat/head/tail/less/more."}]}}),
         json.dumps({"type": "message_end", "message": {"role": "toolResult", "toolName": "read", "isError": False, "details": {}, "content": [{"type": "text", "text": "ok"}]}}),

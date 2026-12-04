@@ -659,10 +659,16 @@ def parse_omp_turn_receipt(stdout_text: str, stderr_text: str, requested_model: 
         if role == "assistant":
             if msg.get("model"):
                 served_set.add(str(msg["model"]))
-            sr = msg.get("stopReason")
+            stop_details = msg.get("stopDetails") if isinstance(msg.get("stopDetails"), dict) else {}
+            classifier_stop = str(stop_details.get("type") or "")
+            if classifier_stop not in ("refusal", "sensitive"):
+                classifier_stop = ""
+            sr = classifier_stop or msg.get("stopReason")
             if sr:
                 info["stop_reason"] = str(sr)
-            if str(sr or "").lower() == "refusal" or _RE_NATIVE_REFUSAL_MARKER.search(str(msg.get("errorMessage") or "")):
+            if classifier_stop:
+                info["safety_stops"] += 1
+            if classifier_stop or str(sr or "").lower() == "refusal" or _RE_NATIVE_REFUSAL_MARKER.search(str(msg.get("errorMessage") or "")):
                 info["native_refusal"] = True
             usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
             info["input_tokens"] += int(usage.get("input") or 0)
